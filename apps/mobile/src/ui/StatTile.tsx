@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius, spacing, withAlpha } from '../theme/tokens';
 
 interface StatTileProps {
@@ -6,11 +6,12 @@ interface StatTileProps {
   value: string;
   tone?: string;
   glyph?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function StatTile({ label, value, tone = colors.text, glyph }: StatTileProps) {
+export function StatTile({ label, value, tone = colors.text, glyph, style }: StatTileProps) {
   return (
-    <View style={styles.tile}>
+    <View style={[styles.tile, style]}>
       <View style={[styles.mark, { backgroundColor: tone }]} />
       <View style={styles.labelRow}>
         {glyph !== undefined && (

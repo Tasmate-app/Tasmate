@@ -180,20 +180,32 @@ export function HistoryScreen() {
         />
 
         <View style={styles.stats}>
-          <StatTile label="今日" value={formatWorkDuration(totals.today)} glyph="◈" />
+          <StatTile
+            label="今日"
+            value={formatWorkDuration(totals.today)}
+            glyph="◈"
+            style={styles.statTile}
+          />
           <StatTile
             label="今週"
             value={formatWorkDuration(totals.week)}
             glyph="▦"
             tone={colors.primaryDark}
+            style={styles.statTile}
           />
           <StatTile
             label="今月"
             value={formatWorkDuration(totals.month)}
             glyph="✦"
             tone={colors.secondary}
+            style={styles.statTile}
           />
-          <StatTile label="累計" value={formatWorkDuration(totals.total)} glyph="∞" />
+          <StatTile
+            label="累計"
+            value={formatWorkDuration(totals.total)}
+            glyph="∞"
+            style={styles.statTile}
+          />
         </View>
 
         <Panel title="作業時間の推移" eyebrow="TIMELINE" tone="primary">
@@ -375,9 +387,12 @@ const styles = StyleSheet.create({
   },
   content: screenContent,
   stats: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'column',
     gap: spacing.sm,
+  },
+  statTile: {
+    flexGrow: 0,
+    flexBasis: 'auto',
   },
   chart: {
     flexDirection: 'row',
