@@ -4124,8 +4124,13 @@ h3 {
 /* ------------------------------------------------------------------ */
 
 .history-summary {
+  flex-direction: column;
   margin-top: 0;
   margin-bottom: var(--space-lg);
+}
+
+.history-summary .stat-pill {
+  flex: 0 0 auto;
 }
 
 .history-toolbar {
