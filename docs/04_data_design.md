@@ -106,6 +106,8 @@
 
 履歴からの削除は `sessionHistory` から対象を取り除き、作業時間の集計から除外する。確定済みの報酬・タスク状態・週次評価・`appliedRewardSessionIds` は変更しない。削除直後は `lastDeletion` に復元情報を保持し、取り消しトーストから元の位置へ戻せる。`lastDeletion` は保存対象に含めない。
 
+完了クエストのタイトル・説明・カテゴリー・サブカテゴリーを更新した場合、対象タスクの `sessionHistory` のスナップショット（`taskTitleSnapshot`、`categoryIdSnapshot`、`categoryNameSnapshot`、`subCategoryIdSnapshot`、`subCategoryNameSnapshot`）も同じ値へ更新する。同期は変更された項目だけを対象とし、カテゴリーマスタの改名・削除ではスナップショットを変更しない。報酬記録の `inputSummary` や `taskRewards` は確定時点の記録として維持する。
+
 ### InterruptedQuest
 
 中断して保持しているクエスト。再開すると新しい `WorkSession` を開始し、`elapsedSeconds` を `carriedSeconds` として引き継ぐ。

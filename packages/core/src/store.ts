@@ -562,6 +562,104 @@ function applyRuleToUpcomingOccurrences(
   });
 }
 
+function mergeTaskUpdate(
+  state: Pick<AppState, 'categories' | 'subCategories'>,
+  task: Task,
+  patch: Partial<Task>,
+): Task {
+  const merged: Task = { ...task, ...patch, updatedAt: nowIso() };
+  if (
+    'category' in patch ||
+    'categoryId' in patch ||
+    'subject' in patch ||
+    'subCategoryId' in patch ||
+    'subCategoryName' in patch
+  ) {
+    Object.assign(
+      merged,
+      resolveClassification(state, {
+        category: patch.category ?? task.category,
+        categoryId: 'categoryId' in patch ? patch.categoryId : task.categoryId,
+        subject: 'subject' in patch ? patch.subject : (task.subCategoryName ?? task.subject),
+        subCategoryId:
+          'subCategoryId' in patch ? patch.subCategoryId : task.subCategoryId,
+        subCategoryName:
+          'subCategoryName' in patch ? patch.subCategoryName : task.subCategoryName,
+      }),
+    );
+  }
+  if (
+    'scheduledDate' in patch &&
+    patch.scheduledDate !== task.scheduledDate &&
+    task.recurrenceId !== undefined &&
+    task.originalScheduledDate === undefined &&
+    task.scheduledDate !== undefined
+  ) {
+    // 繰り返し予定の日付移動は「その回だけ」の変更として元の日付を保持する
+    merged.originalScheduledDate = task.scheduledDate;
+  }
+  if ('scheduledDate' in patch || 'startTime' in patch || 'endTime' in patch) {
+    const schedule = sanitizeSchedule(
+      merged.scheduledDate,
+      merged.startTime,
+      merged.endTime,
+    );
+    if (schedule === null) return task;
+    merged.scheduledDate = schedule.scheduledDate;
+    merged.startTime = schedule.startTime;
+    merged.endTime = schedule.endTime;
+    merged.scheduledAt =
+      schedule.scheduledDate !== undefined
+        ? combineDateAndTime(schedule.scheduledDate, schedule.startTime)
+        : undefined;
+  }
+  return merged;
+}
+
+/**
+ * 完了クエストのタイトル・分類を修正したとき、過去の作業履歴も同じ値で表示する。
+ * カテゴリーマスタの改名とは異なり、ユーザーが明示的にクエストを編集した場合だけ
+ * スナップショットを更新する。
+ */
+function syncCompletedTaskSessionSnapshots(
+  sessions: WorkSession[],
+  taskId: string,
+  before: Task,
+  after: Task,
+): WorkSession[] {
+  const titleChanged = before.title !== after.title;
+  const categoryChanged =
+    before.category !== after.category || before.categoryId !== after.categoryId;
+  const subCategoryChanged =
+    before.subCategoryId !== after.subCategoryId ||
+    before.subCategoryName !== after.subCategoryName ||
+    before.subject !== after.subject;
+  if (!titleChanged && !categoryChanged && !subCategoryChanged) return sessions;
+
+  let changed = false;
+  const next = sessions.map((session) => {
+    if (session.taskId !== taskId) return session;
+    changed = true;
+    return {
+      ...session,
+      ...(titleChanged ? { taskTitleSnapshot: after.title } : {}),
+      ...(categoryChanged
+        ? {
+            categoryIdSnapshot: after.categoryId,
+            categoryNameSnapshot: after.category,
+          }
+        : {}),
+      ...(subCategoryChanged
+        ? {
+            subCategoryIdSnapshot: after.subCategoryId,
+            subCategoryNameSnapshot: after.subCategoryName,
+          }
+        : {}),
+    };
+  });
+  return changed ? next : sessions;
+}
+
 export interface CreateAppStoreOptions {
   /** 省略時は保存しない（テストやプレビュー用） */
   storage?: StorageAdapter | null;
@@ -891,58 +989,25 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
   },
 
   updateTask: (id, patch) =>
-    set((s) => ({
-      tasks: s.tasks.map((t) => {
-        if (t.id !== id) return t;
-        const merged: Task = { ...t, ...patch, updatedAt: nowIso() };
-        if (
-          'category' in patch ||
-          'categoryId' in patch ||
-          'subject' in patch ||
-          'subCategoryId' in patch ||
-          'subCategoryName' in patch
-        ) {
-          Object.assign(
-            merged,
-            resolveClassification(s, {
-              category: patch.category ?? t.category,
-              categoryId: 'categoryId' in patch ? patch.categoryId : t.categoryId,
-              subject: 'subject' in patch ? patch.subject : (t.subCategoryName ?? t.subject),
-              subCategoryId:
-                'subCategoryId' in patch ? patch.subCategoryId : t.subCategoryId,
-              subCategoryName:
-                'subCategoryName' in patch ? patch.subCategoryName : t.subCategoryName,
-            }),
-          );
-        }
-        if (
-          'scheduledDate' in patch &&
-          patch.scheduledDate !== t.scheduledDate &&
-          t.recurrenceId !== undefined &&
-          t.originalScheduledDate === undefined &&
-          t.scheduledDate !== undefined
-        ) {
-          // 繰り返し予定の日付移動は「その回だけ」の変更として元の日付を保持する
-          merged.originalScheduledDate = t.scheduledDate;
-        }
-        if ('scheduledDate' in patch || 'startTime' in patch || 'endTime' in patch) {
-          const schedule = sanitizeSchedule(
-            merged.scheduledDate,
-            merged.startTime,
-            merged.endTime,
-          );
-          if (schedule === null) return t;
-          merged.scheduledDate = schedule.scheduledDate;
-          merged.startTime = schedule.startTime;
-          merged.endTime = schedule.endTime;
-          merged.scheduledAt =
-            schedule.scheduledDate !== undefined
-              ? combineDateAndTime(schedule.scheduledDate, schedule.startTime)
-              : undefined;
-        }
-        return merged;
-      }),
-    })),
+    set((s) => {
+      const target = s.tasks.find((task) => task.id === id);
+      if (target === undefined) return s;
+      const updated = mergeTaskUpdate(s, target, patch);
+      if (updated === target) return s;
+      return {
+        tasks: s.tasks.map((task) => (task.id === id ? updated : task)),
+        ...(updated.status === 'completed'
+          ? {
+              sessionHistory: syncCompletedTaskSessionSnapshots(
+                s.sessionHistory,
+                id,
+                target,
+                updated,
+              ),
+            }
+          : {}),
+      };
+    }),
 
   deleteTask: (id) =>
     set((s) => {
