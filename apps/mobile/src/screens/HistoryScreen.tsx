@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import type { HistoryGranularity } from '@tasmate/types';
+import type { HistoryGranularity, Task } from '@tasmate/types';
 import {
   aggregateByCategory,
   aggregateBySubCategory,
@@ -14,6 +14,7 @@ import {
   toDateKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
+import { QuestDetailsModal } from '../features/history/QuestDetailsModal';
 import {
   Badge,
   ChipGroup,
@@ -91,6 +92,7 @@ export function HistoryScreen() {
   const [granularity, setGranularity] = useState<HistoryGranularity>('day');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [subCategoryFilter, setSubCategoryFilter] = useState('');
+  const [editingTask, setEditingTask] = useState<Task | undefined>();
 
   const handleDeleteSession = (sessionId: string, taskTitle: string) => {
     Alert.alert(
@@ -148,6 +150,13 @@ export function HistoryScreen() {
   );
   const subCategoryOptions = subCategories.filter((sub) => sub.categoryId === categoryFilter);
   const visibleEntries = filteredEntries.slice(0, 100);
+  const editableTaskFor = (taskId: string): Task | undefined =>
+    tasks.find(
+      (task) =>
+        task.id === taskId &&
+        task.archivedAt === undefined &&
+        task.status === 'completed',
+    );
 
   return (
     <ScreenBackground>
@@ -322,6 +331,15 @@ export function HistoryScreen() {
                       label={entry.completed ? '完了' : '中断'}
                       tone={entry.completed ? 'success' : 'warning'}
                     />
+                    {editableTaskFor(entry.taskId) !== undefined && (
+                      <GameButton
+                        label="編集"
+                        size="sm"
+                        variant="secondary"
+                        accessibilityLabel={`${entry.taskTitle}のクエスト情報を編集`}
+                        onPress={() => setEditingTask(editableTaskFor(entry.taskId))}
+                      />
+                    )}
                     <GameButton
                       label="削除"
                       size="sm"
@@ -341,6 +359,11 @@ export function HistoryScreen() {
           )}
         </Panel>
       </ScrollView>
+      <QuestDetailsModal
+        open={editingTask !== undefined}
+        task={editingTask}
+        onClose={() => setEditingTask(undefined)}
+      />
     </ScreenBackground>
   );
 }

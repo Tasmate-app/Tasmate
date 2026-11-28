@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { HistoryGranularity } from '@tasmate/types';
+import type { HistoryGranularity, Task } from '@tasmate/types';
 import {
   aggregateByCategory,
   aggregateBySubCategory,
@@ -16,6 +16,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { SelectInput } from '../../components/ui/Field';
 import { useAppStore } from '../../stores/appStore';
+import { QuestDetailsModal } from './QuestDetailsModal';
 
 interface GranularityOption {
   value: HistoryGranularity;
@@ -53,6 +54,7 @@ export function HistoryPage() {
   const [granularity, setGranularity] = useState<HistoryGranularity>('day');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [subCategoryFilter, setSubCategoryFilter] = useState('');
+  const [editingTask, setEditingTask] = useState<Task | undefined>();
 
   const handleDeleteSession = (sessionId: string, taskTitle: string) => {
     if (
@@ -113,6 +115,13 @@ export function HistoryPage() {
     (sub) => sub.categoryId === categoryFilter,
   );
   const visibleEntries = filteredEntries.slice(0, 200);
+  const editableTaskFor = (taskId: string): Task | undefined =>
+    tasks.find(
+      (task) =>
+        task.id === taskId &&
+        task.archivedAt === undefined &&
+        task.status === 'completed',
+    );
 
   return (
     <div className="game-screen">
@@ -297,6 +306,16 @@ export function HistoryPage() {
                         <Badge tone={entry.completed ? 'success' : 'warning'}>
                           {entry.completed ? '完了' : '中断'}
                         </Badge>
+                        {editableTaskFor(entry.taskId) !== undefined && (
+                          <button
+                            type="button"
+                            className="history-entry__edit"
+                            aria-label={`${entry.taskTitle}のクエスト情報を編集`}
+                            onClick={() => setEditingTask(editableTaskFor(entry.taskId))}
+                          >
+                            編集
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="history-entry__delete"
@@ -326,6 +345,11 @@ export function HistoryPage() {
           </Card>
         </div>
       </div>
+      <QuestDetailsModal
+        open={editingTask !== undefined}
+        task={editingTask}
+        onClose={() => setEditingTask(undefined)}
+      />
     </div>
   );
 }

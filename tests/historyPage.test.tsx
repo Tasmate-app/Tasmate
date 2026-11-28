@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import type { WorkSession } from '@tasmate/types';
+import type { Task, WorkSession } from '@tasmate/types';
 import { initialAppState } from '@tasmate/core';
 import { HistoryPage } from '../src/features/history/HistoryPage';
 import { useAppStore } from '../src/stores/appStore';
@@ -50,6 +50,31 @@ function renderHistoryPage() {
   );
 }
 
+function makeCompletedTask({
+  id,
+  title,
+  categoryId,
+  categoryName,
+}: {
+  id: string;
+  title: string;
+  categoryId: string;
+  categoryName: string;
+}): Task {
+  return {
+    id,
+    title,
+    description: '',
+    category: categoryName,
+    categoryId,
+    estimatedMinutes: 10,
+    scheduledDate: '2026-10-19',
+    status: 'completed',
+    createdAt: '2026-10-19T00:00:00.000Z',
+    updatedAt: '2026-10-19T00:00:00.000Z',
+  };
+}
+
 function categoryBreakdown(): HTMLElement {
   const heading = screen.getByRole('heading', { name: /^カテゴリー別/ });
   const card = heading.closest('section');
@@ -60,6 +85,20 @@ function categoryBreakdown(): HTMLElement {
 beforeEach(() => {
   useAppStore.setState({
     ...initialAppState(),
+    tasks: [
+      makeCompletedTask({
+        id: 'task-inside',
+        title: '今日の作業',
+        categoryId: 'cat-default-study',
+        categoryName: '勉強',
+      }),
+      makeCompletedTask({
+        id: 'task-outside-day',
+        title: '20日前の作業',
+        categoryId: 'cat-default-work',
+        categoryName: '作業',
+      }),
+    ],
     sessionHistory: [
       makeSession({
         id: 'inside',
@@ -137,5 +176,42 @@ describe('HistoryPage の作業セッション削除', () => {
       true,
     );
     expect(screen.queryByText('今日の作業')).not.toBeNull();
+  });
+});
+
+describe('HistoryPage の完了クエスト編集', () => {
+  it('履歴からタイトルとカテゴリーを変更できる', () => {
+    renderHistoryPage();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '今日の作業のクエスト情報を編集' }),
+    );
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText(/クエスト名/), {
+      target: { value: '修正後の作業' },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/^カテゴリー$/), {
+      target: { value: 'cat-default-work' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '保存' }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('修正後の作業')).not.toBeNull();
+    expect(screen.queryByText('今日の作業')).toBeNull();
+
+    const task = useAppStore.getState().tasks.find((item) => item.id === 'task-inside');
+    expect(task).toMatchObject({
+      title: '修正後の作業',
+      categoryId: 'cat-default-work',
+      category: '作業',
+    });
+    const session = useAppStore
+      .getState()
+      .sessionHistory.find((item) => item.id === 'inside');
+    expect(session).toMatchObject({
+      taskTitleSnapshot: '修正後の作業',
+      categoryIdSnapshot: 'cat-default-work',
+      categoryNameSnapshot: '作業',
+    });
   });
 });
