@@ -258,7 +258,7 @@ describe('HistoryPage の日別内訳', () => {
     expect(within(todayCard).getByText('今日の作業')).not.toBeNull();
 
     fireEvent.click(
-      screen.getByRole('tab', { name: formatShortDateLabel(targetKey) }),
+      screen.getByRole('button', { name: formatShortDateLabel(targetKey) }),
     );
 
     const targetCard = dayBreakdownCard();

@@ -275,7 +275,7 @@ export function HistoryPage() {
         </div>
 
         <Card title="日別の内訳">
-          <div className="history-day-picker" role="tablist" aria-label="日付を選択">
+          <div className="history-day-picker" role="group" aria-label="日付を選択">
             {dayKeys.map((key) => {
               const selected = key === activeDateKey;
               const isToday = key === todayKey;
@@ -283,8 +283,7 @@ export function HistoryPage() {
                 <button
                   key={key}
                   type="button"
-                  role="tab"
-                  aria-selected={selected}
+                  aria-pressed={selected}
                   className={`history-day${selected ? ' is-selected' : ''}${isToday ? ' is-today' : ''}`}
                   onClick={() => setSelectedDateKey(key)}
                 >
