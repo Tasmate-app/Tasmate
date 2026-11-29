@@ -146,6 +146,25 @@ export function formatDateLabel(dateKey: string): string {
   return `${date.getMonth() + 1}月${date.getDate()}日（${WEEKDAY_LABELS[weekdayNumber(date) - 1]}）`;
 }
 
+/** 履歴の日付チップ向けに「10/21(水)」形式で表示する */
+export function formatShortDateLabel(dateKey: string): string {
+  const date = parseDateKey(dateKey);
+  return `${date.getMonth() + 1}/${date.getDate()}(${WEEKDAY_LABELS[weekdayNumber(date) - 1]})`;
+}
+
+/** from から to まで（両端含む）の日付キーを列挙する */
+export function enumerateDateKeys(fromDateKey: string, toDateKeyValue: string): string[] {
+  const result: string[] = [];
+  let current = fromDateKey;
+  let guard = 0;
+  while (current <= toDateKeyValue && guard < 3660) {
+    result.push(current);
+    current = addDaysToKey(current, 1);
+    guard += 1;
+  }
+  return result;
+}
+
 /** HH:mm を検証する */
 export function isValidTime(value: string): boolean {
   const match = TIME_PATTERN.exec(value);

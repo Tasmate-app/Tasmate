@@ -4,6 +4,7 @@ import {
   addDays,
   aggregateByCategory,
   aggregateBySubCategory,
+  buildDailyBreakdown,
   buildHistoryEntries,
   buildTimeSeries,
   computeWorkTimeTotals,
@@ -239,6 +240,76 @@ describe('カテゴリー別集計', () => {
     expect(subs).toHaveLength(1);
     expect(subs[0].seconds).toBe(400);
     expect(subs[0].ratio).toBe(1);
+  });
+});
+
+describe('日別の内訳', () => {
+  it('指定日のセッションだけを開始時刻の降順でまとめる', () => {
+    const entries = [
+      entry({
+        sessionId: 'morning',
+        startedAt: '2026-10-21T01:00:00.000Z',
+        dateKey: '2026-10-21',
+        durationSeconds: 600,
+      }),
+      entry({
+        sessionId: 'evening',
+        startedAt: '2026-10-21T10:00:00.000Z',
+        dateKey: '2026-10-21',
+        durationSeconds: 300,
+      }),
+      entry({
+        sessionId: 'previous-day',
+        startedAt: '2026-10-20T05:00:00.000Z',
+        dateKey: '2026-10-20',
+        durationSeconds: 900,
+      }),
+    ];
+
+    const day = buildDailyBreakdown(entries, '2026-10-21');
+
+    expect(day.dateKey).toBe('2026-10-21');
+    expect(day.totalSeconds).toBe(900);
+    expect(day.entries.map((item) => item.sessionId)).toEqual(['evening', 'morning']);
+    expect(day.categories[0]?.seconds).toBe(900);
+    expect(day.subCategories[0]?.seconds).toBe(900);
+  });
+
+  it('カテゴリーとサブカテゴリーを日単位で集計する', () => {
+    const entries = [
+      entry({ sessionId: 'study', dateKey: '2026-10-21', durationSeconds: 600 }),
+      entry({
+        sessionId: 'work',
+        dateKey: '2026-10-21',
+        categoryId: 'cat-default-work',
+        categoryName: '作業',
+        subCategoryId: 'sub-default-work-programming',
+        subCategoryName: 'プログラミング',
+        durationSeconds: 300,
+      }),
+    ];
+
+    const day = buildDailyBreakdown(entries, '2026-10-21');
+
+    expect(day.categories.map((item) => item.categoryName)).toEqual(['勉強', '作業']);
+    expect(day.categories.map((item) => item.seconds)).toEqual([600, 300]);
+    expect(day.subCategories).toHaveLength(2);
+    expect(day.subCategories[0]).toMatchObject({
+      subCategoryId: 'sub-default-study-math',
+      seconds: 600,
+    });
+  });
+
+  it('該当する日がなければ空の内訳を返す', () => {
+    const day = buildDailyBreakdown([entry({ dateKey: '2026-10-20' })], '2026-10-21');
+
+    expect(day).toMatchObject({
+      dateKey: '2026-10-21',
+      totalSeconds: 0,
+      categories: [],
+      subCategories: [],
+      entries: [],
+    });
   });
 });
 

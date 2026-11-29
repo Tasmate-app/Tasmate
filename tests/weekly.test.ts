@@ -5,7 +5,9 @@ import {
   applyWeeklyStatus,
   decideWeekStatus,
   emptyWeeklyProgress,
+  enumerateDateKeys,
   evaluateStreakChange,
+  formatShortDateLabel,
   isTaskEligibleForWeek,
   multiplierForStreak,
   rankForStreak,
@@ -155,6 +157,23 @@ describe('週の境界と日付', () => {
     const local = new Date(2026, 9, 21, 18, 30);
     const key = taskScheduledDateKey({ scheduledAt: local.toISOString() } as Task);
     expect(key).toBe('2026-10-21');
+  });
+
+  it('両端を含む日付キーを列挙する', () => {
+    expect(enumerateDateKeys('2026-10-19', '2026-10-21')).toEqual([
+      '2026-10-19',
+      '2026-10-20',
+      '2026-10-21',
+    ]);
+    expect(enumerateDateKeys('2026-10-21', '2026-10-21')).toEqual(['2026-10-21']);
+  });
+
+  it('開始が終了より後なら空を返す', () => {
+    expect(enumerateDateKeys('2026-10-22', '2026-10-21')).toEqual([]);
+  });
+
+  it('履歴チップ向けの短い日付ラベルを返す', () => {
+    expect(formatShortDateLabel('2026-10-21')).toBe('10/21(水)');
   });
 });
 

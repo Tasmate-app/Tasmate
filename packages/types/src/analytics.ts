@@ -61,6 +61,18 @@ export interface HistoryEntry {
   completed: boolean;
 }
 
+/** 指定日の作業内訳 */
+export interface DailyHistoryBreakdown {
+  /** 対象のローカル日付キー YYYY-MM-DD */
+  dateKey: string;
+  /** 一時停止・休憩を除いた実作業秒数の合計 */
+  totalSeconds: number;
+  categories: CategoryTimeTotal[];
+  subCategories: SubCategoryTimeTotal[];
+  /** 対象日のセッション（開始時刻の降順） */
+  entries: HistoryEntry[];
+}
+
 /** 履歴一覧の絞り込み条件 */
 export interface HistoryFilter {
   /** この日を含む（YYYY-MM-DD） */
