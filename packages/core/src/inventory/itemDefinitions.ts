@@ -207,7 +207,7 @@ export const ITEM_DEFINITIONS: readonly ItemDefinition[] = [
   {
     id: 'shard_star',
     name: '星のかけら',
-    description: '探索で得られる素材。探究の結晶の合成に使う。',
+    description: '探索で得られる素材。探究の結晶や星屑の合成に使う。',
     icon: '☆',
     category: 'other',
     rarity: 'N',

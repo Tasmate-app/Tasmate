@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Task, WorkSession } from '@tasmate/types';
-import { initialAppState } from '@tasmate/core';
+import { formatShortDateLabel, initialAppState, toDateKey } from '@tasmate/core';
 import { HistoryPage } from '../src/features/history/HistoryPage';
 import { useAppStore } from '../src/stores/appStore';
 
@@ -76,10 +76,17 @@ function makeCompletedTask({
 }
 
 function categoryBreakdown(): HTMLElement {
-  const heading = screen.getByRole('heading', { name: /^カテゴリー別/ });
+  const heading = screen.getByRole('heading', { name: /^期間のカテゴリー別/ });
   const card = heading.closest('section');
   if (card === null) throw new Error('カテゴリー別カードが見つかりません');
   return within(card).getByRole('list');
+}
+
+function dayBreakdownCard(): HTMLElement {
+  const heading = screen.getByRole('heading', { name: '日別の内訳' });
+  const card = heading.closest('section');
+  if (card === null) throw new Error('日別の内訳カードが見つかりません');
+  return card;
 }
 
 beforeEach(() => {
@@ -140,7 +147,7 @@ describe('HistoryPage のカテゴリー別期間', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '週' }));
 
-    expect(screen.getByRole('heading', { name: 'カテゴリー別（直近8週）' })).not.toBeNull();
+    expect(screen.getByRole('heading', { name: '期間のカテゴリー別（直近8週）' })).not.toBeNull();
     const breakdown = categoryBreakdown();
     expect(within(breakdown).queryByText('勉強')).not.toBeNull();
     expect(within(breakdown).queryByText('作業')).not.toBeNull();
@@ -161,7 +168,7 @@ describe('HistoryPage の作業セッション削除', () => {
       false,
     );
     expect(useAppStore.getState().lastDeletion).toMatchObject({ kind: 'session' });
-    expect(screen.queryByText('今日の作業')).toBeNull();
+    expect(screen.queryAllByText('今日の作業')).toHaveLength(0);
   });
 
   it('確認をキャンセルした場合は削除しない', () => {
@@ -175,7 +182,7 @@ describe('HistoryPage の作業セッション削除', () => {
     expect(useAppStore.getState().sessionHistory.some((session) => session.id === 'inside')).toBe(
       true,
     );
-    expect(screen.queryByText('今日の作業')).not.toBeNull();
+    expect(screen.queryAllByText('今日の作業').length).toBeGreaterThan(0);
   });
 });
 
@@ -196,8 +203,8 @@ describe('HistoryPage の完了クエスト編集', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: '保存' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByText('修正後の作業')).not.toBeNull();
-    expect(screen.queryByText('今日の作業')).toBeNull();
+    expect(screen.getAllByText('修正後の作業').length).toBeGreaterThan(0);
+    expect(screen.queryAllByText('今日の作業')).toHaveLength(0);
 
     const task = useAppStore.getState().tasks.find((item) => item.id === 'task-inside');
     expect(task).toMatchObject({
@@ -213,5 +220,50 @@ describe('HistoryPage の完了クエスト編集', () => {
       categoryIdSnapshot: 'cat-default-work',
       categoryNameSnapshot: '作業',
     });
+  });
+});
+
+describe('HistoryPage の日別内訳', () => {
+  it('日付を選ぶとその日の内訳に切り替わる', () => {
+    const targetDate = new Date();
+    targetDate.setHours(12, 0, 0, 0);
+    targetDate.setDate(targetDate.getDate() - 2);
+    const targetKey = toDateKey(targetDate);
+
+    useAppStore.setState({
+      sessionHistory: [
+        makeSession({
+          id: 'day-today',
+          daysAgo: 0,
+          categoryId: 'cat-default-study',
+          categoryName: '勉強',
+          title: '今日の作業',
+          durationSeconds: 600,
+        }),
+        makeSession({
+          id: 'day-two-ago',
+          daysAgo: 2,
+          categoryId: 'cat-default-work',
+          categoryName: '作業',
+          title: '2日前の作業',
+          durationSeconds: 1800,
+        }),
+      ],
+    });
+
+    renderHistoryPage();
+
+    const todayCard = dayBreakdownCard();
+    expect(within(todayCard).getByText(/合計 10分/)).not.toBeNull();
+    expect(within(todayCard).getByText('今日の作業')).not.toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: formatShortDateLabel(targetKey) }),
+    );
+
+    const targetCard = dayBreakdownCard();
+    expect(within(targetCard).getByText(/合計 30分/)).not.toBeNull();
+    expect(within(targetCard).getByText('2日前の作業')).not.toBeNull();
+    expect(within(targetCard).queryByText('今日の作業')).toBeNull();
   });
 });

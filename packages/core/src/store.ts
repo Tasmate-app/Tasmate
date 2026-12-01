@@ -61,6 +61,7 @@ import {
 } from './inventory/inventoryManager';
 import { legacyInventoryFromItems } from './inventory/materialStorage';
 import { planCrystalSynthesis } from './inventory/crystalSynthesis';
+import { planStardustSynthesis } from './inventory/stardustSynthesis';
 import { applyExperienceToCharacter, planLevelUp } from './progression/levelSystem';
 import { planAscension } from './progression/ascensionSystem';
 import { evaluateTaskByKeywords, rollTaskReward } from './rewards/rewardCalculator';
@@ -328,6 +329,8 @@ export interface AppActions {
   ascendCharacter: (definitionId: string) => boolean;
   /** かけらと硬貨を消費して結晶を1個合成する。素材が足りない場合は何も消費しない */
   synthesizeCrystal: (type: CrystalType, rarity: ItemRarity) => boolean;
+  /** 星のかけらを消費して星屑を1個合成する。素材が足りない場合は何も消費しない */
+  synthesizeStardust: () => boolean;
   upgradeFacility: (definitionId: string) => boolean;
   toggleFacility: (definitionId: string) => void;
 
@@ -529,15 +532,23 @@ function generateOccurrencesForWeek(
   return result;
 }
 
-/** ルール変更を、完了・アーカイブされていない今後の予定へ反映する */
+/** ルール変更を、完了・中断・アーカイブされていない今後の予定へ反映する */
 function applyRuleToUpcomingOccurrences(
   tasks: Task[],
   rule: RecurrenceRule,
   todayKey: string,
+  interruptedQuests: InterruptedQuest[],
 ): Task[] {
   return tasks.map((task) => {
     if (task.recurrenceId !== rule.id) return task;
     if (task.archivedAt !== undefined || task.status === 'completed') return task;
+    // 中断中の予定は再開可能な状態を保つため、ルール変更でアーカイブ・上書きしない
+    if (
+      task.status === 'interrupted' ||
+      interruptedQuests.some((quest) => quest.taskId === task.id)
+    ) {
+      return task;
+    }
     // 日付を移動した単発の変更は、ルール変更で上書き・アーカイブしない
     if (
       task.originalScheduledDate !== undefined &&
@@ -1398,7 +1409,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         updatedAt: timestamp,
       };
       const todayKey = toDateKey(new Date());
-      let tasks = applyRuleToUpcomingOccurrences(s.tasks, updated, todayKey);
+      let tasks = applyRuleToUpcomingOccurrences(
+        s.tasks,
+        updated,
+        todayKey,
+        s.interruptedQuests,
+      );
       // 追加された曜日の予定を、今週から4週先まで生成する
       let cursor = weekStartKey(new Date());
       for (let index = 0; index < 5; index += 1) {
@@ -1978,6 +1994,46 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         id: newId('item'),
         itemId: plan.recipe.crystalItemId,
         delta: 1,
+        reason: 'synthesis',
+        createdAt,
+      }),
+    ];
+
+    set((prev) => ({
+      inventory: legacyInventoryFromItems(nextInventory, prev.inventory),
+      itemInventory: nextInventory,
+      itemHistory: [...transactions, ...prev.itemHistory].slice(0, BALANCE.maxItemHistory),
+    }));
+    return true;
+  },
+
+  synthesizeStardust: () => {
+    const s = get();
+    const plan = planStardustSynthesis(s.itemInventory);
+    if (!plan.canSynthesize) return false;
+    const consumed = consumeItems(s.itemInventory, plan.recipe.items);
+    if (!consumed.ok) return false;
+
+    const nextInventory = addItem(
+      consumed.inventory,
+      plan.recipe.stardustItemId,
+      plan.recipe.stardustQuantity,
+    );
+    const createdAt = nowIso();
+    const transactions = [
+      ...consumed.consumed.map((stack) =>
+        createItemTransaction({
+          id: newId('item'),
+          itemId: stack.itemId,
+          delta: -stack.quantity,
+          reason: 'synthesis',
+          createdAt,
+        }),
+      ),
+      createItemTransaction({
+        id: newId('item'),
+        itemId: plan.recipe.stardustItemId,
+        delta: plan.recipe.stardustQuantity,
         reason: 'synthesis',
         createdAt,
       }),
