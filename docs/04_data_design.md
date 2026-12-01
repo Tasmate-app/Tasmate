@@ -108,6 +108,8 @@
 
 完了クエストのタイトル・説明・カテゴリー・サブカテゴリーを更新した場合、対象タスクの `sessionHistory` のスナップショット（`taskTitleSnapshot`、`categoryIdSnapshot`、`categoryNameSnapshot`、`subCategoryIdSnapshot`、`subCategoryNameSnapshot`）も同じ値へ更新する。同期は変更された項目だけを対象とし、カテゴリーマスタの改名・削除ではスナップショットを変更しない。報酬記録の `inputSummary` や `taskRewards` は確定時点の記録として維持する。
 
+履歴の日別内訳は `sessionHistory` から都度算出し、専用の永続フィールドは追加しない。日付キーはローカル時刻の `YYYY-MM-DD` とし、その日の `WorkSession` を開始日時で絞り込んで合計・カテゴリー別・サブカテゴリー別を求める。
+
 ### InterruptedQuest
 
 中断して保持しているクエスト。再開すると新しい `WorkSession` を開始し、`elapsedSeconds` を `carriedSeconds` として引き継ぐ。

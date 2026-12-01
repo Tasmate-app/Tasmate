@@ -124,3 +124,4 @@
 | 2026-11-20 | AI報酬は実装しない方針とし、キーワード判定を最終仕様とする。タスク評価パッケージを `@tasmate/task-evaluation` に改名する | 外部AIに依存せず、ローカル完結で判定を維持するため |
 | 2026-11-19 | Web本番はCloudflare Pages（Direct Upload）へ `v*` タグpushでデプロイする | Cloudflare PagesのGit連携はタグ契機に対応しないため、GitHub Actions + wranglerでタグのコミットを直接デプロイする。SPAの直リンク用に `_redirects` を追加する |
 | 2026-11-19 | Android APKはGitHub ActionsのローカルGradleビルドで生成し、release keystoreをSecretsで管理する | EASを使わず既存のローカルビルド手順をCI化する。APKはprereleaseに添付し、debug署名は使わない |
+| 2026-11-29 | 履歴に日別内訳を追加し、推移グラフの粒度とは独立して常に表示する | Webは直近14日・Nativeは直近7日、初期表示は今日。日別セッションは参照のみとし、削除・編集は全セッション一覧に集約して操作の重複を避ける |

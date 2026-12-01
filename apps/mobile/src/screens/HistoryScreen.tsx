@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import type { HistoryGranularity, Task } from '@tasmate/types';
+import type { HistoryEntry, HistoryGranularity, Task } from '@tasmate/types';
 import {
   aggregateByCategory,
   aggregateBySubCategory,
+  buildDailyBreakdown,
   buildHistoryEntries,
   buildTimeSeries,
   computeWorkTimeTotals,
+  enumerateDateKeys,
   filterHistoryEntries,
+  formatDateLabel,
+  formatShortDateLabel,
   formatWorkDuration,
   getHistoryWindow,
   toDateKey,
@@ -81,6 +85,55 @@ function BreakdownRow({
   );
 }
 
+function SessionEntry({
+  entry,
+  onEdit,
+  onDelete,
+}: {
+  entry: HistoryEntry;
+  onEdit?: () => void;
+  onDelete?: () => void;
+}) {
+  return (
+    <View style={styles.entry}>
+      <View style={styles.entryBody}>
+        <Text style={styles.entryTitle} numberOfLines={2}>
+          {entry.taskTitle}
+        </Text>
+        <Text style={styles.entryMeta} numberOfLines={1}>
+          {formatEntryDate(entry.startedAt)}・{entry.categoryName}
+          {entry.subCategoryName !== null ? ` / ${entry.subCategoryName}` : ''}
+        </Text>
+        <Text style={styles.entryDuration}>{formatWorkDuration(entry.durationSeconds)}</Text>
+      </View>
+      <View style={styles.entryActions}>
+        <Badge
+          label={entry.completed ? '完了' : '中断'}
+          tone={entry.completed ? 'success' : 'warning'}
+        />
+        {onEdit !== undefined && (
+          <GameButton
+            label="編集"
+            size="sm"
+            variant="secondary"
+            accessibilityLabel={`${entry.taskTitle}のクエスト情報を編集`}
+            onPress={onEdit}
+          />
+        )}
+        {onDelete !== undefined && (
+          <GameButton
+            label="削除"
+            size="sm"
+            variant="danger"
+            accessibilityLabel={`${entry.taskTitle}の作業セッションを削除`}
+            onPress={onDelete}
+          />
+        )}
+      </View>
+    </View>
+  );
+}
+
 export function HistoryScreen() {
   const router = useRouter();
   const sessionHistory = useMobileAppStore((s) => s.sessionHistory);
@@ -92,6 +145,7 @@ export function HistoryScreen() {
   const [granularity, setGranularity] = useState<HistoryGranularity>('day');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [subCategoryFilter, setSubCategoryFilter] = useState('');
+  const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()));
   const [editingTask, setEditingTask] = useState<Task | undefined>();
 
   const handleDeleteSession = (sessionId: string, taskTitle: string) => {
@@ -150,6 +204,28 @@ export function HistoryScreen() {
   );
   const subCategoryOptions = subCategories.filter((sub) => sub.categoryId === categoryFilter);
   const visibleEntries = filteredEntries.slice(0, 100);
+  const dayOption =
+    GRANULARITY_OPTIONS.find((option) => option.value === 'day') ?? GRANULARITY_OPTIONS[0];
+  const dayWindow = useMemo(
+    () => getHistoryWindow('day', todayKey, dayOption.count),
+    [todayKey, dayOption.count],
+  );
+  const dayKeys = useMemo(
+    () => enumerateDateKeys(dayWindow.fromDateKey, dayWindow.toDateKey),
+    [dayWindow],
+  );
+  const activeDateKey = dayKeys.includes(selectedDateKey)
+    ? selectedDateKey
+    : (dayKeys[dayKeys.length - 1] ?? todayKey);
+  const dayBreakdown = useMemo(
+    () => buildDailyBreakdown(filteredEntries, activeDateKey),
+    [filteredEntries, activeDateKey],
+  );
+  const dayOptions = dayKeys.map((key) => ({
+    value: key,
+    label: formatShortDateLabel(key),
+    meta: key === todayKey ? '今日' : undefined,
+  }));
   const editableTaskFor = (taskId: string): Task | undefined =>
     tasks.find(
       (task) =>
@@ -242,8 +318,69 @@ export function HistoryScreen() {
           )}
         </Panel>
 
+        <Panel title="日別の内訳" eyebrow="DAILY BREAKDOWN" tone="primary">
+          <ChipGroup
+            options={dayOptions}
+            selected={[activeDateKey]}
+            onToggle={setSelectedDateKey}
+            accessibilityLabel="日付を選択"
+          />
+          <View style={styles.daySummary}>
+            <Text style={styles.daySummaryDate}>{formatDateLabel(activeDateKey)}</Text>
+            <Text style={styles.daySummaryValue}>
+              合計 {formatWorkDuration(dayBreakdown.totalSeconds)}
+            </Text>
+          </View>
+          {dayBreakdown.entries.length === 0 ? (
+            <EmptyState message="この日の作業履歴はありません。" />
+          ) : (
+            <>
+              <Text style={styles.daySectionTitle}>この日のカテゴリー別</Text>
+              <View style={styles.breakdown}>
+                {dayBreakdown.categories.length === 0 ? (
+                  <Text style={styles.emptyNote}>集計できる作業時間がありません。</Text>
+                ) : (
+                  dayBreakdown.categories.map((item) => (
+                    <BreakdownRow
+                      key={item.categoryId ?? item.categoryName}
+                      name={item.categoryName}
+                      seconds={item.seconds}
+                      ratio={item.ratio}
+                      archived={item.archived}
+                    />
+                  ))
+                )}
+              </View>
+              <Text style={styles.daySectionTitle}>この日のサブカテゴリー別</Text>
+              <View style={styles.breakdown}>
+                {dayBreakdown.subCategories.length === 0 ? (
+                  <Text style={styles.emptyNote}>集計できる作業時間がありません。</Text>
+                ) : (
+                  dayBreakdown.subCategories.map((item) => (
+                    <BreakdownRow
+                      key={item.subCategoryId ?? item.subCategoryName}
+                      name={item.subCategoryName}
+                      seconds={item.seconds}
+                      ratio={item.ratio}
+                      archived={item.archived}
+                    />
+                  ))
+                )}
+              </View>
+              <Text style={styles.daySectionTitle}>
+                この日の作業セッション（{dayBreakdown.entries.length}件）
+              </Text>
+              <View style={styles.entries}>
+                {dayBreakdown.entries.map((entry) => (
+                  <SessionEntry key={entry.sessionId} entry={entry} />
+                ))}
+              </View>
+            </>
+          )}
+        </Panel>
+
         <Panel
-          title={`カテゴリー別（${seriesOption.rangeLabel}）`}
+          title={`期間のカテゴリー別（${seriesOption.rangeLabel}）`}
           eyebrow="CATEGORY BREAKDOWN"
         >
           <ChipGroup
@@ -279,7 +416,7 @@ export function HistoryScreen() {
         </Panel>
 
         <Panel
-          title={`サブカテゴリー別（${seriesOption.rangeLabel}）`}
+          title={`期間のサブカテゴリー別（${seriesOption.rangeLabel}）`}
           eyebrow="SUB CATEGORY BREAKDOWN"
           tone="secondary"
         >
@@ -325,42 +462,16 @@ export function HistoryScreen() {
           ) : (
             <View style={styles.entries}>
               {visibleEntries.map((entry) => (
-                <View key={entry.sessionId} style={styles.entry}>
-                  <View style={styles.entryBody}>
-                    <Text style={styles.entryTitle} numberOfLines={2}>
-                      {entry.taskTitle}
-                    </Text>
-                    <Text style={styles.entryMeta} numberOfLines={1}>
-                      {formatEntryDate(entry.startedAt)}・{entry.categoryName}
-                      {entry.subCategoryName !== null ? ` / ${entry.subCategoryName}` : ''}
-                    </Text>
-                    <Text style={styles.entryDuration}>
-                      {formatWorkDuration(entry.durationSeconds)}
-                    </Text>
-                  </View>
-                  <View style={styles.entryActions}>
-                    <Badge
-                      label={entry.completed ? '完了' : '中断'}
-                      tone={entry.completed ? 'success' : 'warning'}
-                    />
-                    {editableTaskFor(entry.taskId) !== undefined && (
-                      <GameButton
-                        label="編集"
-                        size="sm"
-                        variant="secondary"
-                        accessibilityLabel={`${entry.taskTitle}のクエスト情報を編集`}
-                        onPress={() => setEditingTask(editableTaskFor(entry.taskId))}
-                      />
-                    )}
-                    <GameButton
-                      label="削除"
-                      size="sm"
-                      variant="danger"
-                      accessibilityLabel={`${entry.taskTitle}の作業セッションを削除`}
-                      onPress={() => handleDeleteSession(entry.sessionId, entry.taskTitle)}
-                    />
-                  </View>
-                </View>
+                <SessionEntry
+                  key={entry.sessionId}
+                  entry={entry}
+                  onEdit={
+                    editableTaskFor(entry.taskId) !== undefined
+                      ? () => setEditingTask(editableTaskFor(entry.taskId))
+                      : undefined
+                  }
+                  onDelete={() => handleDeleteSession(entry.sessionId, entry.taskTitle)}
+                />
               ))}
             </View>
           )}
@@ -461,6 +572,30 @@ const styles = StyleSheet.create({
     color: colors.textSubtle,
     fontSize: 9,
     fontWeight: '700',
+  },
+  daySummary: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  daySummaryDate: {
+    color: colors.text,
+    fontSize: fontSize.sm,
+    fontWeight: '900',
+  },
+  daySummaryValue: {
+    color: colors.primaryDark,
+    fontSize: fontSize.md,
+    fontWeight: '900',
+    fontVariant: ['tabular-nums'],
+  },
+  daySectionTitle: {
+    color: colors.text,
+    fontSize: fontSize.sm,
+    fontWeight: '900',
+    marginTop: spacing.sm,
   },
   emptyNote: {
     color: colors.textMuted,

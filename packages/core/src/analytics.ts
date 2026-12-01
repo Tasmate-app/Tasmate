@@ -1,6 +1,7 @@
 import type {
   Category,
   CategoryTimeTotal,
+  DailyHistoryBreakdown,
   HistoryEntry,
   HistoryFilter,
   HistoryGranularity,
@@ -329,6 +330,30 @@ export function aggregateBySubCategory(
   return [...grouped.values()]
     .map((item) => ({ ...item, ratio: total > 0 ? item.seconds / total : 0 }))
     .sort((a, b) => b.seconds - a.seconds);
+}
+
+/**
+ * 指定日の作業内訳を組み立てる。
+ * 日付キーはセッションの作業日（firstStartedAt 優先）で判定する。
+ */
+export function buildDailyBreakdown(
+  entries: readonly HistoryEntry[],
+  dateKey: string,
+): DailyHistoryBreakdown {
+  const dayEntries = entries
+    .filter((entry) => entry.dateKey === dateKey)
+    .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+  const totalSeconds = dayEntries.reduce(
+    (sum, entry) => sum + Math.max(0, entry.durationSeconds),
+    0,
+  );
+  return {
+    dateKey,
+    totalSeconds,
+    categories: aggregateByCategory(dayEntries),
+    subCategories: aggregateBySubCategory(dayEntries),
+    entries: dayEntries,
+  };
 }
 
 /** 実作業秒を「2時間15分」「45分」「1分未満」のように表示する */
