@@ -41,13 +41,16 @@
 | startTime / endTime | 同日の開始・終了時刻（任意） |
 | recurrenceId | 生成元の繰り返しルール ID（任意） |
 | originalScheduledDate | 日付移動前のルール上の予定日（任意） |
+| isRoutine | ルーティン予定（任意参加の繰り返し）か（任意） |
 | archivedAt | 論理削除日時（任意） |
-| archiveReason | アーカイブ理由。user / rule（任意） |
+| archiveReason | アーカイブ理由。user / rule / routine（任意） |
 | status | planned / active / interrupted / completed / cancelled など |
 | createdAt | 作成日時 |
 | updatedAt | 更新日時 |
 
 `timerMode` は予定時間の扱いだけを表し、予定日・時刻の有無とは独立している。stopwatch でも `scheduledDate` / `startTime` / `endTime` を保持でき、週間カレンダーや次のクエストに表示される。
+
+`isRoutine` が true の予定は任意参加のルーティン予定として扱う。予定日を過ぎても `status` が `planned` のままなら、次回の週次判定・予定生成時に `archivedAt` と `archiveReason: 'routine'` を設定して自動で片付ける。中断中・進行中・完了済みの予定は自動削除しない。旧データや false の値は未設定として読み込む。
 
 ### Category / SubCategory
 
@@ -82,7 +85,10 @@
 | startTime / endTime | 同日の時刻（任意） |
 | effectiveFrom / effectiveUntil | 適用開始日・終了日 |
 | isActive | 有効状態 |
+| isRoutine | ルーティン予定として生成する（任意。未設定は通常の繰り返し） |
 | createdAt / updatedAt | 作成・更新日時 |
+
+`isRoutine` の変更は、完了・アーカイブ済みの予定を除く今後の予定へ反映する。ルーティンとして生成された予定も `recurrenceId` と予定日で重複を判定する。
 
 ### WorkSession
 
@@ -183,8 +189,9 @@
 | workSessionId | 対象セッション ID |
 | inputSummary | 報酬計算に使った入力の要約 |
 | proposedReward | 確定前の報酬案 |
-| baseReward | 週間倍率を適用する前の確定報酬（任意） |
+| baseReward | ルーティン補正・週間倍率を適用する前の確定報酬（任意） |
 | rewardMultiplier | 適用した週間継続倍率（任意・旧データは1） |
+| routineRewardFactor | ルーティン予定に適用した報酬係数（任意・通常予定は未設定） |
 | finalReward | 検証後に確定した報酬 |
 | reason | 報酬理由 |
 | createdAt | 確定日時 |
@@ -213,8 +220,9 @@
 | id / userId | 判定 ID・対象ユーザー |
 | weekStart / weekEnd | 対象週の開始日（月曜）と終了日（翌週月曜） |
 | status | achieved / missed / pending / rest |
-| eligibleTaskCount / completedTaskCount | 対象数・完了数 |
-| completionRate | 達成率（対象0件は null） |
+| eligibleTaskCount / completedTaskCount | 分母の対象数・実効完了数（通常完了＋ルーティン完了） |
+| routineCompletedTaskCount | 完了したルーティン予定の数（分母には含めない・任意） |
+| completionRate | 達成率（対象0件は null、最大1） |
 | streakBefore / streakAfter | 判定前後の連続週数 |
 | multiplierBefore / multiplierAfter | 判定前後の報酬倍率 |
 | evaluatedAt | 判定日時 |
@@ -222,6 +230,8 @@
 | taskIds | 判定対象タスク ID |
 
 休息週は `restWeeks` に週開始日を保持する。週次判定は未判定の過去週を古い順に処理し、同じ週を再判定しない。
+
+ルーティン予定は `eligibleTaskCount` の分母に含めない。完了したルーティンは `routineCompletedTaskCount` に記録し、`completedTaskCount` と達成率の分子に加算する。分母が0件の場合はルーティン完了があっても `completionRate` は null、判定は `pending` のままとする。
 
 ### CharacterDefinition / OwnedCharacter
 
