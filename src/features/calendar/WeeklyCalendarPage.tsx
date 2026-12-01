@@ -180,7 +180,12 @@ export function WeeklyCalendarPage() {
             {isCurrentWeek && <span className="status-chip">今週</span>}
           </div>
           <div className="calendar-toolbar__summary">
-            <span>完了 {summary.completedTaskCount} / {summary.eligibleTaskCount}</span>
+            <span>
+              完了 {summary.eligibleCompletedTaskCount} / {summary.eligibleTaskCount}
+              {summary.routineCompletedTaskCount > 0
+                ? `（ルーティン +${summary.routineCompletedTaskCount}）`
+                : ''}
+            </span>
             <strong>{formatPercent(summary.completionRate)}</strong>
           </div>
         </div>
@@ -247,6 +252,9 @@ export function WeeklyCalendarPage() {
                       >
                         <span className="week-task__time">{timeLabel(task)}</span>
                         <strong className="week-task__title">{task.title}</strong>
+                        {task.isRoutine === true && (
+                          <span className="week-task__routine">ルーティン</span>
+                        )}
                         {task.status === 'completed' && (
                           <span className="week-task__status">{STATUS_LABEL[task.status]}</span>
                         )}
@@ -284,6 +292,9 @@ export function WeeklyCalendarPage() {
                       onClick={() => openEdit(task)}
                     >
                       <strong className="week-task__title">{task.title}</strong>
+                      {task.isRoutine === true && (
+                        <span className="week-task__routine">ルーティン</span>
+                      )}
                     </button>
                   ))}
                   {unscheduled.length === 0 && <span className="week-unscheduled__empty">—</span>}
@@ -333,7 +344,10 @@ export function WeeklyCalendarPage() {
                     className={`week-mobile-task week-task--${CATEGORY_CLASS[task.category] ?? 'other'}`}
                     onClick={() => openEdit(task)}
                   >
-                    <span>{timeLabel(task)}</span>
+                    <span>
+                      {timeLabel(task)}
+                      {task.isRoutine === true ? ' ・ルーティン' : ''}
+                    </span>
                     <strong>{task.title}</strong>
                     <span className={`status-chip status-chip--${task.status}`}>
                       {STATUS_LABEL[task.status]}
@@ -369,6 +383,7 @@ export function WeeklyCalendarPage() {
                     {rule.startTime !== undefined && rule.endTime !== undefined
                       ? ` ${rule.startTime}–${rule.endTime}`
                       : ' 時間未設定'}
+                    {rule.isRoutine === true ? ' ・ルーティン' : ''}
                   </span>
                   <span className="list-item__meta">
                     {rule.effectiveFrom.replaceAll('-', '/')}

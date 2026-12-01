@@ -32,6 +32,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
   const [endTime, setEndTime] = useState('19:00');
   const [effectiveFrom, setEffectiveFrom] = useState('');
   const [effectiveUntil, setEffectiveUntil] = useState('');
+  const [isRoutine, setIsRoutine] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     setEndTime(rule.endTime ?? '19:00');
     setEffectiveFrom(rule.effectiveFrom);
     setEffectiveUntil(rule.effectiveUntil ?? '');
+    setIsRoutine(rule.isRoutine === true);
     setError('');
   }, [rule, categories]);
 
@@ -104,6 +106,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
       endTime: hasTime ? endTime : undefined,
       effectiveFrom,
       effectiveUntil: effectiveUntil === '' ? undefined : effectiveUntil,
+      isRoutine,
     });
     onClose();
   };
@@ -213,6 +216,20 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
                 />
               </Field>
             </div>
+          )}
+          <label className="checkbox-inline">
+            <input
+              type="checkbox"
+              checked={isRoutine}
+              onChange={(event) => setIsRoutine(event.target.checked)}
+            />
+            ルーティン（任意参加）
+          </label>
+          {isRoutine && (
+            <p className="list-item__meta">
+              予定日を過ぎて未着手の予定は自動で片付けられ、週次達成の分母には含まれません。
+              完了時は通常より少ない報酬になります。
+            </p>
           )}
           <div className="field-row field-row--two">
             <Field label="適用開始日" htmlFor="rule-from">
