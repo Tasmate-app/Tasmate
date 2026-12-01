@@ -260,7 +260,11 @@ export interface AppActions {
     destinationId: string,
     characterIds: string[],
   ) => string | null;
-  updateTask: (id: string, patch: Partial<Task>) => void;
+  /**
+   * タスクを更新し、保存できたら true を返す。
+   * 日付・時刻が不正な場合はタスクを一切変更せず false を返す。
+   */
+  updateTask: (id: string, patch: Partial<Task>) => boolean;
   deleteTask: (id: string) => void;
   /** 直近の削除を元に戻す。対象がない場合は何もしない */
   undoLastDeletion: () => void;
@@ -577,7 +581,7 @@ function mergeTaskUpdate(
   state: Pick<AppState, 'categories' | 'subCategories'>,
   task: Task,
   patch: Partial<Task>,
-): Task {
+): Task | null {
   const merged: Task = { ...task, ...patch, updatedAt: nowIso() };
   if (
     'category' in patch ||
@@ -615,7 +619,7 @@ function mergeTaskUpdate(
       merged.startTime,
       merged.endTime,
     );
-    if (schedule === null) return task;
+    if (schedule === null) return null;
     merged.scheduledDate = schedule.scheduledDate;
     merged.startTime = schedule.startTime;
     merged.endTime = schedule.endTime;
@@ -999,12 +1003,14 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     return get().activeSession?.id ?? null;
   },
 
-  updateTask: (id, patch) =>
+  updateTask: (id, patch) => {
+    let succeeded = false;
     set((s) => {
       const target = s.tasks.find((task) => task.id === id);
       if (target === undefined) return s;
       const updated = mergeTaskUpdate(s, target, patch);
-      if (updated === target) return s;
+      if (updated === null) return s;
+      succeeded = true;
       return {
         tasks: s.tasks.map((task) => (task.id === id ? updated : task)),
         ...(updated.status === 'completed'
@@ -1018,7 +1024,9 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
             }
           : {}),
       };
-    }),
+    });
+    return succeeded;
+  },
 
   deleteTask: (id) =>
     set((s) => {

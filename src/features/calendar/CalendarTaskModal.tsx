@@ -148,7 +148,10 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     };
 
     if (task !== undefined) {
-      updateTask(task.id, input);
+      if (!updateTask(task.id, input)) {
+        setError('日付または時刻が正しくないため保存できませんでした。');
+        return;
+      }
     } else if (repeat) {
       createRecurrenceRule({
         title,
