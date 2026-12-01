@@ -463,13 +463,21 @@ function normalizeTimerMode(value: unknown): 'stopwatch' | undefined {
 function normalizeTask(task: Task): Task {
   const timerMode = normalizeTimerMode(task.timerMode);
   const estimatedMinutes = timerMode === 'stopwatch' ? 0 : task.estimatedMinutes;
+  const isRoutine = task.isRoutine === true ? true : undefined;
   const withTimer =
-    timerMode === task.timerMode && estimatedMinutes === task.estimatedMinutes
+    timerMode === task.timerMode &&
+    estimatedMinutes === task.estimatedMinutes &&
+    isRoutine === task.isRoutine
       ? task
-      : { ...task, timerMode, estimatedMinutes };
+      : { ...task, timerMode, estimatedMinutes, isRoutine };
   if (withTimer.scheduledDate !== undefined) return withTimer;
   const dateKey = taskScheduledDateKey(withTimer);
   return dateKey === undefined ? withTimer : { ...withTimer, scheduledDate: dateKey };
+}
+
+function normalizeRecurrenceRule(rule: RecurrenceRule): RecurrenceRule {
+  const isRoutine = rule.isRoutine === true ? true : undefined;
+  return isRoutine === rule.isRoutine ? rule : { ...rule, isRoutine };
 }
 
 function normalizeWorkSession(session: WorkSession): WorkSession {
@@ -654,7 +662,9 @@ export function normalizeAppState(state: AppState, now: Date = new Date()): AppS
     : [];
   let recurrenceRules = (
     Array.isArray(source['recurrenceRules']) ? source['recurrenceRules'] : []
-  ).filter(isRecurrenceRule);
+  )
+    .filter(isRecurrenceRule)
+    .map(normalizeRecurrenceRule);
   let categories = normalizeCategoryList(source['categories']);
   let subCategories = normalizeSubCategoryList(source['subCategories'], categories);
   let categorySystemInitialized = source['categorySystemInitialized'] === true;

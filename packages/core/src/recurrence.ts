@@ -5,6 +5,7 @@ import {
   getWeekDates,
   isValidDateKey,
   parseDateKey,
+  taskScheduledDateKey,
   weekdayNumber,
   toDateKey,
 } from './weekly';
@@ -71,10 +72,40 @@ export function buildOccurrenceTask(
     endTime: rule.endTime,
     scheduledAt: combineDateAndTime(dateKey, rule.startTime),
     recurrenceId: rule.id,
+    isRoutine: rule.isRoutine,
     status: 'planned',
     createdAt: nowIso,
     updatedAt: nowIso,
   };
+}
+
+/**
+ * 予定日を過ぎた未着手のルーティン予定を自動アーカイブする。
+ * 中断・進行中・完了済みはユーザーの操作を妨げないよう残す。
+ * 変更がない場合は同じ配列を返し、不要な再レンダリングを避ける。
+ */
+export function expireRoutineOccurrences(
+  tasks: Task[],
+  todayKey: string,
+  timestamp: string,
+): Task[] {
+  if (!isValidDateKey(todayKey)) return tasks;
+  let changed = false;
+  const next = tasks.map((task) => {
+    if (task.isRoutine !== true) return task;
+    if (task.status !== 'planned') return task;
+    if (task.archivedAt !== undefined) return task;
+    const dateKey = taskScheduledDateKey(task);
+    if (dateKey === undefined || dateKey >= todayKey) return task;
+    changed = true;
+    return {
+      ...task,
+      archivedAt: timestamp,
+      archiveReason: 'routine' as const,
+      updatedAt: timestamp,
+    };
+  });
+  return changed ? next : tasks;
 }
 
 /** 指定日以降で次にルールが適用される日（上限付き） */

@@ -21,6 +21,7 @@ import {
 } from './weekly';
 import {
   buildOccurrenceTask,
+  expireRoutineOccurrences,
   occurrenceDatesForWeek,
   occurrenceExists,
 } from './recurrence';
@@ -155,6 +156,8 @@ export interface RecurrenceRuleInput {
   endTime?: string;
   effectiveFrom: string;
   effectiveUntil?: string;
+  /** ルーティン予定として生成する。未設定は通常の繰り返し予定 */
+  isRoutine?: boolean;
 }
 
 /** 入力されたカテゴリー／サブカテゴリーをマスタと突き合わせて名称・IDを確定する */
@@ -270,6 +273,8 @@ export interface AppActions {
   updateRecurrenceRule: (id: string, patch: Partial<RecurrenceRuleInput>) => void;
   deleteRecurrenceRule: (id: string) => void;
   ensureRecurringOccurrencesForWeek: (weekStart: string) => void;
+  /** 予定日を過ぎた未着手のルーティン予定を自動アーカイブする */
+  expireRoutineOccurrences: (nowMs?: number) => void;
 
   /** カテゴリーを追加する。空名・重複名は追加しない（戻り値は作成 ID、失敗時 ''） */
   addCategory: (name: string, metadata?: CategoryMetadataInput) => string;
@@ -500,6 +505,7 @@ function restoreRuleArchivedOccurrences(
       startTime: rule.startTime,
       endTime: rule.endTime,
       scheduledAt: combineDateAndTime(dateKey, rule.startTime),
+      isRoutine: rule.isRoutine === true ? true : undefined,
       archivedAt: undefined,
       archiveReason: undefined,
       updatedAt: timestamp,
@@ -557,6 +563,7 @@ function applyRuleToUpcomingOccurrences(
       startTime: rule.startTime,
       endTime: rule.endTime,
       scheduledAt: combineDateAndTime(dateKey, rule.startTime),
+      isRoutine: rule.isRoutine === true ? true : undefined,
       updatedAt: nowIso(),
     };
   });
@@ -1316,15 +1323,20 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       effectiveFrom: input.effectiveFrom,
       effectiveUntil: input.effectiveUntil,
       isActive: true,
+      isRoutine: input.isRoutine === true ? true : undefined,
       createdAt: timestamp,
       updatedAt: timestamp,
     };
     set((s) => ({
       recurrenceRules: [rule, ...s.recurrenceRules],
-      tasks: generateOccurrencesForWeek(
-        rule,
-        s.tasks,
-        weekStartKeyFromDateKey(rule.effectiveFrom),
+      tasks: expireRoutineOccurrences(
+        generateOccurrencesForWeek(
+          rule,
+          s.tasks,
+          weekStartKeyFromDateKey(rule.effectiveFrom),
+          timestamp,
+        ),
+        toDateKey(new Date()),
         timestamp,
       ),
     }));
@@ -1348,6 +1360,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         endTime: 'endTime' in patch ? patch.endTime : current.endTime,
         effectiveFrom: patch.effectiveFrom ?? current.effectiveFrom,
         effectiveUntil: 'effectiveUntil' in patch ? patch.effectiveUntil : current.effectiveUntil,
+        isRoutine: 'isRoutine' in patch ? patch.isRoutine : current.isRoutine,
       };
       if (mergedInput.title.trim() === '') return s;
       if (!isValidDateKey(mergedInput.effectiveFrom)) return s;
@@ -1381,6 +1394,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         endTime: schedule.endTime,
         effectiveFrom: mergedInput.effectiveFrom,
         effectiveUntil: mergedInput.effectiveUntil,
+        isRoutine: mergedInput.isRoutine === true ? true : undefined,
         updatedAt: timestamp,
       };
       const todayKey = toDateKey(new Date());
@@ -1391,6 +1405,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         tasks = generateOccurrencesForWeek(updated, tasks, cursor, timestamp);
         cursor = nextWeekStartKey(cursor);
       }
+      tasks = expireRoutineOccurrences(tasks, todayKey, timestamp);
       return {
         recurrenceRules: s.recurrenceRules.map((rule) => (rule.id === id ? updated : rule)),
         tasks,
@@ -1535,11 +1550,20 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     set((s) => {
       if (!isValidDateKey(weekStart)) return s;
       let tasks = s.tasks;
-      const timestamp = nowIso();
+      const now = new Date();
+      const timestamp = now.toISOString();
       for (const rule of s.recurrenceRules) {
         if (!rule.isActive) continue;
         tasks = generateOccurrencesForWeek(rule, tasks, weekStart, timestamp);
       }
+      tasks = expireRoutineOccurrences(tasks, toDateKey(now), timestamp);
+      return tasks === s.tasks ? s : { tasks };
+    }),
+
+  expireRoutineOccurrences: (nowMs = Date.now()) =>
+    set((s) => {
+      const now = new Date(nowMs);
+      const tasks = expireRoutineOccurrences(s.tasks, toDateKey(now), now.toISOString());
       return tasks === s.tasks ? s : { tasks };
     }),
 
@@ -2006,6 +2030,14 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
   evaluateDueWeeks: (nowMs = Date.now()) => {
     const state = get();
     const now = new Date(nowMs);
+    const evaluatedAt = now.toISOString();
+    const todayKey = toDateKey(now);
+    let tasks = expireRoutineOccurrences(state.tasks, todayKey, evaluatedAt);
+    const persistExpiryOnly = (): WeeklyEvaluation[] => {
+      if (tasks !== state.tasks) set({ tasks });
+      return [];
+    };
+
     const currentWeek = weekStartKey(now);
     const lastDueWeek = previousWeekStartKey(currentWeek);
     const lastEvaluatedWeekStart = state.weeklyProgress?.lastEvaluatedWeekStart;
@@ -2014,14 +2046,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ? nextWeekStartKey(lastEvaluatedWeekStart)
         : state.weeklyProgress?.trackingStartedWeek;
 
-    if (startWeek === undefined || !isValidDateKey(startWeek)) return [];
-    if (startWeek > lastDueWeek) return [];
+    if (startWeek === undefined || !isValidDateKey(startWeek)) return persistExpiryOnly();
+    if (startWeek > lastDueWeek) return persistExpiryOnly();
 
     const existingWeeks = new Set(state.weeklyEvaluations.map((evaluation) => evaluation.weekStart));
     const created: WeeklyEvaluation[] = [];
-    let tasks = state.tasks;
     let progress = state.weeklyProgress;
-    const evaluatedAt = now.toISOString();
 
     for (const weekStart of enumerateWeekStarts(startWeek, lastDueWeek)) {
       // アプリを開かなかった週でも繰り返し予定を欠落させない
@@ -2046,6 +2076,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         status,
         eligibleTaskCount: summary.eligibleTaskCount,
         completedTaskCount: summary.completedTaskCount,
+        routineCompletedTaskCount: summary.routineCompletedTaskCount,
         completionRate: summary.completionRate,
         streakBefore: update.streakBefore,
         streakAfter: update.streakAfter,
@@ -2059,6 +2090,9 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       existingWeeks.add(weekStart);
       progress = update.progress;
     }
+
+    // 過去週の生成で作られた期限切れルーティンもまとめてアーカイブする
+    tasks = expireRoutineOccurrences(tasks, todayKey, evaluatedAt);
 
     if (created.length === 0 && tasks === state.tasks && progress === state.weeklyProgress) {
       return [];
