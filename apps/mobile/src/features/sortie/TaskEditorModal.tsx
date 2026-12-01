@@ -136,7 +136,10 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
     };
 
     if (task !== undefined) {
-      updateTask(task.id, common);
+      if (!updateTask(task.id, common)) {
+        setError('日付または時刻が正しくないため保存できませんでした。');
+        return;
+      }
     } else {
       createTask(common);
     }
