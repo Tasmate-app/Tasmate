@@ -197,4 +197,38 @@ describe('中断・再開', () => {
     });
     expect(normalized.tasks[0].status).toBe('interrupted');
   });
+
+  it('繰り返しルールを更新しても中断中クエストをアーカイブせず再開できる', () => {
+    const store = createStore();
+    const ruleId = store.getState().createRecurrenceRule({
+      title: '週次テスト',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 25,
+      daysOfWeek: [5],
+      effectiveFrom: '2026-11-09',
+    });
+    const occurrence = store
+      .getState()
+      .tasks.find(
+        (task) => task.recurrenceId === ruleId && task.scheduledDate === '2026-11-13',
+      );
+    expect(occurrence).toBeDefined();
+
+    store.getState().startSession(occurrence?.id ?? '', 'd-hills', ['c-hinata']);
+    store.getState().interruptSession();
+    const quest = store.getState().interruptedQuests[0];
+    expect(quest).toBeDefined();
+
+    store.getState().updateRecurrenceRule(ruleId, { daysOfWeek: [4] });
+
+    const interruptedTask = store
+      .getState()
+      .tasks.find((task) => task.id === quest?.taskId);
+    expect(interruptedTask?.archivedAt).toBeUndefined();
+    expect(interruptedTask?.status).toBe('interrupted');
+
+    store.getState().resumeInterruptedQuest(quest?.id ?? '');
+    expect(store.getState().activeSession?.taskId).toBe(quest?.taskId);
+  });
 });

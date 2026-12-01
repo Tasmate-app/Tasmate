@@ -523,15 +523,23 @@ function generateOccurrencesForWeek(
   return result;
 }
 
-/** ルール変更を、完了・アーカイブされていない今後の予定へ反映する */
+/** ルール変更を、完了・中断・アーカイブされていない今後の予定へ反映する */
 function applyRuleToUpcomingOccurrences(
   tasks: Task[],
   rule: RecurrenceRule,
   todayKey: string,
+  interruptedQuests: InterruptedQuest[],
 ): Task[] {
   return tasks.map((task) => {
     if (task.recurrenceId !== rule.id) return task;
     if (task.archivedAt !== undefined || task.status === 'completed') return task;
+    // 中断中の予定は再開可能な状態を保つため、ルール変更でアーカイブ・上書きしない
+    if (
+      task.status === 'interrupted' ||
+      interruptedQuests.some((quest) => quest.taskId === task.id)
+    ) {
+      return task;
+    }
     // 日付を移動した単発の変更は、ルール変更で上書き・アーカイブしない
     if (
       task.originalScheduledDate !== undefined &&
@@ -1384,7 +1392,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         updatedAt: timestamp,
       };
       const todayKey = toDateKey(new Date());
-      let tasks = applyRuleToUpcomingOccurrences(s.tasks, updated, todayKey);
+      let tasks = applyRuleToUpcomingOccurrences(
+        s.tasks,
+        updated,
+        todayKey,
+        s.interruptedQuests,
+      );
       // 追加された曜日の予定を、今週から4週先まで生成する
       let cursor = weekStartKey(new Date());
       for (let index = 0; index < 5; index += 1) {
