@@ -172,13 +172,19 @@ test('ショップとかばんが表示される', async ({ page }) => {
 
 test('合成画面で結晶の種類とレシピを確認できる', async ({ page }) => {
   await page.goto('/synthesis');
-  await expect(page.getByRole('heading', { name: '合成' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '合成', exact: true })).toBeVisible();
   await expect(
     page.getByRole('button', { name: '知識の結晶【N】を合成' }),
   ).toBeVisible();
   await page.getByRole('tab', { name: '創造の結晶' }).click();
   await expect(
     page.getByRole('button', { name: '創造の結晶【N】を合成' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '星屑を合成' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: '星屑を合成' }),
   ).toBeVisible();
 });
 

@@ -57,4 +57,29 @@ describe('合成画面', () => {
     expect((button as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it('星のかけらを消費して星屑を合成する', () => {
+    useAppStore.setState({
+      ...initialAppState(),
+      itemInventory: { shard_star: 10 },
+    });
+
+    render(<SynthesisPage />);
+    fireEvent.click(screen.getByRole('button', { name: '星屑を合成' }));
+
+    expect(useAppStore.getState().itemInventory).toEqual({ stardust: 1 });
+    expect(screen.getByText('星屑を合成しました。')).not.toBeNull();
+  });
+
+  it('星のかけらが足りないと星屑を合成できない', () => {
+    useAppStore.setState({
+      ...initialAppState(),
+      itemInventory: { shard_star: 9 },
+    });
+
+    render(<SynthesisPage />);
+    const button = screen.getByRole('button', { name: '星屑を合成' });
+
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
 });

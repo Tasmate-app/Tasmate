@@ -9,6 +9,7 @@ import {
   crystalSynthesisRecipe,
   getItemDefinition,
   planCrystalSynthesis,
+  planStardustSynthesis,
 } from '@tasmate/core';
 import type { CrystalType, ItemRarity, MaterialId } from '@tasmate/types';
 import { useMobileAppStore } from '../stores/appStore';
@@ -77,8 +78,10 @@ function failureMessage(plan: ReturnType<typeof planCrystalSynthesis>): string {
 export function SynthesisScreen() {
   const itemInventory = useMobileAppStore((s) => s.itemInventory);
   const synthesizeCrystal = useMobileAppStore((s) => s.synthesizeCrystal);
+  const synthesizeStardust = useMobileAppStore((s) => s.synthesizeStardust);
   const [selectedType, setSelectedType] = useState<CrystalType>('knowledge_crystal');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [stardustFeedback, setStardustFeedback] = useState<Feedback | null>(null);
 
   const handleSynthesize = (type: CrystalType, rarity: ItemRarity) => {
     const crystal = getItemDefinition(crystalSynthesisRecipe(type, rarity).crystalItemId);
@@ -100,6 +103,24 @@ export function SynthesisScreen() {
 
   const selectedShardId = CRYSTAL_SYNTHESIS_SHARDS[selectedType];
   const selectedShard = getItemDefinition(selectedShardId);
+
+  const stardustPlan = planStardustSynthesis(itemInventory);
+  const stardustRecipe = stardustPlan.recipe;
+  const stardustShard = getItemDefinition(stardustRecipe.shardItemId);
+  const stardustItem = getItemDefinition(stardustRecipe.stardustItemId);
+  const ownedStardustShard = itemInventory[stardustRecipe.shardItemId] ?? 0;
+  const ownedStardust = itemInventory[stardustRecipe.stardustItemId] ?? 0;
+
+  const handleSynthesizeStardust = () => {
+    if (synthesizeStardust()) {
+      setStardustFeedback({
+        tone: 'success',
+        message: `${stardustItem?.name ?? '星屑'}を合成しました。`,
+      });
+      return;
+    }
+    setStardustFeedback({ tone: 'error', message: '星のかけらが足りません。' });
+  };
 
   return (
     <ScreenBackground>
@@ -255,6 +276,76 @@ export function SynthesisScreen() {
                 </View>
               );
             })}
+          </View>
+        </Panel>
+
+        <Panel
+          title="星屑を合成"
+          eyebrow="WORKBENCH"
+          tone="primary"
+          subtitle="余った星のかけらから、レベルアップに使う星屑を作れます。"
+        >
+          {stardustFeedback !== null && (
+            <View
+              accessibilityLiveRegion="polite"
+              style={[
+                styles.feedback,
+                stardustFeedback.tone === 'success'
+                  ? styles.feedbackSuccess
+                  : styles.feedbackError,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.feedbackText,
+                  stardustFeedback.tone === 'success'
+                    ? styles.feedbackTextSuccess
+                    : styles.feedbackTextError,
+                ]}
+              >
+                {stardustFeedback.message}
+              </Text>
+            </View>
+          )}
+
+          <View style={styles.stardustRecipe}>
+            <View style={styles.stardustFlow}>
+              <Text
+                style={[
+                  styles.stardustLine,
+                  ownedStardustShard < stardustRecipe.shardQuantity
+                    ? styles.costMissing
+                    : null,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.costStrong,
+                    ownedStardustShard < stardustRecipe.shardQuantity
+                      ? styles.costStrongMissing
+                      : null,
+                  ]}
+                >
+                  {stardustShard?.icon} {stardustShard?.name} {stardustRecipe.shardQuantity}
+                </Text>
+                {`  / 所持 ${ownedStardustShard}`}
+              </Text>
+              <Text style={styles.stardustArrow}>→</Text>
+              <Text style={styles.stardustLine}>
+                <Text style={styles.costStrong}>
+                  {stardustItem?.icon} {stardustItem?.name} {stardustRecipe.stardustQuantity}
+                </Text>
+                {`  / 所持 ${ownedStardust}`}
+              </Text>
+            </View>
+
+            <GameButton
+              label="合成する"
+              size="sm"
+              onPress={handleSynthesizeStardust}
+              disabled={!stardustPlan.canSynthesize}
+              accessibilityLabel={`${stardustItem?.name ?? '星屑'}を合成`}
+            />
           </View>
         </Panel>
       </ScrollView>
@@ -418,5 +509,30 @@ const styles = StyleSheet.create({
   },
   costMissing: {
     color: colors.danger,
+  },
+  stardustRecipe: {
+    gap: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    padding: spacing.sm,
+    ...shadows.soft,
+  },
+  stardustFlow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  stardustLine: {
+    color: colors.textMuted,
+    fontSize: fontSize.sm,
+    fontWeight: '700',
+  },
+  stardustArrow: {
+    color: colors.textMuted,
+    fontSize: fontSize.md,
+    fontWeight: '900',
   },
 });

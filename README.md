@@ -152,7 +152,7 @@ Copyright (c) 2026 Tasmate-app contributors.
 | `/facilities` | 施設：生産・コスト・稼働切替・強化 |
 | `/inventory` | かばん：所持アイテム・報酬履歴 |
 | `/shop` | ショップ：施設強化の購入 |
-| `/synthesis` | 合成：かけらと硬貨から結晶を作成 |
+| `/synthesis` | 合成：かけらと硬貨から結晶を作成、星のかけらから星屑を作成 |
 | `/settings` | 設定：通知、サイドバー、バックアップ、アプリ情報、ライセンス |
 | `/categories` | 分類管理：履歴画面から開く |
 | `/settings/licenses` | OSSライセンス一覧 |
@@ -323,6 +323,7 @@ Skillを再配布する場合は、各ライセンスの条件（著作権表示
 - キャラ初期所持2人、施設2種、素材3種（`src/data/seed.ts`）
 - 通貨初期値100、中断時報酬係数0.5、下限60秒未満は報酬なし
 - 結晶タイプのキーワード判定とカテゴリ初期キーワード（`packages/task-evaluation/src/keywordAnalyzer.ts`、`packages/core/src/categories.ts`）
+- 星屑の合成レート（星のかけら10個→星屑1個、`packages/core/src/inventory/stardustSynthesis.ts`）
 - 仕様確定後は `docs/` とテストを合わせて更新すること
 
 </details>

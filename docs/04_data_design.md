@@ -284,6 +284,8 @@
 
 結晶合成のレシピ（結晶タイプごとのかけら、レアリティ別の必要数・硬貨）は `packages/core/src/inventory/crystalSynthesis.ts` で定義する。合成時の消費・付与はストアの `synthesizeCrystal` で行い、`itemHistory` の `reason` には `synthesis` を記録する。専用の永続フィールドや旧 `Inventory` の構造変更は行わない。
 
+星屑の合成レシピ（星のかけら10個から星屑1個）は `packages/core/src/inventory/stardustSynthesis.ts` で定義する。合成時の消費・付与はストアの `synthesizeStardust` で行い、`itemHistory` の `reason` には `synthesis` を記録する。星屑は `itemInventory` のみで管理し、旧 `Inventory` には追加しない。
+
 ### Furniture / Costume / GiftRecipe
 
 拠点アイテム、コスチューム、プレゼント合成レシピの定義データ。購入・所持・配置・解禁状態はプレイヤーごとの所有データとして管理する。
