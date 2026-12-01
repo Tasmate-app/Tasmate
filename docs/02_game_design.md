@@ -154,6 +154,7 @@
 - 硬貨・星屑を消費すれば、経験値が足りなくても手動で1レベル上げられる
 - レベル上限解放は段階ごとに結晶・専用素材・硬貨を消費し、上限を20→30→40→50→60→70へ拡張する
 - かけらと硬貨を合成すると、任意の種類・レアリティの結晶を1個作れる
+- 星のかけら10個を合成すると、星屑1個を作れる
 
 結晶合成では、結晶タイプごとに使うかけらを固定する。
 
@@ -171,6 +172,8 @@
 | SSR | 60 | 2000 |
 | UR | 120 | 5000 |
 
+星屑の合成では、星のかけら10個を消費して星屑1個を作る。硬貨は使わない。星屑はレベルアップに使う育成素材で、余った星のかけらの消化先として機能する。
+
 合成に失敗した場合はかけら・硬貨を消費しない。合成で得た結晶はドロップした結晶と同じく上限解放に使える。
 
-抽選値と設定は `packages/core/src/rewards/` と `packages/core/src/progression/`、合成レシピは `packages/core/src/inventory/crystalSynthesis.ts` で管理する。
+抽選値と設定は `packages/core/src/rewards/` と `packages/core/src/progression/`、結晶の合成レシピは `packages/core/src/inventory/crystalSynthesis.ts`、星屑の合成レシピは `packages/core/src/inventory/stardustSynthesis.ts` で管理する。
