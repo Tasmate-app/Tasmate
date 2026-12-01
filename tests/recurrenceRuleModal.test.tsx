@@ -39,3 +39,33 @@ describe('RecurrenceRuleModal の曜日一括選択', () => {
     expect(updated?.daysOfWeek).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 });
+
+describe('RecurrenceRuleModal のルーティン設定', () => {
+  it('ルーティン設定を解除して保存する', () => {
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '朝のストレッチ',
+      description: '',
+      category: '',
+      estimatedMinutes: 10,
+      daysOfWeek: [1],
+      effectiveFrom: '2027-01-04',
+      isRoutine: true,
+    });
+    const rule = useAppStore
+      .getState()
+      .recurrenceRules.find((candidate) => candidate.id === ruleId);
+    if (rule === undefined) throw new Error('テスト用の繰り返しルールを作成できません');
+
+    render(<RecurrenceRuleModal rule={rule} onClose={() => undefined} />);
+
+    const checkbox = screen.getByLabelText('ルーティン（任意参加）') as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    fireEvent.click(checkbox);
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+
+    const updated = useAppStore
+      .getState()
+      .recurrenceRules.find((candidate) => candidate.id === ruleId);
+    expect(updated?.isRoutine).toBeUndefined();
+  });
+});

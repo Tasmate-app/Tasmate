@@ -307,4 +307,111 @@ describe('繰り返し予定のストア統合', () => {
     expect(occurrences[0].scheduledDate).toBe('2025-01-07');
     expect(occurrences[0].originalScheduledDate).toBe(WEEK_ONE);
   });
+
+  it('ルーティンルールから生成した予定へ isRoutine を引き継ぐ', () => {
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '朝のストレッチ',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 10,
+      daysOfWeek: [1, 3],
+      effectiveFrom: WEEK_ONE,
+      isRoutine: true,
+    });
+    expect(ruleId).not.toBe('');
+
+    const occurrences = useAppStore
+      .getState()
+      .tasks.filter((task) => task.recurrenceId === ruleId);
+    expect(occurrences).toHaveLength(2);
+    expect(occurrences.every((task) => task.isRoutine === true)).toBe(true);
+  });
+
+  it('ルーティン設定の解除を今後の未完了予定へ反映する', () => {
+    const weekStart = nextWeekStartKey(weekStartKey(new Date()));
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '夜の復習',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 15,
+      daysOfWeek: [1],
+      effectiveFrom: weekStart,
+      isRoutine: true,
+    });
+
+    useAppStore.getState().updateRecurrenceRule(ruleId, { isRoutine: false });
+
+    const occurrence = useAppStore
+      .getState()
+      .tasks.find((task) => task.recurrenceId === ruleId && task.scheduledDate === weekStart);
+    expect(occurrence).toBeDefined();
+    expect(occurrence?.isRoutine).toBeUndefined();
+  });
+
+  it('期限切れアクションは過去の未着手ルーティンだけをアーカイブする', () => {
+    const now = new Date(2025, 0, 20, 12);
+    useAppStore.setState({
+      tasks: [
+        {
+          ...makeTasks('normal', WEEK_ONE, 1, 0)[0],
+          id: 'normal',
+          scheduledDate: '2025-01-19',
+        },
+        {
+          ...makeTasks('routine-past', WEEK_ONE, 1, 0)[0],
+          id: 'routine-past',
+          scheduledDate: '2025-01-19',
+          isRoutine: true,
+        },
+        {
+          ...makeTasks('routine-today', WEEK_ONE, 1, 0)[0],
+          id: 'routine-today',
+          scheduledDate: '2025-01-20',
+          isRoutine: true,
+        },
+        {
+          ...makeTasks('routine-interrupted', WEEK_ONE, 1, 0)[0],
+          id: 'routine-interrupted',
+          scheduledDate: '2025-01-19',
+          isRoutine: true,
+          status: 'interrupted',
+        },
+      ],
+    });
+
+    useAppStore.getState().expireRoutineOccurrences(now.getTime());
+
+    const byId = new Map(useAppStore.getState().tasks.map((task) => [task.id, task]));
+    expect(byId.get('routine-past')?.archivedAt).toBeDefined();
+    expect(byId.get('routine-past')?.archiveReason).toBe('routine');
+    expect(byId.get('routine-today')?.archivedAt).toBeUndefined();
+    expect(byId.get('normal')?.archivedAt).toBeUndefined();
+    expect(byId.get('routine-interrupted')?.archivedAt).toBeUndefined();
+  });
+});
+
+describe('ルーティン予定の週次判定', () => {
+  beforeEach(resetStore);
+
+  it('完了したルーティンを分子に加え、分母からは除外する', () => {
+    const routine: Task = {
+      ...makeTasks('routine', WEEK_ONE, 1, 1)[0],
+      id: 'routine-done',
+      isRoutine: true,
+    };
+    useAppStore.setState({
+      tasks: [...makeTasks('w1', WEEK_ONE, 2, 1), routine],
+      weeklyProgress: makeProgress(),
+      weeklyEvaluations: [],
+      restWeeks: [],
+    });
+
+    const created = useAppStore.getState().evaluateDueWeeks(NOW_MS);
+    const weekOne = created.find((evaluation) => evaluation.weekStart === WEEK_ONE);
+    expect(weekOne).toBeDefined();
+    expect(weekOne?.eligibleTaskCount).toBe(2);
+    expect(weekOne?.routineCompletedTaskCount).toBe(1);
+    expect(weekOne?.completedTaskCount).toBe(2);
+    expect(weekOne?.completionRate).toBe(1);
+  });
 });

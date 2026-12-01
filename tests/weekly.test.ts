@@ -19,6 +19,7 @@ import {
 } from '../src/domain/weekly';
 import {
   buildOccurrenceTask,
+  expireRoutineOccurrences,
   occurrenceDatesForWeek,
   occurrenceExists,
   ruleAppliesOnDate,
@@ -93,6 +94,115 @@ describe('週間達成判定', () => {
     expect(requiredCompletedTasks(5)).toBe(4);
     expect(requiredCompletedTasks(10)).toBe(8);
     expect(requiredCompletedTasks(0)).toBe(0);
+  });
+});
+
+describe('ルーティン予定の週次集計', () => {
+  it('未完了のルーティンは分母に含めない', () => {
+    const tasks = [
+      makeTask({ id: 'normal-1', scheduledDate: '2026-10-19' }),
+      makeTask({ id: 'normal-2', scheduledDate: '2026-10-20' }),
+      ...Array.from({ length: 3 }, (_, index) =>
+        makeTask({
+          id: `routine-${index}`,
+          scheduledDate: `2026-10-${String(21 + index).padStart(2, '0')}`,
+          isRoutine: true,
+        }),
+      ),
+    ];
+    const summary = summarizeWeek(tasks, WEEK_START);
+    expect(summary.eligibleTaskCount).toBe(2);
+    expect(summary.eligibleCompletedTaskCount).toBe(0);
+    expect(summary.routineCompletedTaskCount).toBe(0);
+    expect(summary.completedTaskCount).toBe(0);
+  });
+
+  it('完了したルーティンは分母に含めず分子に加算する', () => {
+    const tasks = [
+      makeTask({ id: 'normal-1', status: 'completed', scheduledDate: '2026-10-19' }),
+      makeTask({ id: 'normal-2', scheduledDate: '2026-10-20' }),
+      makeTask({
+        id: 'routine-1',
+        status: 'completed',
+        isRoutine: true,
+        scheduledDate: '2026-10-21',
+      }),
+      makeTask({
+        id: 'routine-2',
+        status: 'completed',
+        isRoutine: true,
+        scheduledDate: '2026-10-22',
+      }),
+    ];
+    const summary = summarizeWeek(tasks, WEEK_START);
+    expect(summary.eligibleTaskCount).toBe(2);
+    expect(summary.eligibleCompletedTaskCount).toBe(1);
+    expect(summary.routineCompletedTaskCount).toBe(2);
+    expect(summary.completedTaskCount).toBe(3);
+    expect(summary.completionRate).toBe(1);
+    expect(decideWeekStatus(summary, false)).toBe('achieved');
+  });
+
+  it('通常予定が0件ならルーティン完了だけでは判定保留にする', () => {
+    const summary = summarizeWeek(
+      [
+        makeTask({
+          id: 'routine-1',
+          status: 'completed',
+          isRoutine: true,
+          scheduledDate: '2026-10-19',
+        }),
+      ],
+      WEEK_START,
+    );
+    expect(summary.eligibleTaskCount).toBe(0);
+    expect(summary.routineCompletedTaskCount).toBe(1);
+    expect(summary.completedTaskCount).toBe(1);
+    expect(summary.completionRate).toBeNull();
+    expect(decideWeekStatus(summary, false)).toBe('pending');
+  });
+});
+
+describe('ルーティン予定の期限切れ', () => {
+  const TODAY = '2026-10-22';
+  const NOW = '2026-10-22T09:00:00.000Z';
+
+  it('予定日を過ぎた未着手のルーティンだけを自動アーカイブする', () => {
+    const tasks = [
+      makeTask({ id: 'past', isRoutine: true, scheduledDate: '2026-10-21' }),
+      makeTask({ id: 'today', isRoutine: true, scheduledDate: TODAY }),
+      makeTask({ id: 'future', isRoutine: true, scheduledDate: '2026-10-23' }),
+      makeTask({ id: 'normal', scheduledDate: '2026-10-21' }),
+      makeTask({ id: 'interrupted', status: 'interrupted', isRoutine: true, scheduledDate: '2026-10-21' }),
+      makeTask({ id: 'completed', status: 'completed', isRoutine: true, scheduledDate: '2026-10-21' }),
+      makeTask({
+        id: 'archived',
+        isRoutine: true,
+        scheduledDate: '2026-10-21',
+        archivedAt: '2026-10-21T10:00:00.000Z',
+        archiveReason: 'user',
+      }),
+    ];
+    const result = expireRoutineOccurrences(tasks, TODAY, NOW);
+    const byId = new Map(result.map((task) => [task.id, task]));
+    expect(byId.get('past')?.archivedAt).toBe(NOW);
+    expect(byId.get('past')?.archiveReason).toBe('routine');
+    expect(byId.get('today')?.archivedAt).toBeUndefined();
+    expect(byId.get('future')?.archivedAt).toBeUndefined();
+    expect(byId.get('normal')?.archivedAt).toBeUndefined();
+    expect(byId.get('interrupted')?.archivedAt).toBeUndefined();
+    expect(byId.get('completed')?.archivedAt).toBeUndefined();
+    expect(byId.get('archived')?.archiveReason).toBe('user');
+  });
+
+  it('対象がなければ同じ配列を返す', () => {
+    const tasks = [makeTask({ id: 'today', isRoutine: true, scheduledDate: TODAY })];
+    expect(expireRoutineOccurrences(tasks, TODAY, NOW)).toBe(tasks);
+  });
+
+  it('不正な日付キーでは変更しない', () => {
+    const tasks = [makeTask({ id: 'past', isRoutine: true, scheduledDate: '2026-10-21' })];
+    expect(expireRoutineOccurrences(tasks, '2026-10-99', NOW)).toBe(tasks);
   });
 });
 

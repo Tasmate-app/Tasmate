@@ -80,3 +80,25 @@ describe('CalendarTaskModal のストップウォッチ予定', () => {
     });
   });
 });
+
+describe('CalendarTaskModal のルーティン予定', () => {
+  it('繰り返し時にルーティンとして作成できる', () => {
+    render(
+      <CalendarTaskModal open initialDate="2027-01-04" onClose={() => undefined} />,
+    );
+
+    fireEvent.change(screen.getByLabelText('予定名（必須）'), {
+      target: { value: '朝のストレッチ' },
+    });
+    fireEvent.click(screen.getByLabelText('毎週くり返す'));
+    fireEvent.click(screen.getByLabelText('ルーティン（任意参加）'));
+    fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
+
+    const rule = useAppStore.getState().recurrenceRules[0];
+    expect(rule?.isRoutine).toBe(true);
+    const occurrence = useAppStore
+      .getState()
+      .tasks.find((task) => task.recurrenceId === rule?.id);
+    expect(occurrence?.isRoutine).toBe(true);
+  });
+});
