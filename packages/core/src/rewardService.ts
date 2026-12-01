@@ -1,6 +1,6 @@
 import { billableMinutes } from './session';
 import { finalizeReward, proposeReward } from './reward';
-import { BALANCE, WEEKLY_RULES } from './constants';
+import { BALANCE, ROUTINE_RULES, WEEKLY_RULES } from './constants';
 import { applyRewardMultiplier } from './weekly';
 import { CHARACTER_DEFINITIONS, DESTINATIONS, FACILITY_DEFINITIONS } from './seed';
 import type {
@@ -54,7 +54,12 @@ export function computeSessionReward(args: ComputeRewardArgs): RewardRecord {
     facilityDefinitions: FACILITY_DEFINITIONS,
     completed,
   });
-  const baseReward = finalizeReward(bundle);
+  const routineFactor =
+    task?.isRoutine === true && ROUTINE_RULES.rewardFactor < 1 ? ROUTINE_RULES.rewardFactor : 1;
+  const baseReward =
+    routineFactor === 1
+      ? finalizeReward(bundle)
+      : finalizeReward(applyRewardMultiplier(bundle, routineFactor));
   const appliedMultiplier =
     completed && WEEKLY_RULES.rewardMultiplier.appliesToTaskCompletion
       ? Math.max(1, Number.isFinite(rewardMultiplier) ? rewardMultiplier : 1)
@@ -62,6 +67,8 @@ export function computeSessionReward(args: ComputeRewardArgs): RewardRecord {
   const finalReward = finalizeReward(applyRewardMultiplier(baseReward, appliedMultiplier));
 
   const taskLabel = task !== undefined ? `「${task.title}」` : 'タスク';
+  const routineLabel =
+    routineFactor < 1 ? ` / ルーティン報酬 ×${routineFactor.toFixed(2)}` : '';
   const multiplierLabel =
     appliedMultiplier > 1 ? ` / 週間継続倍率 ×${appliedMultiplier.toFixed(2)}` : '';
   return {
@@ -71,8 +78,9 @@ export function computeSessionReward(args: ComputeRewardArgs): RewardRecord {
     proposedReward: bundle,
     baseReward,
     rewardMultiplier: appliedMultiplier,
+    routineRewardFactor: routineFactor < 1 ? routineFactor : undefined,
     finalReward,
-    reason: `${reason}${multiplierLabel}`,
+    reason: `${reason}${routineLabel}${multiplierLabel}`,
     createdAt: nowIso,
     status: 'approved',
   };

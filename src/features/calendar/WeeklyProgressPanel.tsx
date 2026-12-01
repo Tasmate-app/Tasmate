@@ -122,14 +122,21 @@ export function WeeklyProgressPanel() {
           </p>
         ) : summary.eligibleTaskCount === 0 ? (
           <p className="weekly-message">
-            今週の予定タスクはまだありません。カレンダーから予定を追加すると達成率が集計されます。
+            {summary.routineCompletedTaskCount > 0
+              ? `通常の予定はありません。ルーティン ${summary.routineCompletedTaskCount} 件を完了しました。`
+              : '今週の予定タスクはまだありません。カレンダーから予定を追加すると達成率が集計されます。'}
           </p>
         ) : (
           <>
             <div className="weekly-current__numbers">
               <div>
-                <strong>{summary.completedTaskCount}</strong>
-                <span>/ {summary.eligibleTaskCount} 件完了</span>
+                <strong>{summary.eligibleCompletedTaskCount}</strong>
+                <span>
+                  / {summary.eligibleTaskCount} 件完了
+                  {summary.routineCompletedTaskCount > 0
+                    ? `（ルーティン +${summary.routineCompletedTaskCount}）`
+                    : ''}
+                </span>
               </div>
               <strong className="weekly-current__rate">{formatPercent(summary.completionRate)}</strong>
             </div>
@@ -202,6 +209,9 @@ export function WeeklyProgressPanel() {
               </div>
               <p className="list-item__meta">
                 対象 {latest.eligibleTaskCount} 件 / 完了 {latest.completedTaskCount} 件
+                {(latest.routineCompletedTaskCount ?? 0) > 0
+                  ? `（うちルーティン ${latest.routineCompletedTaskCount} 件）`
+                  : ''}
               </p>
             </div>
             <ul className="evaluation-list">

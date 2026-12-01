@@ -189,7 +189,10 @@ export function WeeklyPlannerSection({
 
         <View style={styles.weekSummary}>
           <Text style={styles.weekSummaryText}>
-            完了 {summary.completedTaskCount} / {summary.eligibleTaskCount} 件
+            完了 {summary.eligibleCompletedTaskCount} / {summary.eligibleTaskCount} 件
+            {summary.routineCompletedTaskCount > 0
+              ? `（ルーティン +${summary.routineCompletedTaskCount}）`
+              : ''}
           </Text>
           <Text style={styles.weekRate}>{formatPercent(summary.completionRate)}</Text>
         </View>
@@ -201,7 +204,9 @@ export function WeeklyPlannerSection({
           {isRest
             ? 'この週は休憩週です。連続週数は維持されますが、達成には数えません。'
             : summary.eligibleTaskCount === 0
-              ? 'この週の予定はまだありません。'
+              ? summary.routineCompletedTaskCount > 0
+                ? `通常の予定はありません。ルーティン ${summary.routineCompletedTaskCount} 件を完了しました。`
+                : 'この週の予定はまだありません。'
               : remaining === 0
                 ? '80%に到達しています。このまま完了数を維持しましょう。'
                 : `あと ${remaining} 件完了すると週間達成です（80%基準）。`}
@@ -270,6 +275,7 @@ export function WeeklyPlannerSection({
                     {task.timerMode === 'stopwatch'
                       ? 'ストップウォッチ'
                       : `${task.estimatedMinutes}分`}
+                    {task.isRoutine === true ? ' / ルーティン' : ''}
                   </Text>
                 </View>
                 <Badge label={STATUS_LABELS[task.status]} tone={STATUS_TONES[task.status]} />
@@ -292,12 +298,19 @@ export function WeeklyPlannerSection({
                 <Text style={styles.latestTitle}>{formatWeekRange(latest.weekStart)}</Text>
                 <Text style={styles.note}>
                   達成率 {formatPercent(latest.completionRate)} / 連続 {latest.streakBefore}→{latest.streakAfter}週
+                  {(latest.routineCompletedTaskCount ?? 0) > 0
+                    ? ` / ルーティン ${latest.routineCompletedTaskCount}件`
+                    : ''}
                 </Text>
               </View>
             </View>
           )}
           <Text style={styles.note}>
-            今週の進捗: {currentSummary.completedTaskCount} / {currentSummary.eligibleTaskCount}件
+            今週の進捗: {currentSummary.eligibleCompletedTaskCount} /{' '}
+            {currentSummary.eligibleTaskCount}件
+            {currentSummary.routineCompletedTaskCount > 0
+              ? `（ルーティン +${currentSummary.routineCompletedTaskCount}）`
+              : ''}
           </Text>
         </View>
       </Panel>
@@ -326,6 +339,7 @@ export function WeeklyPlannerSection({
                     {rule.startTime !== undefined && rule.endTime !== undefined
                       ? ` ${rule.startTime}-${rule.endTime}`
                       : ' 時間未設定'}
+                    {rule.isRoutine === true ? ' / ルーティン' : ''}
                   </Text>
                 </View>
                 <Text style={styles.editLabel}>編集</Text>

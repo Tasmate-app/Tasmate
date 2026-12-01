@@ -203,7 +203,7 @@ export function combineDateAndTime(dateKey: string, time?: string): string | und
 
 type WeeklyTaskLike = Pick<
   Task,
-  'status' | 'createdAt' | 'scheduledDate' | 'scheduledAt' | 'archivedAt'
+  'status' | 'createdAt' | 'scheduledDate' | 'scheduledAt' | 'archivedAt' | 'isRoutine'
 >;
 
 /** タスクの予定日キー。scheduledDate を優先し、旧データは scheduledAt から補う */
@@ -227,6 +227,7 @@ export function isTaskEligibleForWeek(
   task: WeeklyTaskLike,
   weekStart: string,
 ): boolean {
+  if (task.isRoutine === true) return false;
   const dateKey = taskScheduledDateKey(task);
   if (dateKey === undefined || !isDateKeyInWeek(dateKey, weekStart)) return false;
   if (task.status === 'completed') return true;
@@ -241,7 +242,13 @@ export function isTaskEligibleForWeek(
 }
 
 export interface WeekSummary {
+  /** 週次達成の分母。ルーティン予定は含めない */
   eligibleTaskCount: number;
+  /** 分母対象のうち完了した数 */
+  eligibleCompletedTaskCount: number;
+  /** 完了したルーティン予定の数（分母には含めない） */
+  routineCompletedTaskCount: number;
+  /** 週次判定に使う実効完了数（分母対象の完了＋ルーティン完了） */
   completedTaskCount: number;
   completionRate: number | null;
   taskIds: string[];
@@ -249,14 +256,26 @@ export interface WeekSummary {
 
 export function summarizeWeek(tasks: Task[], weekStart: string): WeekSummary {
   const eligible = tasks.filter((task) => isTaskEligibleForWeek(task, weekStart));
-  const completed = eligible.filter((task) => task.status === 'completed');
+  const routineCompleted = tasks.filter((task) => {
+    if (task.isRoutine !== true || task.status !== 'completed') return false;
+    const dateKey = taskScheduledDateKey(task);
+    return dateKey !== undefined && isDateKeyInWeek(dateKey, weekStart);
+  });
   const eligibleCount = eligible.length;
-  const completedCount = Math.min(completed.length, eligibleCount);
+  const eligibleCompletedCount = eligible.filter((task) => task.status === 'completed').length;
+  const routineCompletedCount = routineCompleted.length;
+  const completedCount = eligibleCompletedCount + routineCompletedCount;
   return {
     eligibleTaskCount: eligibleCount,
+    eligibleCompletedTaskCount: eligibleCompletedCount,
+    routineCompletedTaskCount: routineCompletedCount,
     completedTaskCount: completedCount,
-    completionRate: eligibleCount === 0 ? null : completedCount / eligibleCount,
-    taskIds: eligible.map((task) => task.id),
+    completionRate:
+      eligibleCount === 0 ? null : Math.min(1, completedCount / eligibleCount),
+    taskIds: [
+      ...eligible.map((task) => task.id),
+      ...routineCompleted.map((task) => task.id),
+    ],
   };
 }
 

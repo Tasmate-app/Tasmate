@@ -10,7 +10,14 @@ import {
   toDateKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
-import { ChipGroup, FormField, GameButton, GameTextInput, ModalSheet } from '../../ui';
+import {
+  ChipGroup,
+  FormField,
+  GameButton,
+  GameTextInput,
+  ModalSheet,
+  SegmentedControl,
+} from '../../ui';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
 import { colors, fontSize, radius, spacing } from '../../theme/tokens';
 
@@ -44,6 +51,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
   const [endTime, setEndTime] = useState('');
   const [effectiveFrom, setEffectiveFrom] = useState('');
   const [effectiveUntil, setEffectiveUntil] = useState('');
+  const [isRoutine, setIsRoutine] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,6 +71,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
     setEndTime(rule?.endTime ?? '');
     setEffectiveFrom(rule?.effectiveFrom ?? toDateKey(new Date()));
     setEffectiveUntil(rule?.effectiveUntil ?? '');
+    setIsRoutine(rule?.isRoutine === true);
     setError(null);
   }, [open, rule]);
 
@@ -140,6 +149,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       endTime: end === '' ? undefined : end,
       effectiveFrom,
       effectiveUntil: until === '' ? undefined : until,
+      isRoutine,
     };
 
     if (rule !== undefined) {
@@ -207,6 +217,24 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
           onChangeText={setEstimatedMinutes}
           keyboardType="number-pad"
           maxLength={3}
+        />
+      </FormField>
+
+      <FormField
+        label="予定の種類"
+        hint={
+          isRoutine
+            ? '予定日を過ぎて未着手の予定は自動で片付けられ、週次達成の分母には含まれません。完了時は通常より少ない報酬になります。'
+            : undefined
+        }
+      >
+        <SegmentedControl
+          options={[
+            { value: 'normal', label: '通常' },
+            { value: 'routine', label: 'ルーティン' },
+          ]}
+          value={isRoutine ? 'routine' : 'normal'}
+          onChange={(value) => setIsRoutine(value === 'routine')}
         />
       </FormField>
 

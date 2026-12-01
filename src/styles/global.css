@@ -2627,6 +2627,24 @@ h3 {
   color: var(--color-success);
 }
 
+.week-task__routine {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 0.46rem;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.week-task--compact .week-task__routine {
+  position: static;
+  align-self: flex-start;
+}
+
 .week-calendar__now {
   position: absolute;
   left: 0;

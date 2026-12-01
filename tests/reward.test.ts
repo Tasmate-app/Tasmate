@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { finalizeReward, levelUpCost, proposeReward } from '../src/domain/reward';
 import { computeSessionReward } from '../src/services/rewardService';
 import { BALANCE } from '../src/domain/constants';
-import type { WorkOutcomeInput, WorkSession } from '../src/types/index';
+import type { Task, WorkOutcomeInput, WorkSession } from '../src/types/index';
 
 function makeInput(overrides: Partial<WorkOutcomeInput> = {}): WorkOutcomeInput {
   return {
@@ -140,6 +140,52 @@ describe('computeSessionReward', () => {
     const onlyAssigned = computeSessionReward({ ...args, characters: [characters[0]] });
 
     expect(allOwned.finalReward.materials).toEqual(onlyAssigned.finalReward.materials);
+  });
+
+  it('ルーティン予定はセッション報酬を0.5倍にする', () => {
+    const session: WorkSession = {
+      id: 'session-routine',
+      taskId: 'task-routine',
+      startedAt: '2026-10-19T00:00:00.000Z',
+      accumulatedSeconds: 25 * 60,
+      state: 'idle',
+      result: 'completed',
+      destinationId: 'd-hills',
+      assignedCharacterIds: ['c-hinata'],
+    };
+    const task: Task = {
+      id: 'task-routine',
+      title: 'ルーティン',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 25,
+      status: 'completed',
+      createdAt: '2026-10-19T00:00:00.000Z',
+      updatedAt: '2026-10-19T00:25:00.000Z',
+    };
+    const args = {
+      session,
+      characters: [{ definitionId: 'c-hinata', level: 1, experience: 0 }],
+      facilities: [],
+      elapsedSec: 25 * 60,
+      nowIso: '2026-10-19T00:25:00.000Z',
+      rewardMultiplier: 1,
+    };
+
+    const normal = computeSessionReward({ ...args, task });
+    const routine = computeSessionReward({ ...args, task: { ...task, isRoutine: true } });
+
+    expect(routine.routineRewardFactor).toBe(0.5);
+    expect(routine.reason).toContain('ルーティン報酬');
+    expect(routine.finalReward.currency).toBe(Math.floor(normal.finalReward.currency * 0.5));
+    expect(routine.finalReward.experience).toBe(Math.floor(normal.finalReward.experience * 0.5));
+    for (const id of Object.keys(normal.finalReward.materials) as Array<
+      keyof typeof normal.finalReward.materials
+    >) {
+      expect(routine.finalReward.materials[id]).toBe(
+        Math.floor((normal.finalReward.materials[id] ?? 0) * 0.5),
+      );
+    }
   });
 });
 

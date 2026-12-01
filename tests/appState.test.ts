@@ -46,6 +46,61 @@ describe('旧保存データの正規化', () => {
     expect(normalized.supportEvents).toEqual([]);
   });
 
+  it('ルーティン設定を true 以外は未設定に正規化する', () => {
+    const baseTask = {
+      id: 'task',
+      title: 'タスク',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 25,
+      scheduledDate: '2026-10-19',
+      status: 'planned',
+      createdAt: '2026-10-01T00:00:00.000Z',
+      updatedAt: '2026-10-01T00:00:00.000Z',
+    };
+    const baseRule = {
+      id: 'rule',
+      title: 'ルール',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 25,
+      frequency: 'weekly',
+      daysOfWeek: [1],
+      effectiveFrom: '2026-10-19',
+      isActive: true,
+      createdAt: '2026-10-01T00:00:00.000Z',
+      updatedAt: '2026-10-01T00:00:00.000Z',
+    };
+    const legacy = {
+      version: 1,
+      tasks: [
+        { ...baseTask, id: 'routine', isRoutine: true },
+        { ...baseTask, id: 'not-routine', isRoutine: false },
+        { ...baseTask, id: 'invalid-routine', isRoutine: 'yes' },
+      ],
+      recurrenceRules: [
+        { ...baseRule, id: 'rule-routine', isRoutine: true },
+        { ...baseRule, id: 'rule-invalid', isRoutine: 'yes' },
+      ],
+      sessionHistory: [],
+      inventory: { currency: 0, materials: {} },
+      characters: [],
+      facilities: [],
+      rewards: [],
+      appliedRewardSessionIds: [],
+    } as unknown as AppState;
+
+    const normalized = normalizeAppState(legacy, new Date(2026, 9, 23, 12));
+    const tasks = new Map(normalized.tasks.map((task) => [task.id, task]));
+    expect(tasks.get('routine')?.isRoutine).toBe(true);
+    expect(tasks.get('not-routine')?.isRoutine).toBeUndefined();
+    expect(tasks.get('invalid-routine')?.isRoutine).toBeUndefined();
+
+    const rules = new Map(normalized.recurrenceRules.map((rule) => [rule.id, rule]));
+    expect(rules.get('rule-routine')?.isRoutine).toBe(true);
+    expect(rules.get('rule-invalid')?.isRoutine).toBeUndefined();
+  });
+
   it('不正な休息・応援イベントを保存データから除去する', () => {
     const legacy = {
       version: 1,

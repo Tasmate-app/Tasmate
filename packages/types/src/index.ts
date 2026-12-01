@@ -8,7 +8,7 @@
 export type TaskStatus = 'planned' | 'active' | 'interrupted' | 'completed' | 'cancelled';
 
 /** タスクのアーカイブ理由。繰り返しルール変更によるものは再追加時に復元する */
-export type TaskArchiveReason = 'user' | 'rule';
+export type TaskArchiveReason = 'user' | 'rule' | 'routine';
 
 /** 作業セッションの結果 */
 export type SessionResult = 'completed' | 'interrupted';
@@ -110,6 +110,11 @@ export interface Task {
   /** 繰り返しルールから生成された予定のルール ID */
   recurrenceId?: string;
   /**
+   * ルーティン予定（任意参加の繰り返し）。
+   * 予定日を過ぎて未着手の場合は自動でアーカイブされ、週次達成の分母から除外される。
+   */
+  isRoutine?: boolean;
+  /**
    * 繰り返し予定を別の日へ移動した場合の、ルール上の元の予定日。
    * 元の日の予定が再生成されるのを防ぐために保持する。
    */
@@ -144,6 +149,8 @@ export interface RecurrenceRule {
   /** 適用終了日（ローカル YYYY-MM-DD、この日を含む） */
   effectiveUntil?: string;
   isActive: boolean;
+  /** ルーティン予定として生成する。未設定は通常の繰り返し予定 */
+  isRoutine?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -172,6 +179,8 @@ export interface WeeklyEvaluation {
   status: WeeklyEvaluationStatus;
   eligibleTaskCount: number;
   completedTaskCount: number;
+  /** 完了したルーティン予定の数（分母には含めない） */
+  routineCompletedTaskCount?: number;
   /** 対象タスクが0件のときは null */
   completionRate: number | null;
   streakBefore: number;
@@ -295,6 +304,8 @@ export interface RewardRecord {
   baseReward?: RewardBundle;
   /** 適用した週間継続倍率（未適用・旧データでは未設定） */
   rewardMultiplier?: number;
+  /** ルーティン予定に適用した報酬係数（通常予定・旧データでは未設定） */
+  routineRewardFactor?: number;
   finalReward: RewardBundle;
   reason: string;
   createdAt: string;

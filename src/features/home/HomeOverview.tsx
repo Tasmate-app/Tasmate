@@ -78,8 +78,13 @@ export function HomeOverview() {
       <div className="home-overview__progress">
         <div className="home-overview__numbers">
           <p>
-            <strong>{summary.completedTaskCount}</strong>
-            <span> / {summary.eligibleTaskCount} 件完了</span>
+            <strong>{summary.eligibleCompletedTaskCount}</strong>
+            <span>
+              {' '}/ {summary.eligibleTaskCount} 件完了
+              {summary.routineCompletedTaskCount > 0
+                ? `（ルーティン +${summary.routineCompletedTaskCount}）`
+                : ''}
+            </span>
           </p>
           <strong className="home-overview__rate">{formatPercent(summary.completionRate)}</strong>
         </div>
@@ -88,7 +93,9 @@ export function HomeOverview() {
         </div>
         <p className="home-overview__note">
           {summary.eligibleTaskCount === 0
-            ? '今週の予定はまだありません。計画を立てて最初のクエストを追加しましょう。'
+            ? summary.routineCompletedTaskCount > 0
+              ? `通常の予定はありません。ルーティン ${summary.routineCompletedTaskCount} 件を完了しました。`
+              : '今週の予定はまだありません。計画を立てて最初のクエストを追加しましょう。'
             : remaining === 0
               ? '80%に到達しています。このまま完了数を維持しましょう。'
               : `あと ${remaining} 件完了すると週間達成です（80%基準）。`}

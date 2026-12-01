@@ -47,6 +47,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
   const [startTime, setStartTime] = useState('18:00');
   const [endTime, setEndTime] = useState('19:00');
   const [repeat, setRepeat] = useState(false);
+  const [isRoutine, setIsRoutine] = useState(false);
   const [daysOfWeek, setDaysOfWeek] = useState<number[]>([]);
   const [error, setError] = useState('');
 
@@ -69,6 +70,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       setEndTime(task.endTime ?? '19:00');
       setTimerMode(task.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
       setRepeat(false);
+      setIsRoutine(false);
     } else {
       setTitle('');
       setDescription('');
@@ -80,6 +82,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       setStartTime('18:00');
       setEndTime('19:00');
       setRepeat(false);
+      setIsRoutine(false);
       setDaysOfWeek([weekdayNumber(parseDateKey(initialDate))]);
     }
     setError('');
@@ -164,6 +167,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
         startTime: hasTime ? startTime : undefined,
         endTime: hasTime ? endTime : undefined,
         effectiveFrom: date,
+        isRoutine,
       });
     } else {
       createTask(input);
@@ -306,6 +310,24 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
                 />
                 毎週くり返す
               </label>
+              {repeat && (
+                <>
+                  <label className="checkbox-inline">
+                    <input
+                      type="checkbox"
+                      checked={isRoutine}
+                      onChange={(event) => setIsRoutine(event.target.checked)}
+                    />
+                    ルーティン（任意参加）
+                  </label>
+                  {isRoutine && (
+                    <p className="list-item__meta">
+                      予定日を過ぎて未着手の予定は自動で片付けられ、週次達成の分母には含まれません。
+                      完了時は通常より少ない報酬になります。
+                    </p>
+                  )}
+                </>
+              )}
               {repeat && (
                 <div className="field">
                   <span className="field__label">繰り返す曜日</span>
