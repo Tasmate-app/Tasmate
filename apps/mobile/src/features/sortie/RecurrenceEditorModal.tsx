@@ -4,6 +4,7 @@ import type { RecurrenceRule } from '@tasmate/types';
 import {
   WEEKDAY_LABELS,
   activeCategories,
+  addMinutesToTime,
   isValidDateKey,
   isValidTime,
   isValidTimeRange,
@@ -91,6 +92,24 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
     );
   };
 
+  const deriveEndTime = (start: string, minutesText: string): string | undefined => {
+    const value = Number(minutesText);
+    if (!Number.isFinite(value) || value < 1) return undefined;
+    return addMinutesToTime(start, value);
+  };
+
+  const handleStartTimeChange = (next: string) => {
+    setStartTime(next);
+    const derived = deriveEndTime(next, estimatedMinutes);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
+  const handleEstimatedMinutesChange = (next: string) => {
+    setEstimatedMinutes(next);
+    const derived = deriveEndTime(startTime, next);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
   const handleSave = () => {
     if (title.trim() === '') {
       setError('予定名を入力してください。');
@@ -119,17 +138,27 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       return;
     }
     const start = startTime.trim();
-    const end = endTime.trim();
-    if ((start === '') !== (end === '')) {
-      setError('開始時刻と終了時刻は両方入力してください。');
-      return;
-    }
+    let end = endTime.trim();
     if (start !== '' && !isValidTime(start)) {
       setError('開始時刻は HH:mm 形式で入力してください。');
       return;
     }
     if (end !== '' && !isValidTime(end)) {
       setError('終了時刻は HH:mm 形式で入力してください。');
+      return;
+    }
+    if (start !== '' && end === '') {
+      const derived = addMinutesToTime(start, Math.floor(minutes));
+      if (derived === undefined) {
+        setError(
+          '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
+        );
+        return;
+      }
+      end = derived;
+    }
+    if ((start === '') !== (end === '')) {
+      setError('開始時刻と終了時刻は両方入力してください。');
       return;
     }
     if (!isValidTimeRange(start === '' ? undefined : start, end === '' ? undefined : end)) {
@@ -214,7 +243,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       <FormField label="予定時間（分）">
         <GameTextInput
           value={estimatedMinutes}
-          onChangeText={setEstimatedMinutes}
+          onChangeText={handleEstimatedMinutesChange}
           keyboardType="number-pad"
           maxLength={3}
         />
@@ -268,7 +297,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
           <FormField label="開始時刻">
             <GameTextInput
               value={startTime}
-              onChangeText={setStartTime}
+              onChangeText={handleStartTimeChange}
               placeholder="19:00"
               maxLength={5}
             />
@@ -285,6 +314,10 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
           </FormField>
         </View>
       </View>
+
+      <Text style={styles.note}>
+        開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+      </Text>
 
       <View style={styles.timeRow}>
         <View style={styles.timeField}>
@@ -359,6 +392,16 @@ const styles = StyleSheet.create({
   },
   timeField: {
     flex: 1,
+  },
+  note: {
+    color: colors.textMuted,
+    fontSize: fontSize.sm,
+    lineHeight: 20,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.sm,
   },
   error: {
     color: colors.danger,

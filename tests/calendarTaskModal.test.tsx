@@ -81,6 +81,67 @@ describe('CalendarTaskModal のストップウォッチ予定', () => {
   });
 });
 
+describe('CalendarTaskModal の開始時刻のみ入力', () => {
+  it('開始時刻を入れると予定時間から終了時刻を自動計算して保存する', () => {
+    render(
+      <CalendarTaskModal open initialDate="2026-11-20" onClose={() => undefined} />,
+    );
+
+    fireEvent.change(screen.getByLabelText('予定名（必須）'), {
+      target: { value: '英語の復習' },
+    });
+    fireEvent.click(screen.getByLabelText('開始・終了時刻を指定する'));
+    fireEvent.change(screen.getByLabelText('開始時刻'), { target: { value: '09:00' } });
+    fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
+
+    expect(useAppStore.getState().tasks[0]).toMatchObject({
+      title: '英語の復習',
+      scheduledDate: '2026-11-20',
+      startTime: '09:00',
+      endTime: '09:25',
+    });
+  });
+
+  it('予定時間を変更すると終了時刻も再計算する', () => {
+    render(
+      <CalendarTaskModal open initialDate="2026-11-20" onClose={() => undefined} />,
+    );
+
+    fireEvent.change(screen.getByLabelText('予定名（必須）'), {
+      target: { value: '英語の復習' },
+    });
+    fireEvent.click(screen.getByLabelText('開始・終了時刻を指定する'));
+    fireEvent.change(screen.getByLabelText('開始時刻'), { target: { value: '09:00' } });
+    fireEvent.change(screen.getByLabelText('予定時間（分）'), { target: { value: '60' } });
+    fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
+
+    expect(useAppStore.getState().tasks[0]).toMatchObject({
+      startTime: '09:00',
+      endTime: '10:00',
+    });
+  });
+
+  it('開始時刻と予定時間が翌日にまたがる場合は保存しない', () => {
+    render(
+      <CalendarTaskModal open initialDate="2026-11-20" onClose={() => undefined} />,
+    );
+
+    fireEvent.change(screen.getByLabelText('予定名（必須）'), {
+      target: { value: '深夜の復習' },
+    });
+    fireEvent.click(screen.getByLabelText('開始・終了時刻を指定する'));
+    fireEvent.change(screen.getByLabelText('開始時刻'), { target: { value: '23:50' } });
+    fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
+
+    expect(
+      screen.getByText(
+        '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
+      ),
+    ).not.toBeNull();
+    expect(useAppStore.getState().tasks).toHaveLength(0);
+  });
+});
+
 describe('CalendarTaskModal のルーティン予定', () => {
   it('繰り返し時にルーティンとして作成できる', () => {
     render(

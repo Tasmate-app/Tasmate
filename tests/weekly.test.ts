@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RecurrenceRule, Task, WeeklyProgress } from '../src/types/index';
 import {
+  addMinutesToTime,
   applyRewardMultiplier,
   applyWeeklyStatus,
   decideWeekStatus,
@@ -380,6 +381,26 @@ describe('繰り返し予定', () => {
     };
     expect(occurrenceExists([moved], rule.id, '2026-10-19')).toBe(true);
     expect(occurrenceExists([moved], rule.id, '2026-10-20')).toBe(false);
+  });
+});
+
+describe('開始時刻からの終了時刻計算', () => {
+  it('開始時刻に予定時間を加算した同日の時刻を返す', () => {
+    expect(addMinutesToTime('18:00', 25)).toBe('18:25');
+    expect(addMinutesToTime('09:50', 70)).toBe('11:00');
+    expect(addMinutesToTime('00:00', 0)).toBe('00:00');
+  });
+
+  it('24:00以上になる場合は同日予定として扱わない', () => {
+    expect(addMinutesToTime('23:50', 25)).toBeUndefined();
+    expect(addMinutesToTime('23:00', 60)).toBeUndefined();
+  });
+
+  it('不正な時刻や負の分はundefinedを返す', () => {
+    expect(addMinutesToTime('24:00', 10)).toBeUndefined();
+    expect(addMinutesToTime('18:60', 10)).toBeUndefined();
+    expect(addMinutesToTime('18:00', -10)).toBeUndefined();
+    expect(addMinutesToTime('18:00', Number.NaN)).toBeUndefined();
   });
 });
 

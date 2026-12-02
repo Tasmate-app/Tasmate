@@ -180,6 +180,19 @@ export function timeToMinutes(value: string): number {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+/**
+ * 開始時刻に分を加算した同日の時刻を返す。
+ * 24:00 以上になる場合（翌日跨ぎ）は同日予定として扱えないため undefined を返す。
+ */
+export function addMinutesToTime(time: string, minutes: number): string | undefined {
+  if (!isValidTime(time) || !Number.isFinite(minutes) || minutes < 0) return undefined;
+  const total = timeToMinutes(time) + Math.floor(minutes);
+  if (total >= 24 * 60) return undefined;
+  const hour = Math.floor(total / 60);
+  const minute = total % 60;
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
 /** 開始・終了時刻の前後関係を検証する。同日予定のみ対応する */
 export function isValidTimeRange(startTime?: string, endTime?: string): boolean {
   if (startTime === undefined && endTime === undefined) return true;
