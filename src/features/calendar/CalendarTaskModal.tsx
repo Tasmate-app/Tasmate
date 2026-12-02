@@ -3,6 +3,8 @@ import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import {
+  addMinutesToTime,
+  isValidTime,
   isValidTimeRange,
   parseDateKey,
   weekdayNumber,
@@ -80,7 +82,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       setDate(initialDate);
       setHasTime(false);
       setStartTime('18:00');
-      setEndTime('19:00');
+      setEndTime(addMinutesToTime('18:00', 25) ?? '18:25');
       setRepeat(false);
       setIsRoutine(false);
       setDaysOfWeek([weekdayNumber(parseDateKey(initialDate))]);
@@ -119,15 +121,63 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       setRepeat(false);
       return;
     }
-    setEstimatedMinutes((previous) => (previous >= 1 ? previous : 25));
+    const minutes = estimatedMinutes >= 1 ? estimatedMinutes : 25;
+    setEstimatedMinutes(minutes);
+    if (hasTime) {
+      const derived = addMinutesToTime(startTime, minutes);
+      if (derived !== undefined) setEndTime(derived);
+    }
+  };
+
+  const handleStartTimeChange = (next: string) => {
+    setStartTime(next);
+    if (timerMode !== 'estimate' || !hasTime) return;
+    const derived = addMinutesToTime(next, estimatedMinutes);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
+  const handleEstimatedMinutesChange = (next: number) => {
+    setEstimatedMinutes(next);
+    if (!hasTime) return;
+    const derived = addMinutesToTime(startTime, next);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
+  const handleHasTimeChange = (checked: boolean) => {
+    setHasTime(checked);
+    if (!checked || timerMode !== 'estimate') return;
+    const derived = addMinutesToTime(startTime, estimatedMinutes);
+    if (derived !== undefined) setEndTime(derived);
   };
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (title.trim() === '') return;
-    if (hasTime && !isValidTimeRange(startTime, endTime)) {
-      setError('終了時刻は開始時刻より後に設定してください。');
-      return;
+    const stopwatch = timerMode === 'stopwatch';
+    let resolvedEndTime = endTime;
+    if (hasTime) {
+      if (!isValidTime(startTime)) {
+        setError('開始時刻を HH:mm 形式で入力してください。');
+        return;
+      }
+      if (!stopwatch) {
+        if (!Number.isFinite(estimatedMinutes) || estimatedMinutes < 1) {
+          setError('予定時間は1分以上で入力してください。');
+          return;
+        }
+        const derived = addMinutesToTime(startTime, estimatedMinutes);
+        if (derived === undefined) {
+          setError(
+            '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
+          );
+          return;
+        }
+        if (endTime.trim() === '') resolvedEndTime = derived;
+      }
+      if (!isValidTimeRange(startTime, resolvedEndTime)) {
+        setError('終了時刻は開始時刻より後に設定してください。');
+        return;
+      }
     }
     if (!isEdit && repeat && daysOfWeek.length === 0) {
       setError('繰り返す曜日を1つ以上選択してください。');
@@ -136,9 +186,8 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     const schedule = {
       scheduledDate: date,
       startTime: hasTime ? startTime : undefined,
-      endTime: hasTime ? endTime : undefined,
+      endTime: hasTime ? resolvedEndTime : undefined,
     };
-    const stopwatch = timerMode === 'stopwatch';
     const input = {
       title: title.trim(),
       description: description.trim(),
@@ -165,7 +214,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
         estimatedMinutes,
         daysOfWeek,
         startTime: hasTime ? startTime : undefined,
-        endTime: hasTime ? endTime : undefined,
+        endTime: hasTime ? resolvedEndTime : undefined,
         effectiveFrom: date,
         isRoutine,
       });
@@ -252,7 +301,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
                   min={1}
                   max={480}
                   value={estimatedMinutes}
-                  onChange={(event) => setEstimatedMinutes(Number(event.target.value))}
+                  onChange={(event) => handleEstimatedMinutesChange(Number(event.target.value))}
                 />
               </Field>
             )}
@@ -261,7 +310,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
             <input
               type="checkbox"
               checked={hasTime}
-              onChange={(event) => setHasTime(event.target.checked)}
+              onChange={(event) => handleHasTimeChange(event.target.checked)}
             />
             開始・終了時刻を指定する
           </label>
@@ -272,7 +321,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
                   id="calendar-start"
                   type="time"
                   value={startTime}
-                  onChange={(event) => setStartTime(event.target.value)}
+                  onChange={(event) => handleStartTimeChange(event.target.value)}
                   required
                 />
               </Field>
@@ -286,6 +335,12 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
                 />
               </Field>
             </div>
+          )}
+
+          {hasTime && timerMode === 'estimate' && (
+            <p className="list-item__meta">
+              開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+            </p>
           )}
 
           {!isEdit && timerMode === 'stopwatch' && (

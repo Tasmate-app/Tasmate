@@ -3,6 +3,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import type { Task, TimerMode } from '@tasmate/types';
 import {
   activeCategories,
+  addMinutesToTime,
   combineDateAndTime,
   isValidDateKey,
   isValidTime,
@@ -73,6 +74,33 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
 
   const stopwatch = timerMode === 'stopwatch';
 
+  const deriveEndTime = (start: string, minutesText: string): string | undefined => {
+    const minutes = Number(minutesText);
+    if (!Number.isFinite(minutes) || minutes < 1) return undefined;
+    return addMinutesToTime(start, minutes);
+  };
+
+  const handleTimerModeChange = (mode: TimerMode) => {
+    setTimerMode(mode);
+    if (mode === 'stopwatch') return;
+    const derived = deriveEndTime(startTime, estimatedMinutes);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
+  const handleStartTimeChange = (next: string) => {
+    setStartTime(next);
+    if (stopwatch) return;
+    const derived = deriveEndTime(next, estimatedMinutes);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
+  const handleEstimatedMinutesChange = (next: string) => {
+    setEstimatedMinutes(next);
+    if (stopwatch) return;
+    const derived = deriveEndTime(startTime, next);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
   const handleSave = () => {
     const trimmedTitle = title.trim();
     if (trimmedTitle === '') {
@@ -96,17 +124,27 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
       return;
     }
     const start = startTime.trim();
-    const end = endTime.trim();
-    if ((start === '') !== (end === '')) {
-      setError('開始時刻と終了時刻は両方入力してください。');
-      return;
-    }
+    let end = endTime.trim();
     if (start !== '' && !isValidTime(start)) {
       setError('開始時刻は HH:mm 形式で入力してください。');
       return;
     }
     if (end !== '' && !isValidTime(end)) {
       setError('終了時刻は HH:mm 形式で入力してください。');
+      return;
+    }
+    if (!stopwatch && start !== '' && end === '') {
+      const derived = addMinutesToTime(start, minutes);
+      if (derived === undefined) {
+        setError(
+          '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
+        );
+        return;
+      }
+      end = derived;
+    }
+    if ((start === '') !== (end === '')) {
+      setError('開始時刻と終了時刻は両方入力してください。');
       return;
     }
     if (!isValidTimeRange(start === '' ? undefined : start, end === '' ? undefined : end)) {
@@ -201,19 +239,19 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
         <SegmentedControl
           options={TIMER_MODE_OPTIONS}
           value={timerMode}
-          onChange={(value) => setTimerMode(value === 'stopwatch' ? 'stopwatch' : 'estimate')}
+          onChange={(value) => handleTimerModeChange(value === 'stopwatch' ? 'stopwatch' : 'estimate')}
         />
       </FormField>
 
       {stopwatch ? (
-        <Text style={styles.stopwatchNote}>
+        <Text style={styles.note}>
           予定時間なしで計測します。予定日・時刻は任意で設定できます。
         </Text>
       ) : (
         <FormField label="予定時間（分）">
           <GameTextInput
             value={estimatedMinutes}
-            onChangeText={setEstimatedMinutes}
+            onChangeText={handleEstimatedMinutesChange}
             keyboardType="number-pad"
             placeholder="25"
             maxLength={3}
@@ -246,7 +284,7 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
           <FormField label="開始時刻">
             <GameTextInput
               value={startTime}
-              onChangeText={setStartTime}
+              onChangeText={handleStartTimeChange}
               placeholder="19:00"
               keyboardType="numbers-and-punctuation"
               maxLength={5}
@@ -265,6 +303,12 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
           </FormField>
         </View>
       </View>
+
+      {!stopwatch && (
+        <Text style={styles.note}>
+          開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+        </Text>
+      )}
 
       {error !== null && <Text style={styles.error}>{error}</Text>}
 
@@ -293,7 +337,7 @@ const styles = StyleSheet.create({
   timeField: {
     flex: 1,
   },
-  stopwatchNote: {
+  note: {
     color: colors.textMuted,
     fontSize: fontSize.sm,
     lineHeight: 20,
