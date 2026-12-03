@@ -924,17 +924,23 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         return;
       }
       if (result.readFailed) {
-        // 読み込み失敗時は既存データを守るため、保存を停止する。
-        // 破損データ（パース失敗）とは区別し、次回起動時の復元に委ねる。
+        // 読み込み失敗時は既存データを守るため、保存を停止する
         canPersist = false;
         lastSavedJson = null;
         store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
         return;
       }
-      // 破損データを復元直後に上書きしない。次の状態変更まで保存を待つ
+      if (result.error !== null) {
+        // 破損データも既存データ保護の対象とし、復元するまで保存しない
+        canPersist = false;
+        lastSavedJson = null;
+        store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
+        return;
+      }
+      // 保存データがない初回起動。空の初期状態を即座に書き込まない
       canPersist = true;
       lastSavedJson = JSON.stringify(toAppStateSnapshot(initialAppState()));
-      store.setState({ hasHydrated: true, storageError: result.error, canPersist: true });
+      store.setState({ hasHydrated: true, storageError: null, canPersist: true });
     })()
       .catch((error: unknown) => {
         canPersist = false;
@@ -2190,10 +2196,16 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
   importAppState: (raw) => {
     const result = parseBackup(raw);
     if (!result.ok) return result;
+    // 読み込み失敗・破損で保存を止めていても、明示的な復元後は保存を再開する。
+    // 復元前に予約されていたスナップショットは復元後の状態で置き換える。
+    canPersist = true;
+    failedJson = null;
+    lastObservedJson = null;
     set({
       ...result.state,
       hasHydrated: true,
       storageError: null,
+      canPersist: true,
       lastDeletion: null,
     });
     return result;

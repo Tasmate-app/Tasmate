@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createAppStore, type TaskInput } from '../src/store';
 import { initialAppState } from '../src/appState';
+import { serializeBackup } from '../src/backup';
 import {
   LEGACY_STORAGE_KEY,
   STORAGE_KEY,
@@ -243,8 +244,9 @@ describe('shared app store persistence', () => {
     expect(storage.data.has(STORAGE_KEY)).toBe(true);
   });
 
-  it('keeps running with initial state when saved JSON is corrupt', async () => {
-    const storage = createMemoryStorage({ [STORAGE_KEY]: '{not json' });
+  it('keeps running with initial state without overwriting corrupt data', async () => {
+    const raw = '{not json';
+    const storage = createMemoryStorage({ [STORAGE_KEY]: raw });
     const store = createAppStore({ storage: storage.adapter, saveDebounceMs: 0 });
 
     await store.getState().hydrate();
@@ -252,6 +254,39 @@ describe('shared app store persistence', () => {
     expect(store.getState().hasHydrated).toBe(true);
     expect(store.getState().storageError).not.toBeNull();
     expect(store.getState().tasks).toHaveLength(0);
+    expect(store.getState().canPersist).toBe(false);
+
+    store.getState().createTask(taskInput('must not overwrite'));
+    await store.getState().flush();
+
+    expect(storage.writes).toHaveLength(0);
+    expect(storage.data.get(STORAGE_KEY)).toBe(raw);
+  });
+
+  it('resumes persistence after importing a valid backup', async () => {
+    const raw = JSON.stringify({
+      ...initialAppState(),
+      inventory: { ...initialAppState().inventory, currency: 777 },
+    });
+    const storage = createMemoryStorage({ [STORAGE_KEY]: raw });
+    storage.failReads();
+    const store = createAppStore({ storage: storage.adapter, saveDebounceMs: 0 });
+
+    await store.getState().hydrate();
+    expect(store.getState().canPersist).toBe(false);
+
+    const result = store
+      .getState()
+      .importAppState(serializeBackup(initialAppState(), new Date('2026-12-03T00:00:00.000Z')));
+
+    expect(result.ok).toBe(true);
+    expect(store.getState().canPersist).toBe(true);
+
+    await store.getState().flush();
+
+    expect(storage.writes).toHaveLength(1);
+    expect(parseStoredAppState(storage.data.get(STORAGE_KEY) ?? '')).not.toBeNull();
+    expect(storage.data.get(STORAGE_KEY)).not.toBe(raw);
   });
 
   it('wraps an AsyncStorage-like object and clears both keys', async () => {
