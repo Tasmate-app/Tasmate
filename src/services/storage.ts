@@ -34,11 +34,14 @@ export const webStorageAdapter: StorageAdapter = {
   },
 };
 
-let lastReadFailed = false;
+let lastLoadFailed = false;
 
-/** 直近の loadAppState が保存先の読み込みに失敗したか */
-export function didLastAppStateReadFail(): boolean {
-  return lastReadFailed;
+/**
+ * 直近の loadAppState が保存先の読み込み、または保存データの検証に失敗したか。
+ * 破損データも含めて、既存データを上書きしてはいけない状態を表す。
+ */
+export function didLastAppStateLoadFail(): boolean {
+  return lastLoadFailed;
 }
 
 /**
@@ -46,15 +49,22 @@ export function didLastAppStateReadFail(): boolean {
  * 既存の localStorage キー・JSON構造をそのまま利用する。
  */
 export function loadAppState(): AppState {
-  lastReadFailed = false;
+  lastLoadFailed = false;
+  if (typeof window === 'undefined') return initialAppState();
+
   try {
     const storage = getLocalStorage();
-    if (storage === null) return initialAppState();
+    if (storage === null) {
+      lastLoadFailed = true;
+      console.warn('[storage] 保存先を利用できないため初期状態で起動します');
+      return initialAppState();
+    }
 
     const raw = storage.getItem(STORAGE_KEY);
     if (raw !== null) {
       const state = parseStoredAppState(raw);
       if (state !== null) return state;
+      lastLoadFailed = true;
       console.warn('[storage] 保存データの形式が不正のため初期状態で起動します');
       return initialAppState();
     }
@@ -63,6 +73,7 @@ export function loadAppState(): AppState {
     if (legacyRaw === null) return initialAppState();
     const legacy = parseStoredAppState(legacyRaw);
     if (legacy === null) {
+      lastLoadFailed = true;
       console.warn('[storage] 保存データの形式が不正のため初期状態で起動します');
       return initialAppState();
     }
@@ -70,7 +81,7 @@ export function loadAppState(): AppState {
     storage.removeItem(LEGACY_STORAGE_KEY);
     return legacy;
   } catch (error) {
-    lastReadFailed = true;
+    lastLoadFailed = true;
     console.warn('[storage] 保存データの読み込みに失敗したため初期状態で起動します', error);
     return initialAppState();
   }
