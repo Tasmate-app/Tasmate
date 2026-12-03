@@ -1,6 +1,7 @@
 import { createAppStore, toAppStateSnapshot } from '@tasmate/core';
 import {
   didLastAppStateReadFail,
+  getInitialPersistenceSnapshot,
   loadAppState,
   saveAppState,
   webStorageAdapter,
@@ -12,16 +13,19 @@ import {
  */
 const hasWindow = typeof window !== 'undefined';
 const initialState = loadAppState();
+const initialPersistence = getInitialPersistenceSnapshot();
 
 export const useAppStore = createAppStore({
   storage: hasWindow ? webStorageAdapter : null,
   initialState,
   canPersist: !didLastAppStateReadFail(),
+  initialPersistence,
 });
 
 if (hasWindow) {
   // 非同期保存の完了を待てない終了時だけ、同期保存で取りこぼしを防ぐ
   window.addEventListener('beforeunload', () => {
+    if (didLastAppStateReadFail()) return;
     saveAppState(toAppStateSnapshot(useAppStore.getState()));
   });
   document.addEventListener('visibilitychange', () => {
