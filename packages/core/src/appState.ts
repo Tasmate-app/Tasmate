@@ -464,12 +464,15 @@ function normalizeTask(task: Task): Task {
   const timerMode = normalizeTimerMode(task.timerMode);
   const estimatedMinutes = timerMode === 'stopwatch' ? 0 : task.estimatedMinutes;
   const isRoutine = task.isRoutine === true ? true : undefined;
+  const dropsSettledAt =
+    typeof task.dropsSettledAt === 'string' ? task.dropsSettledAt : undefined;
   const withTimer =
     timerMode === task.timerMode &&
     estimatedMinutes === task.estimatedMinutes &&
-    isRoutine === task.isRoutine
+    isRoutine === task.isRoutine &&
+    dropsSettledAt === task.dropsSettledAt
       ? task
-      : { ...task, timerMode, estimatedMinutes, isRoutine };
+      : { ...task, timerMode, estimatedMinutes, isRoutine, dropsSettledAt };
   if (withTimer.scheduledDate !== undefined) return withTimer;
   const dateKey = taskScheduledDateKey(withTimer);
   return dateKey === undefined ? withTimer : { ...withTimer, scheduledDate: dateKey };
@@ -649,6 +652,25 @@ export function normalizeAppState(state: AppState, now: Date = new Date()): AppS
   const taskRewards = (Array.isArray(source['taskRewards']) ? source['taskRewards'] : [])
     .filter(isTaskCompletionReward)
     .slice(0, BALANCE.maxTaskRewards);
+  const rewardSettledAtByTask = new Map<string, string>();
+  for (const reward of taskRewards) {
+    const current = rewardSettledAtByTask.get(reward.taskId);
+    if (current === undefined || reward.createdAt > current) {
+      rewardSettledAtByTask.set(reward.taskId, reward.createdAt);
+    }
+  }
+  tasks = tasks.map((task) => {
+    if (task.dropsSettledAt !== undefined) return task;
+    if (
+      task.status !== 'interrupted' &&
+      task.status !== 'planned' &&
+      task.status !== 'active'
+    ) {
+      return task;
+    }
+    const settledAt = rewardSettledAtByTask.get(task.id);
+    return settledAt === undefined ? task : { ...task, dropsSettledAt: settledAt };
+  });
   const rawStardustCarry = source['stardustCarry'];
   const stardustCarry =
     isFiniteNumber(rawStardustCarry) && rawStardustCarry >= 0
