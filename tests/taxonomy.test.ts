@@ -234,6 +234,60 @@ describe('カテゴリー管理アクション', () => {
     store.getState().renameCategory('cat-default-work', '制作');
     expect(store.getState().tasks[0].category).toBe('制作');
   });
+
+  it('カテゴリー未選択のタスク・繰り返し予定を「未分類」として保存する', () => {
+    const store = createAppStore({ storage: null, initialState: initialAppState() });
+    const taskId = store.getState().createTask({
+      title: '未分類のタスク',
+      description: '',
+      category: '',
+      estimatedMinutes: 25,
+    });
+    const ruleId = store.getState().createRecurrenceRule({
+      title: '未分類の繰り返し',
+      description: '',
+      category: '',
+      estimatedMinutes: 25,
+      daysOfWeek: [1],
+      effectiveFrom: '2026-12-01',
+    });
+
+    expect(store.getState().tasks.find((task) => task.id === taskId)).toMatchObject({
+      category: '未分類',
+      categoryId: undefined,
+    });
+    expect(store.getState().recurrenceRules.find((rule) => rule.id === ruleId)).toMatchObject({
+      category: '未分類',
+      categoryId: undefined,
+    });
+  });
+
+  it('既存タスクのカテゴリーを解除すると「未分類」になる', () => {
+    const store = createAppStore({ storage: null, initialState: initialAppState() });
+    const taskId = store.getState().createTask({
+      title: 'カテゴリーを解除するタスク',
+      description: '',
+      category: '',
+      categoryId: 'cat-default-study',
+      subCategoryId: 'sub-default-study-math',
+      estimatedMinutes: 25,
+    });
+
+    store.getState().updateTask(taskId, {
+      category: '',
+      categoryId: undefined,
+      subCategoryId: undefined,
+      subCategoryName: undefined,
+      subject: undefined,
+    });
+
+    expect(store.getState().tasks.find((task) => task.id === taskId)).toMatchObject({
+      category: '未分類',
+      categoryId: undefined,
+      subCategoryId: undefined,
+      subCategoryName: undefined,
+    });
+  });
   it('カテゴリーのキーワードと既定結晶タイプを保存・更新できる', () => {
     const store = createAppStore({ storage: null, initialState: initialAppState() });
     const categoryId = store.getState().addCategory('読書', {
@@ -318,5 +372,14 @@ describe('resolveClassification', () => {
     const byName = resolveClassification(state, { category: '運動', subject: 'ランニング' });
     expect(byName.categoryId).toBe('cat-default-exercise');
     expect(byName.subCategoryId).toBe('sub-default-exercise-running');
+  });
+
+  it('カテゴリー未選択は暗黙に「勉強」へ割り当てない', () => {
+    const state = initialAppState();
+    const result = resolveClassification(state, { category: '' });
+
+    expect(result.category).toBe('未分類');
+    expect(result.categoryId).toBeUndefined();
+    expect(result.subject).toBeUndefined();
   });
 });

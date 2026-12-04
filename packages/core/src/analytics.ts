@@ -12,6 +12,7 @@ import type {
   WorkTimeTotals,
 } from '@tasmate/types';
 import { addDays, parseDateKey, startOfWeek, toDateKey, weekStartKey } from './weekly';
+import { UNCATEGORIZED_CATEGORY_NAME } from './categories';
 
 /**
  * 作業履歴の集計（純粋関数）。
@@ -20,7 +21,7 @@ import { addDays, parseDateKey, startOfWeek, toDateKey, weekStartKey } from './w
  * - 作業日はセッションを最初に開始したローカル日付
  */
 
-const UNCATEGORIZED = '未分類';
+const UNCATEGORIZED = UNCATEGORIZED_CATEGORY_NAME;
 
 /** 一時停止を除いた実作業秒数。未終了セッションは 0 */
 export function sessionWorkSeconds(session: WorkSession): number {
