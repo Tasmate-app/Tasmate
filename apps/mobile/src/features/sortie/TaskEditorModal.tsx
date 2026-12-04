@@ -186,13 +186,22 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
 
   const handleDelete = () => {
     if (task === undefined) return;
-    Alert.alert('予定を削除', `「${task.title}」を削除しますか？`, [
+    const message =
+      task.status === 'interrupted'
+        ? `「${task.title}」を削除しますか？中断中の進捗も破棄されます。`
+        : `「${task.title}」を削除しますか？`;
+    Alert.alert('予定を削除', message, [
       { text: 'キャンセル', style: 'cancel' },
       {
         text: '削除',
         style: 'destructive',
         onPress: () => {
-          deleteTask(task.id);
+          if (!deleteTask(task.id)) {
+            setError(
+              'この予定は削除できませんでした。進行中の場合はタイマーを終了してから操作してください。',
+            );
+            return;
+          }
           onClose();
         },
       },

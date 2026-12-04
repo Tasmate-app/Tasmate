@@ -268,7 +268,11 @@ export interface AppActions {
    * 日付・時刻が不正な場合はタスクを一切変更せず false を返す。
    */
   updateTask: (id: string, patch: Partial<Task>) => boolean;
-  deleteTask: (id: string) => void;
+  /**
+   * タスクを削除（アーカイブ）し、削除できたら true を返す。
+   * 進行中のタスクは削除せず false を返す。中断中のタスクは中断クエストも破棄して削除する。
+   */
+  deleteTask: (id: string) => boolean;
   /** 直近の削除を元に戻す。対象がない場合は何もしない */
   undoLastDeletion: () => void;
   /** 直近の削除トーストを閉じる */
@@ -1041,18 +1045,32 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     return succeeded;
   },
 
-  deleteTask: (id) =>
+  deleteTask: (id) => {
+    let succeeded = false;
     set((s) => {
-      // 進行中・中断中のタスクは削除不可
+      // 進行中のタスクは削除不可（タイマーを終了してから削除する）
       if (s.activeSession?.taskId === id) return s;
-      if (s.interruptedQuests.some((quest) => quest.taskId === id)) return s;
       const target = s.tasks.find((task) => task.id === id);
       if (target === undefined || target.archivedAt !== undefined) return s;
       const timestamp = nowIso();
+      const hasInterruptedQuest = s.interruptedQuests.some((quest) => quest.taskId === id);
+      succeeded = true;
       return {
+        // 削除を取り消したときに再開できない中断状態が残らないよう、クエストは破棄して予定に戻す
+        interruptedQuests: hasInterruptedQuest
+          ? s.interruptedQuests.filter((quest) => quest.taskId !== id)
+          : s.interruptedQuests,
         tasks: s.tasks.map((t) =>
           t.id === id
-            ? { ...t, archivedAt: timestamp, archiveReason: 'user' as const, updatedAt: timestamp }
+            ? {
+                ...t,
+                ...(t.status === 'interrupted' || hasInterruptedQuest
+                  ? { status: 'planned' as const }
+                  : {}),
+                archivedAt: timestamp,
+                archiveReason: 'user' as const,
+                updatedAt: timestamp,
+              }
             : t,
         ),
         lastDeletion: {
@@ -1062,7 +1080,9 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
           deletedAt: timestamp,
         },
       };
-    }),
+    });
+    return succeeded;
+  },
 
   addCategory: (name, metadata) => {
     const trimmed = name.trim();
