@@ -120,6 +120,11 @@ export interface Task {
    */
   originalScheduledDate?: string;
   status: TaskStatus;
+  /**
+   * 結晶・素材ドロップの抽選を確定した日時（ISO 8601）。
+   * taskRewards は保持上限で切り捨てられるため、再抽選防止の判定をタスク側でも保持する。
+   */
+  dropsSettledAt?: string;
   createdAt: string;
   updatedAt: string;
   /** 削除日時。論理削除し、過去の週次判定を壊さない */

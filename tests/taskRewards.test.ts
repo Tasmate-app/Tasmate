@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Task, TaskEvaluation } from '@tasmate/types';
 import {
+  BALANCE,
   createAppStore,
   initialAppState,
   pickRarity,
@@ -191,6 +192,117 @@ describe('タスク完了報酬', () => {
       expect(second.itemInventory['coin'] ?? 0).toBeGreaterThan(coinAfterFirst);
       expect(second.itemInventory['thought_crystal_N'] ?? 0).toBe(1);
       expect(second.itemInventory['sun_feather'] ?? 0).toBe(1);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it('報酬履歴が上限で切り捨てられても中断クエスト再開後にドロップを再抽選しない', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      const store = createAppStore({
+        initialState: { ...initialAppState(), tasks: [TASK], activeSession: null },
+      });
+
+      store.getState().startSession(TASK.id, 'd-hills', ['c-hinata']);
+      store.setState((state) => ({
+        activeSession:
+          state.activeSession === null
+            ? null
+            : { ...state.activeSession, accumulatedSeconds: 25 * 60 },
+      }));
+      store.getState().interruptSession();
+
+      const interrupted = store.getState();
+      const quest = interrupted.interruptedQuests[0];
+      const firstReward = interrupted.taskRewards[0];
+      if (quest === undefined || firstReward === undefined) {
+        throw new Error('中断時にクエストと報酬が作成される');
+      }
+      expect(interrupted.tasks[0]?.dropsSettledAt).toBeDefined();
+      expect(interrupted.itemInventory['thought_crystal_N']).toBe(1);
+      expect(interrupted.itemInventory['sun_feather']).toBe(1);
+
+      store.setState({
+        taskRewards: Array.from({ length: BALANCE.maxTaskRewards }, (_, index) => ({
+          ...firstReward,
+          id: `task-reward-other-${index}`,
+          taskId: `task-other-${index}`,
+          workSessionId: `session-other-${index}`,
+        })),
+      });
+      expect(store.getState().taskRewards.some((reward) => reward.taskId === TASK.id)).toBe(
+        false,
+      );
+
+      store.getState().resumeInterruptedQuest(quest.id);
+      store.setState((state) => ({
+        activeSession:
+          state.activeSession === null
+            ? null
+            : { ...state.activeSession, accumulatedSeconds: 25 * 60 },
+      }));
+      store.getState().finishSession();
+
+      const finished = store.getState();
+      expect(finished.taskRewards[0]?.taskId).toBe(TASK.id);
+      expect(finished.taskRewards[0]?.crystals).toEqual([]);
+      expect(finished.taskRewards[0]?.materials).toEqual([]);
+      expect(finished.itemInventory['thought_crystal_N']).toBe(1);
+      expect(finished.itemInventory['sun_feather']).toBe(1);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it('中断クエスト破棄後の再挑戦でもドロップを再抽選しない', () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      const store = createAppStore({
+        initialState: { ...initialAppState(), tasks: [TASK], activeSession: null },
+      });
+
+      store.getState().startSession(TASK.id, 'd-hills', ['c-hinata']);
+      store.setState((state) => ({
+        activeSession:
+          state.activeSession === null
+            ? null
+            : { ...state.activeSession, accumulatedSeconds: 25 * 60 },
+      }));
+      store.getState().interruptSession();
+
+      const interrupted = store.getState();
+      const quest = interrupted.interruptedQuests[0];
+      const firstReward = interrupted.taskRewards[0];
+      if (quest === undefined || firstReward === undefined) {
+        throw new Error('中断時にクエストと報酬が作成される');
+      }
+
+      store.setState({
+        taskRewards: Array.from({ length: BALANCE.maxTaskRewards }, (_, index) => ({
+          ...firstReward,
+          id: `task-reward-other-${index}`,
+          taskId: `task-other-${index}`,
+          workSessionId: `session-other-${index}`,
+        })),
+      });
+      store.getState().discardInterruptedQuest(quest.id);
+      expect(store.getState().tasks[0]?.status).toBe('planned');
+
+      store.getState().startSession(TASK.id, 'd-hills', ['c-hinata']);
+      store.setState((state) => ({
+        activeSession:
+          state.activeSession === null
+            ? null
+            : { ...state.activeSession, accumulatedSeconds: 25 * 60 },
+      }));
+      store.getState().finishSession();
+
+      const finished = store.getState();
+      expect(finished.taskRewards[0]?.crystals).toEqual([]);
+      expect(finished.taskRewards[0]?.materials).toEqual([]);
+      expect(finished.itemInventory['thought_crystal_N']).toBe(1);
+      expect(finished.itemInventory['sun_feather']).toBe(1);
     } finally {
       random.mockRestore();
     }
