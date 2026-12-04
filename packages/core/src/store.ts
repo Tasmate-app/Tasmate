@@ -751,7 +751,9 @@ function settleSession(
       ? undefined
       : state.categories.find((item) => item.id === task.categoryId) ??
         state.categories.find((item) => item.name === task.category);
-  const alreadyRewarded = state.taskRewards.some((reward) => reward.taskId === session.taskId);
+  const alreadyRewarded =
+    task?.dropsSettledAt !== undefined ||
+    state.taskRewards.some((reward) => reward.taskId === session.taskId);
   const taskRewardResult = rollTaskReward({
     taskId: session.taskId,
     workSessionId: session.id,
@@ -1698,7 +1700,15 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     if (activeSession === null) return null;
     const settlement = settleSession(s, activeSession, 'completed', Date.now());
     if (settlement === null) {
-      set({ activeSession: null });
+      const endedAt = new Date().toISOString();
+      set((prev) => ({
+        activeSession: null,
+        tasks: prev.tasks.map((t) =>
+          t.id === activeSession.taskId && t.dropsSettledAt === undefined
+            ? { ...t, dropsSettledAt: endedAt }
+            : t,
+        ),
+      }));
       return null;
     }
     const { record, taskRewardResult, finished, endedAt } = settlement;
@@ -1718,7 +1728,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ),
         tasks: prev.tasks.map((t) =>
           t.id === activeSession.taskId
-            ? { ...t, status: 'completed' as const, updatedAt: endedAt }
+            ? {
+                ...t,
+                status: 'completed' as const,
+                dropsSettledAt: t.dropsSettledAt ?? endedAt,
+                updatedAt: endedAt,
+              }
             : t,
         ),
         inventory: applied.inventory,
@@ -1754,7 +1769,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ],
         tasks: prev.tasks.map((t) =>
           t.id === activeSession.taskId
-            ? { ...t, status: 'interrupted' as const, updatedAt: endedAt }
+            ? {
+                ...t,
+                status: 'interrupted' as const,
+                dropsSettledAt: t.dropsSettledAt ?? endedAt,
+                updatedAt: endedAt,
+              }
             : t,
         ),
       }));
@@ -1779,7 +1799,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ],
         tasks: prev.tasks.map((t) =>
           t.id === activeSession.taskId
-            ? { ...t, status: 'interrupted' as const, updatedAt: endedAt }
+            ? {
+                ...t,
+                status: 'interrupted' as const,
+                dropsSettledAt: t.dropsSettledAt ?? endedAt,
+                updatedAt: endedAt,
+              }
             : t,
         ),
         inventory: applied.inventory,
