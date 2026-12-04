@@ -42,6 +42,7 @@ import {
 import { normalizeItemInventoryWithLegacy } from './inventory/materialStorage';
 import { applyExperienceToCharacter } from './progression/levelSystem';
 import { normalizeAscensionStage } from './progression/progressionConfig';
+import { TASK_REWARD_CONFIG } from './rewards/rewardConfig';
 import { createDefaultNavigationItems, normalizeNavigationItems } from './navigation';
 
 /**
@@ -674,7 +675,7 @@ export function normalizeAppState(state: AppState, now: Date = new Date()): AppS
   const rawStardustCarry = source['stardustCarry'];
   const stardustCarry =
     isFiniteNumber(rawStardustCarry) && rawStardustCarry >= 0
-      ? rawStardustCarry % 10
+      ? rawStardustCarry % TASK_REWARD_CONFIG.stardustMinutesPerUnit
       : 0;
   const rewards = (Array.isArray(source['rewards']) ? source['rewards'] : [])
     .filter(isRewardRecord)
