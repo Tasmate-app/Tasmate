@@ -5,6 +5,7 @@ import {
   WEEKDAY_LABELS,
   activeCategories,
   addMinutesToTime,
+  findCategoryByName,
   isValidDateKey,
   isValidTime,
   isValidTimeRange,
@@ -57,13 +58,15 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
   useEffect(() => {
     if (!open) return;
+    const categories = useMobileAppStore.getState().categories;
+    const initialCategoryId =
+      rule === undefined
+        ? activeCategories(categories)[0]?.id ?? ''
+        : rule.categoryId ?? findCategoryByName(categories, rule.category)?.id ?? '';
     setTitle(rule?.title ?? '');
     setDescription(rule?.description ?? '');
     setSelection({
-      categoryId:
-        rule?.categoryId ??
-        activeCategories(useMobileAppStore.getState().categories)[0]?.id ??
-        '',
+      categoryId: initialCategoryId,
       subCategoryId: rule?.subCategoryId ?? '',
     });
     setEstimatedMinutes(String(rule?.estimatedMinutes ?? 25));

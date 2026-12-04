@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
@@ -61,7 +62,8 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       setTitle(task.title);
       setDescription(task.description);
       setSelection({
-        categoryId: task.categoryId ?? createDefaultCategorySelection(categories).categoryId,
+        categoryId:
+          task.categoryId ?? findCategoryByName(categories, task.category)?.id ?? '',
         subCategoryId: task.subCategoryId ?? '',
       });
       setEstimatedMinutes(task.timerMode === 'stopwatch' ? 25 : task.estimatedMinutes);
