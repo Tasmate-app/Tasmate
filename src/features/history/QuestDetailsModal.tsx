@@ -66,7 +66,7 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     updateTask(task.id, {
       title: trimmedTitle,
       description: description.trim(),
-      category: categoryId === undefined ? task.category : '',
+      category: '',
       categoryId,
       subCategoryId:
         selection.subCategoryId === '' ? undefined : selection.subCategoryId,

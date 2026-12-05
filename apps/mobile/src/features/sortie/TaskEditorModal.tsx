@@ -5,6 +5,7 @@ import {
   activeCategories,
   addMinutesToTime,
   combineDateAndTime,
+  findCategoryByName,
   isValidDateKey,
   isValidTime,
   isValidTimeRange,
@@ -50,13 +51,15 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
   useEffect(() => {
     if (!open) return;
     const today = toDateKey(new Date());
+    const categories = useMobileAppStore.getState().categories;
+    const initialCategoryId =
+      task === undefined
+        ? activeCategories(categories)[0]?.id ?? ''
+        : task.categoryId ?? findCategoryByName(categories, task.category)?.id ?? '';
     setTitle(task?.title ?? '');
     setDescription(task?.description ?? '');
     setSelection({
-      categoryId:
-        task?.categoryId ??
-        activeCategories(useMobileAppStore.getState().categories)[0]?.id ??
-        '',
+      categoryId: initialCategoryId,
       subCategoryId: task?.subCategoryId ?? '',
     });
     const editingStopwatch = task?.timerMode === 'stopwatch';

@@ -10,6 +10,9 @@ import { CRYSTAL_TYPES } from './inventory/itemDefinitions';
 export const CATEGORY_KEYWORD_MAX_COUNT = 20;
 export const CATEGORY_KEYWORD_MAX_LENGTH = 24;
 
+/** カテゴリー未選択のタスク・繰り返し予定に使う表示名 */
+export const UNCATEGORIZED_CATEGORY_NAME = '未分類';
+
 const CRYSTAL_TYPE_SET: ReadonlySet<string> = new Set<string>(CRYSTAL_TYPES);
 
 function normalizeKeywordEntry(value: unknown): string | null {
@@ -191,6 +194,16 @@ export function findCategoryById(
 ): Category | undefined {
   if (id === undefined) return undefined;
   return categories.find((category) => category.id === id);
+}
+
+/** カテゴリー名からカテゴリーを引く。空文字と「未分類」は未選択として扱う */
+export function findCategoryByName(
+  categories: readonly Category[],
+  name: string | undefined,
+): Category | undefined {
+  const trimmed = typeof name === 'string' ? name.trim() : '';
+  if (trimmed === '' || trimmed === UNCATEGORIZED_CATEGORY_NAME) return undefined;
+  return categories.find((category) => category.name === trimmed);
 }
 
 export function findSubCategoryById(

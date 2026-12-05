@@ -142,6 +142,55 @@ describe('CalendarTaskModal の開始時刻のみ入力', () => {
   });
 });
 
+describe('CalendarTaskModal の未分類カテゴリー', () => {
+  it('未分類を選んで予定を追加すると暗黙に「勉強」へ割り当てない', () => {
+    render(
+      <CalendarTaskModal open initialDate="2026-11-20" onClose={() => undefined} />,
+    );
+
+    fireEvent.change(screen.getByLabelText('予定名（必須）'), {
+      target: { value: '未分類の予定' },
+    });
+    fireEvent.change(screen.getByLabelText('カテゴリー'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
+
+    const task = useAppStore.getState().tasks[0];
+    expect(task?.category).toBe('未分類');
+    expect(task?.categoryId).toBeUndefined();
+  });
+
+  it('未分類の予定を編集しても先頭カテゴリーへ変更しない', () => {
+    const taskId = useAppStore.getState().createTask({
+      title: '未分類の予定',
+      description: '',
+      category: '',
+      estimatedMinutes: 25,
+      scheduledDate: '2026-11-20',
+    });
+    const task = useAppStore.getState().tasks.find((item) => item.id === taskId);
+
+    render(
+      <CalendarTaskModal
+        open
+        initialDate="2026-11-20"
+        task={task}
+        onClose={() => undefined}
+      />,
+    );
+
+    expect((screen.getByLabelText('カテゴリー') as HTMLSelectElement).value).toBe('');
+
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+
+    expect(
+      useAppStore.getState().tasks.find((item) => item.id === taskId),
+    ).toMatchObject({
+      category: '未分類',
+      categoryId: undefined,
+    });
+  });
+});
+
 describe('CalendarTaskModal の削除', () => {
   it('進行中の予定は削除せず、エラーを表示してモーダルを閉じない', () => {
     const taskId = useAppStore.getState().createTask({
