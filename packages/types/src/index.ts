@@ -144,6 +144,11 @@ export interface RecurrenceRule {
   subCategoryId?: string;
   subCategoryName?: string;
   estimatedMinutes: number;
+  /**
+   * 計測方式。未設定は estimate。
+   * stopwatch の場合は estimatedMinutes を 0（見積なし）として扱い、生成予定へ引き継ぐ。
+   */
+  timerMode?: TimerMode;
   frequency: 'weekly';
   /** 1=月曜 … 7=日曜 */
   daysOfWeek: number[];

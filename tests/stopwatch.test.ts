@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { initialAppState, normalizeAppState, type AppState } from '../src/services/appState';
 import { useAppStore } from '../src/stores/appStore';
-import type { Task, WorkSession } from '../src/types/index';
+import type { RecurrenceRule, Task, WorkSession } from '../src/types/index';
 
 function resetStore(): void {
   window.localStorage.clear();
@@ -117,6 +117,21 @@ const legacySession = {
   taskTitleSnapshot: legacyTask.title,
 } as WorkSession;
 
+const legacyRule = {
+  id: 'rule-stopwatch',
+  title: '毎日の復習',
+  description: '',
+  category: '勉強',
+  estimatedMinutes: 30,
+  timerMode: 'stopwatch',
+  frequency: 'weekly',
+  daysOfWeek: [1],
+  effectiveFrom: '2026-11-02',
+  isActive: true,
+  createdAt: '2026-10-01T00:00:00.000Z',
+  updatedAt: '2026-10-01T00:00:00.000Z',
+} as RecurrenceRule;
+
 describe('ストップウォッチ形式の予定', () => {
   beforeEach(resetStore);
 
@@ -141,6 +156,71 @@ describe('ストップウォッチ形式の予定', () => {
       endTime: '19:00',
     });
     expect(task?.scheduledAt).toBeDefined();
+  });
+});
+
+describe('ストップウォッチ形式の繰り返し予定', () => {
+  beforeEach(resetStore);
+
+  it('繰り返しルールと生成予定へ計測方式を引き継ぐ', () => {
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '毎日の英語',
+      description: '',
+      category: '',
+      estimatedMinutes: 30,
+      timerMode: 'stopwatch',
+      daysOfWeek: [1],
+      startTime: '19:00',
+      endTime: '19:30',
+      effectiveFrom: '2027-01-04',
+    });
+
+    const state = useAppStore.getState();
+    const rule = state.recurrenceRules.find((item) => item.id === ruleId);
+    expect(rule).toMatchObject({
+      timerMode: 'stopwatch',
+      estimatedMinutes: 0,
+      startTime: '19:00',
+      endTime: '19:30',
+    });
+
+    const occurrence = state.tasks.find((task) => task.recurrenceId === ruleId);
+    expect(occurrence).toMatchObject({
+      timerMode: 'stopwatch',
+      estimatedMinutes: 0,
+      scheduledDate: '2027-01-04',
+      startTime: '19:00',
+      endTime: '19:30',
+    });
+  });
+
+  it('ルールの計測方式変更を今後の予定へ反映する', () => {
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '毎日の英語',
+      description: '',
+      category: '',
+      estimatedMinutes: 25,
+      daysOfWeek: [1],
+      effectiveFrom: '2027-01-04',
+    });
+
+    useAppStore.getState().updateRecurrenceRule(ruleId, {
+      timerMode: 'stopwatch',
+      estimatedMinutes: 0,
+    });
+
+    let occurrence = useAppStore
+      .getState()
+      .tasks.find((task) => task.recurrenceId === ruleId);
+    expect(occurrence).toMatchObject({ timerMode: 'stopwatch', estimatedMinutes: 0 });
+
+    useAppStore.getState().updateRecurrenceRule(ruleId, {
+      timerMode: undefined,
+      estimatedMinutes: 25,
+    });
+
+    occurrence = useAppStore.getState().tasks.find((task) => task.recurrenceId === ruleId);
+    expect(occurrence).toMatchObject({ timerMode: undefined, estimatedMinutes: 25 });
   });
 });
 
@@ -199,5 +279,28 @@ describe('ストップウォッチの保存データ正規化', () => {
     );
 
     expect(normalized.sessionHistory[0].timerMode).toBe('stopwatch');
+  });
+
+  it('ストップウォッチの繰り返しルールは予定時間を 0 にそろえる', () => {
+    const state = { ...makeLegacyState([], []), recurrenceRules: [legacyRule] };
+    const normalized = normalizeAppState(state, new Date(2026, 9, 23, 12));
+
+    expect(normalized.recurrenceRules[0]).toMatchObject({
+      timerMode: 'stopwatch',
+      estimatedMinutes: 0,
+    });
+  });
+
+  it('計測方式を持たない旧ルールは見積タイマーとして扱う', () => {
+    const estimateRule = {
+      ...legacyRule,
+      timerMode: undefined,
+      estimatedMinutes: 30,
+    } as RecurrenceRule;
+    const state = { ...makeLegacyState([], []), recurrenceRules: [estimateRule] };
+    const normalized = normalizeAppState(state, new Date(2026, 9, 23, 12));
+
+    expect(normalized.recurrenceRules[0].timerMode).toBeUndefined();
+    expect(normalized.recurrenceRules[0].estimatedMinutes).toBe(30);
   });
 });
