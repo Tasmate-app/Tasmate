@@ -52,7 +52,7 @@ export function CategorySelectFields({
             onChange({ categoryId: event.target.value, subCategoryId: '' })
           }
         >
-          {categoryOptions.length === 0 && <option value="">カテゴリーなし</option>}
+          <option value="">未分類</option>
           {categoryOptions.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}

@@ -54,9 +54,11 @@ import {
   activeCategories,
   activeSubCategories,
   findCategoryById,
+  findCategoryByName,
   findSubCategoryById,
   normalizeCategoryCrystalType,
   sanitizeCategoryKeywords,
+  UNCATEGORIZED_CATEGORY_NAME,
 } from './categories';
 import { computeSessionReward } from './rewardService';
 import { CHARACTER_DEFINITIONS } from './seed';
@@ -196,10 +198,10 @@ export function resolveClassification(
       ? findCategoryById(state.categories, input.categoryId)
       : undefined;
   const rawName = typeof input.category === 'string' ? input.category.trim() : '';
-  const byName =
-    rawName === '' ? undefined : state.categories.find((category) => category.name === rawName);
+  const byName = findCategoryByName(state.categories, rawName);
   const category = byId ?? byName;
-  const categoryName = category?.name ?? (rawName === '' ? '勉強' : rawName);
+  const categoryName =
+    category?.name ?? (rawName === '' ? UNCATEGORIZED_CATEGORY_NAME : rawName);
 
   let subCategory =
     input.subCategoryId !== undefined

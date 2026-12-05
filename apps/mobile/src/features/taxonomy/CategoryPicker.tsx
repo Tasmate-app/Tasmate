@@ -1,5 +1,10 @@
 import { Text, StyleSheet } from 'react-native';
-import { activeCategories, activeSubCategories, findCategoryById } from '@tasmate/core';
+import {
+  activeCategories,
+  activeSubCategories,
+  findCategoryById,
+  UNCATEGORIZED_CATEGORY_NAME,
+} from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { ChipGroup, FormField } from '../../ui';
 import { colors, fontSize } from '../../theme/tokens';
@@ -54,12 +59,15 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
     <>
       <FormField label="カテゴリー">
         <ChipGroup
-          options={categoryOptions.map((category) => ({
-            value: category.id,
-            label: `${category.name}${category.archivedAt !== undefined ? '（削除済み）' : ''}`,
-            color: categoryColor(category.name),
-          }))}
-          selected={value.categoryId === '' ? [] : [value.categoryId]}
+          options={[
+            { value: '', label: UNCATEGORIZED_CATEGORY_NAME },
+            ...categoryOptions.map((category) => ({
+              value: category.id,
+              label: `${category.name}${category.archivedAt !== undefined ? '（削除済み）' : ''}`,
+              color: categoryColor(category.name),
+            })),
+          ]}
+          selected={[value.categoryId]}
           onToggle={(categoryId) => onChange({ categoryId, subCategoryId: '' })}
           accessibilityLabel="カテゴリー"
         />

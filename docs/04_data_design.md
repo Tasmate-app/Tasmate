@@ -32,7 +32,7 @@
 | id | タスク ID |
 | title | タスク名 |
 | description | 詳細 |
-| category | 勉強・作業などのカテゴリ |
+| category | カテゴリ名。カテゴリ未選択は「未分類」 |
 | subject | 勉強科目（任意） |
 | estimatedMinutes | 予定時間。ストップウォッチは 0（予定時間なし） |
 | timerMode | estimate / stopwatch（任意。未指定は estimate 相当） |
@@ -50,6 +50,8 @@
 | updatedAt | 更新日時 |
 
 `timerMode` は予定時間の扱いだけを表し、予定日・時刻の有無とは独立している。stopwatch でも `scheduledDate` / `startTime` / `endTime` を保持でき、週間カレンダーや次のクエストに表示される。estimate で時刻を指定する場合、開始時刻と `estimatedMinutes` から終了時刻を自動算出し、ユーザーが手動で上書きすることもできる。保存時は開始・終了の両方が揃い、終了が開始より後であることを検証する。
+
+カテゴリ未選択（`categoryId` なし）のタスクは `category` を「未分類」とし、暗黙に既定カテゴリ（勉強など）へ割り当てない。新規入力では先頭の有効カテゴリを初期選択するが、ユーザーが「未分類」を選んだ場合はその選択を保持する。
 
 `isRoutine` が true の予定は任意参加のルーティン予定として扱う。予定日を過ぎても `status` が `planned` のままなら、次回の週次判定・予定生成時に `archivedAt` と `archiveReason: 'routine'` を設定して自動で片付ける。中断中・進行中・完了済みの予定は自動削除しない。旧データや false の値は未設定として読み込む。
 

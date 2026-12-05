@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { addMinutesToTime, isValidTime, isValidTimeRange, WEEKDAY_LABELS } from '../../domain/weekly';
@@ -40,7 +41,8 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     setTitle(rule.title);
     setDescription(rule.description);
     setSelection({
-      categoryId: rule.categoryId ?? createDefaultCategorySelection(categories).categoryId,
+      categoryId:
+        rule.categoryId ?? findCategoryByName(categories, rule.category)?.id ?? '',
       subCategoryId: rule.subCategoryId ?? '',
     });
     setEstimatedMinutes(rule.estimatedMinutes);
