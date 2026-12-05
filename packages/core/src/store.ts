@@ -163,6 +163,8 @@ export interface RecurrenceRuleInput {
   subject?: string;
   subCategoryId?: string;
   estimatedMinutes: number;
+  /** 計測方式。stopwatch の場合は予定時間を 0 として扱う */
+  timerMode?: Task['timerMode'];
   daysOfWeek: number[];
   startTime?: string;
   endTime?: string;
@@ -523,7 +525,8 @@ function restoreRuleArchivedOccurrences(
       description: rule.description,
       category: rule.category,
       subject: rule.subject,
-      estimatedMinutes: rule.estimatedMinutes,
+      estimatedMinutes: rule.timerMode === 'stopwatch' ? 0 : rule.estimatedMinutes,
+      timerMode: rule.timerMode,
       startTime: rule.startTime,
       endTime: rule.endTime,
       scheduledAt: combineDateAndTime(dateKey, rule.startTime),
@@ -589,7 +592,8 @@ function applyRuleToUpcomingOccurrences(
       subject: rule.subject,
       subCategoryId: rule.subCategoryId,
       subCategoryName: rule.subCategoryName,
-      estimatedMinutes: rule.estimatedMinutes,
+      estimatedMinutes: rule.timerMode === 'stopwatch' ? 0 : rule.estimatedMinutes,
+      timerMode: rule.timerMode,
       startTime: rule.startTime,
       endTime: rule.endTime,
       scheduledAt: combineDateAndTime(dateKey, rule.startTime),
@@ -1612,6 +1616,9 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     if (schedule === null) return '';
     const timestamp = nowIso();
     const classification = resolveClassification(get(), input);
+    const timerMode = input.timerMode === 'stopwatch' ? 'stopwatch' : undefined;
+    const estimatedMinutes =
+      timerMode === 'stopwatch' ? 0 : Math.max(1, Math.floor(input.estimatedMinutes) || 25);
     const rule: RecurrenceRule = {
       id: newId('rule'),
       title,
@@ -1621,7 +1628,8 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       subject: classification.subject,
       subCategoryId: classification.subCategoryId,
       subCategoryName: classification.subCategoryName,
-      estimatedMinutes: Math.max(1, Math.floor(input.estimatedMinutes) || 25),
+      estimatedMinutes,
+      timerMode,
       frequency: 'weekly',
       daysOfWeek: schedule.daysOfWeek,
       startTime: schedule.startTime,
@@ -1661,6 +1669,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         subject: 'subject' in patch ? patch.subject : current.subject,
         subCategoryId: 'subCategoryId' in patch ? patch.subCategoryId : current.subCategoryId,
         estimatedMinutes: patch.estimatedMinutes ?? current.estimatedMinutes,
+        timerMode: 'timerMode' in patch ? patch.timerMode : current.timerMode,
         daysOfWeek: patch.daysOfWeek ?? current.daysOfWeek,
         startTime: 'startTime' in patch ? patch.startTime : current.startTime,
         endTime: 'endTime' in patch ? patch.endTime : current.endTime,
@@ -1685,6 +1694,11 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       if (schedule === null) return s;
       const timestamp = nowIso();
       const classification = resolveClassification(s, mergedInput);
+      const timerMode = mergedInput.timerMode === 'stopwatch' ? 'stopwatch' : undefined;
+      const estimatedMinutes =
+        timerMode === 'stopwatch'
+          ? 0
+          : Math.max(1, Math.floor(mergedInput.estimatedMinutes) || 25);
       const updated: RecurrenceRule = {
         ...current,
         title: mergedInput.title.trim(),
@@ -1694,7 +1708,8 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         subject: classification.subject,
         subCategoryId: classification.subCategoryId,
         subCategoryName: classification.subCategoryName,
-        estimatedMinutes: Math.max(1, Math.floor(mergedInput.estimatedMinutes) || 25),
+        estimatedMinutes,
+        timerMode,
         daysOfWeek: schedule.daysOfWeek,
         startTime: schedule.startTime,
         endTime: schedule.endTime,

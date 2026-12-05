@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { RecurrenceRule } from '@tasmate/types';
+import type { RecurrenceRule, TimerMode } from '@tasmate/types';
 import {
   WEEKDAY_LABELS,
   activeCategories,
@@ -36,6 +36,11 @@ const DAY_OPTIONS = WEEKDAY_LABELS.map((label, index) => ({
 
 const ALL_DAY_VALUES = DAY_OPTIONS.map((option) => option.value);
 
+const TIMER_MODE_OPTIONS = [
+  { value: 'estimate', label: '予定時間' },
+  { value: 'stopwatch', label: 'ストップウォッチ' },
+];
+
 export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorModalProps) {
   const createRecurrenceRule = useMobileAppStore((s) => s.createRecurrenceRule);
   const updateRecurrenceRule = useMobileAppStore((s) => s.updateRecurrenceRule);
@@ -48,6 +53,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
     subCategoryId: '',
   });
   const [estimatedMinutes, setEstimatedMinutes] = useState('25');
+  const [timerMode, setTimerMode] = useState<TimerMode>('estimate');
   const [days, setDays] = useState<string[]>([]);
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
@@ -69,7 +75,10 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       categoryId: initialCategoryId,
       subCategoryId: rule?.subCategoryId ?? '',
     });
-    setEstimatedMinutes(String(rule?.estimatedMinutes ?? 25));
+    setEstimatedMinutes(
+      rule?.timerMode === 'stopwatch' ? '25' : String(rule?.estimatedMinutes ?? 25),
+    );
+    setTimerMode(rule?.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
     setDays((rule?.daysOfWeek ?? [1]).map(String));
     setStartTime(rule?.startTime ?? '');
     setEndTime(rule?.endTime ?? '');
@@ -101,14 +110,25 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
     return addMinutesToTime(start, value);
   };
 
+  const handleTimerModeChange = (mode: TimerMode) => {
+    setTimerMode(mode);
+    if (mode === 'stopwatch') return;
+    const minutes = estimatedMinutes.trim() === '' ? '25' : estimatedMinutes;
+    setEstimatedMinutes(minutes);
+    const derived = deriveEndTime(startTime, minutes);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
+    if (timerMode === 'stopwatch') return;
     const derived = deriveEndTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };
 
   const handleEstimatedMinutesChange = (next: string) => {
     setEstimatedMinutes(next);
+    if (timerMode === 'stopwatch') return;
     const derived = deriveEndTime(startTime, next);
     if (derived !== undefined) setEndTime(derived);
   };
@@ -118,8 +138,9 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       setError('予定名を入力してください。');
       return;
     }
+    const stopwatch = timerMode === 'stopwatch';
     const minutes = Number(estimatedMinutes);
-    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 480) {
+    if (!stopwatch && (!Number.isFinite(minutes) || minutes < 1 || minutes > 480)) {
       setError('予定時間は1〜480分の範囲で入力してください。');
       return;
     }
@@ -150,7 +171,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       setError('終了時刻は HH:mm 形式で入力してください。');
       return;
     }
-    if (start !== '' && end === '') {
+    if (!stopwatch && start !== '' && end === '') {
       const derived = addMinutesToTime(start, Math.floor(minutes));
       if (derived === undefined) {
         setError(
@@ -175,7 +196,8 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       category: '',
       categoryId: selection.categoryId === '' ? undefined : selection.categoryId,
       subCategoryId: selection.subCategoryId === '' ? undefined : selection.subCategoryId,
-      estimatedMinutes: Math.floor(minutes),
+      estimatedMinutes: stopwatch ? 0 : Math.floor(minutes),
+      timerMode: stopwatch ? ('stopwatch' as const) : undefined,
       daysOfWeek: days.map(Number),
       startTime: start === '' ? undefined : start,
       endTime: end === '' ? undefined : end,
@@ -243,14 +265,30 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
       <CategoryPicker value={selection} onChange={setSelection} />
 
-      <FormField label="予定時間（分）">
-        <GameTextInput
-          value={estimatedMinutes}
-          onChangeText={handleEstimatedMinutesChange}
-          keyboardType="number-pad"
-          maxLength={3}
+      <FormField label="計測方式">
+        <SegmentedControl
+          options={TIMER_MODE_OPTIONS}
+          value={timerMode}
+          onChange={(value) =>
+            handleTimerModeChange(value === 'stopwatch' ? 'stopwatch' : 'estimate')
+          }
         />
       </FormField>
+
+      {timerMode === 'estimate' ? (
+        <FormField label="予定時間（分）">
+          <GameTextInput
+            value={estimatedMinutes}
+            onChangeText={handleEstimatedMinutesChange}
+            keyboardType="number-pad"
+            maxLength={3}
+          />
+        </FormField>
+      ) : (
+        <Text style={styles.note}>
+          予定時間なしで登録します。終了時の実作業時間を記録します。
+        </Text>
+      )}
 
       <FormField
         label="予定の種類"
@@ -318,9 +356,11 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
         </View>
       </View>
 
-      <Text style={styles.note}>
-        開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
-      </Text>
+      {timerMode === 'estimate' && (
+        <Text style={styles.note}>
+          開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+        </Text>
+      )}
 
       <View style={styles.timeRow}>
         <View style={styles.timeField}>

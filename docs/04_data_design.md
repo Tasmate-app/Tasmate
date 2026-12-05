@@ -82,7 +82,8 @@
 | id | ルール ID |
 | title / description | 予定名・内容 |
 | category / subject | カテゴリ・科目 |
-| estimatedMinutes | 予定時間 |
+| estimatedMinutes | 予定時間。ストップウォッチは 0（予定時間なし） |
+| timerMode | estimate / stopwatch（任意。未指定は estimate 相当） |
 | frequency | 現状は weekly |
 | daysOfWeek | 繰り返す曜日（1=月〜7=日） |
 | startTime / endTime | 同日の時刻（任意）。登録時に開始時刻＋予定時間から終了時刻を自動算出できる |
@@ -90,6 +91,8 @@
 | isActive | 有効状態 |
 | isRoutine | ルーティン予定として生成する（任意。未設定は通常の繰り返し） |
 | createdAt / updatedAt | 作成・更新日時 |
+
+`timerMode` は生成される予定へ引き継ぐ。stopwatch の場合は `estimatedMinutes` を 0 として扱い、開始時刻・終了時刻は任意で保持できる。estimate のときだけ開始時刻と予定時間から終了時刻を自動算出する。旧データや未設定は estimate として読み込む。
 
 `isRoutine` の変更は、完了・アーカイブ済みの予定を除く今後の予定へ反映する。ルーティンとして生成された予定も `recurrenceId` と予定日で重複を判定する。
 

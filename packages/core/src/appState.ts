@@ -480,8 +480,17 @@ function normalizeTask(task: Task): Task {
 }
 
 function normalizeRecurrenceRule(rule: RecurrenceRule): RecurrenceRule {
+  const timerMode = normalizeTimerMode(rule.timerMode);
+  const estimatedMinutes = timerMode === 'stopwatch' ? 0 : rule.estimatedMinutes;
   const isRoutine = rule.isRoutine === true ? true : undefined;
-  return isRoutine === rule.isRoutine ? rule : { ...rule, isRoutine };
+  if (
+    timerMode === rule.timerMode &&
+    estimatedMinutes === rule.estimatedMinutes &&
+    isRoutine === rule.isRoutine
+  ) {
+    return rule;
+  }
+  return { ...rule, timerMode, estimatedMinutes, isRoutine };
 }
 
 export function normalizeWorkSession(session: WorkSession): WorkSession {
