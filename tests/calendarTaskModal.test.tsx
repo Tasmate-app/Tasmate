@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CalendarTaskModal } from '../src/features/calendar/CalendarTaskModal';
 import { initialAppState } from '../src/services/appState';
@@ -188,6 +188,59 @@ describe('CalendarTaskModal の未分類カテゴリー', () => {
       category: '未分類',
       categoryId: undefined,
     });
+  });
+});
+
+describe('CalendarTaskModal の削除', () => {
+  it('進行中の予定は削除せず、エラーを表示してモーダルを閉じない', () => {
+    const taskId = useAppStore.getState().createTask({
+      title: '進行中の復習',
+      description: '',
+      category: '',
+      categoryId: 'cat-default-study',
+      estimatedMinutes: 25,
+      scheduledDate: '2026-11-20',
+    });
+    useAppStore.getState().startSession(taskId, 'd-hills', ['c-hinata']);
+    const task = useAppStore.getState().tasks[0];
+    const onClose = vi.fn();
+
+    render(<CalendarTaskModal open initialDate="2026-11-20" task={task} onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'この予定を削除' }));
+
+    expect(
+      screen.getByText(
+        'この予定は削除できませんでした。進行中の場合はタイマーを終了してから操作してください。',
+      ),
+    ).not.toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(
+      useAppStore.getState().tasks.find((item) => item.id === taskId)?.archivedAt,
+    ).toBeUndefined();
+  });
+
+  it('中断中の予定は中断クエストも破棄して削除し、モーダルを閉じる', () => {
+    const taskId = useAppStore.getState().createTask({
+      title: '中断中の復習',
+      description: '',
+      category: '',
+      categoryId: 'cat-default-study',
+      estimatedMinutes: 25,
+      scheduledDate: '2026-11-20',
+    });
+    useAppStore.getState().startSession(taskId, 'd-hills', ['c-hinata']);
+    useAppStore.getState().interruptSession();
+    const task = useAppStore.getState().tasks[0];
+    const onClose = vi.fn();
+
+    render(<CalendarTaskModal open initialDate="2026-11-20" task={task} onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'この予定を削除' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(useAppStore.getState().interruptedQuests).toHaveLength(0);
+    expect(
+      useAppStore.getState().tasks.find((item) => item.id === taskId)?.archivedAt,
+    ).toBeDefined();
   });
 });
 

@@ -228,7 +228,10 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
 
   const onDelete = () => {
     if (task === undefined) return;
-    deleteTask(task.id);
+    if (!deleteTask(task.id)) {
+      setError('この予定は削除できませんでした。進行中の場合はタイマーを終了してから操作してください。');
+      return;
+    }
     onClose();
   };
 

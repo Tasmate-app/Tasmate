@@ -45,6 +45,7 @@
 | archivedAt | 論理削除日時（任意） |
 | archiveReason | アーカイブ理由。user / rule / routine（任意） |
 | status | planned / active / interrupted / completed / cancelled など |
+| dropsSettledAt | 結晶・素材ドロップの抽選を確定した日時（任意）。報酬履歴の保持上限で切り捨てられても再抽選を防ぐ |
 | createdAt | 作成日時 |
 | updatedAt | 更新日時 |
 
@@ -334,7 +335,7 @@
 
 - 存在しない結晶タイプや範囲外の難易度は採用しない。
 - 同じセッションへの二重報酬付与を防ぐ。
-- 結晶・素材の抽選結果は保存し、同じタスクでは再抽選しない。
+- 結晶・素材の抽選結果は保存し、同じタスクでは再抽選しない。判定は `taskRewards` の保持上限に依存せず、タスクの `dropsSettledAt` も使う。
 
 ## 5. 未決定事項
 

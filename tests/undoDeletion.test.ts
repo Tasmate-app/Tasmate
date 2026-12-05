@@ -42,7 +42,7 @@ describe('削除の取り消し', () => {
     const store = createStore();
     const taskId = createTask(store);
 
-    store.getState().deleteTask(taskId);
+    expect(store.getState().deleteTask(taskId)).toBe(true);
     expect(store.getState().tasks.find((task) => task.id === taskId)?.archivedAt).toBeDefined();
     expect(store.getState().lastDeletion).toMatchObject({ kind: 'task', label: '英語の復習' });
 
@@ -58,9 +58,25 @@ describe('削除の取り消し', () => {
     const taskId = createTask(store);
     store.getState().startSession(taskId, 'd-hills', ['c-hinata']);
 
-    store.getState().deleteTask(taskId);
+    expect(store.getState().deleteTask(taskId)).toBe(false);
     expect(store.getState().tasks.find((task) => task.id === taskId)?.archivedAt).toBeUndefined();
     expect(store.getState().lastDeletion).toBeNull();
+  });
+
+  it('中断中クエストの削除を取り消すと予定として復元する', () => {
+    const store = createStore();
+    const taskId = createTask(store);
+    store.getState().startSession(taskId, 'd-hills', ['c-hinata']);
+    store.getState().interruptSession();
+    expect(store.getState().interruptedQuests).toHaveLength(1);
+
+    expect(store.getState().deleteTask(taskId)).toBe(true);
+    expect(store.getState().interruptedQuests).toHaveLength(0);
+
+    store.getState().undoLastDeletion();
+    const restored = store.getState().tasks.find((task) => task.id === taskId);
+    expect(restored?.archivedAt).toBeUndefined();
+    expect(restored?.status).toBe('planned');
   });
 
   it('カテゴリー削除時は同時に削除したサブカテゴリーだけを復元する', () => {
