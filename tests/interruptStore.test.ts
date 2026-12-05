@@ -162,13 +162,23 @@ describe('中断・再開', () => {
     expect(afterDiscard.rewards).toHaveLength(afterInterrupt.rewards.length);
   });
 
-  it('中断中のタスクは削除・直接開始できない', () => {
+  it('中断中のタスクを削除すると中断クエストも破棄する', () => {
     const store = createStore(makeTask());
     store.getState().startSession('task-interrupt', 'd-hills', ['c-hinata']);
     store.getState().interruptSession();
 
-    store.getState().deleteTask('task-interrupt');
-    expect(store.getState().tasks[0].archivedAt).toBeUndefined();
+    expect(store.getState().deleteTask('task-interrupt')).toBe(true);
+    const state = store.getState();
+    expect(state.tasks[0].archivedAt).toBeDefined();
+    expect(state.tasks[0].status).toBe('planned');
+    expect(state.interruptedQuests).toHaveLength(0);
+    expect(state.lastDeletion).toMatchObject({ kind: 'task', id: 'task-interrupt' });
+  });
+
+  it('中断中のタスクは直接開始できない', () => {
+    const store = createStore(makeTask());
+    store.getState().startSession('task-interrupt', 'd-hills', ['c-hinata']);
+    store.getState().interruptSession();
 
     store.getState().startSession('task-interrupt', 'd-hills', ['c-hinata']);
     expect(store.getState().activeSession).toBeNull();

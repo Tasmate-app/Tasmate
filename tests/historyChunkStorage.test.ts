@@ -12,7 +12,7 @@ import {
 import type { RewardRecord, WorkSession } from '@tasmate/types';
 import {
   clearAppState,
-  didLastAppStateReadFail,
+  didLastAppStateLoadFail,
   loadAppState,
   saveAppState,
 } from '../src/services/storage';
@@ -80,7 +80,7 @@ describe('web storage history chunks', () => {
 
     const state = loadAppState();
 
-    expect(didLastAppStateReadFail()).toBe(false);
+    expect(didLastAppStateLoadFail()).toBe(false);
     expect(state.sessionHistory.map((session) => session.id).sort()).toEqual(['old', 'recent']);
     expect(state.rewards.map((reward) => reward.id)).toEqual(['old-reward']);
   });
@@ -155,6 +155,24 @@ describe('web storage history chunks', () => {
       window.localStorage.getItem(HISTORY_MANIFEST_KEY) ?? '{}',
     ) as { months: string[] };
     expect(manifest.months).toEqual([oldMonth]);
+  });
+
+  it('stops saving when a listed chunk cannot be read', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...initialAppState(),
+        sessionHistory: [makeSession('recent', recentDate)],
+      }),
+    );
+    window.localStorage.setItem(HISTORY_MANIFEST_KEY, serializeHistoryManifest([oldMonth]));
+    window.localStorage.setItem(historyChunkKey(oldMonth), '{broken');
+
+    const state = loadAppState();
+
+    expect(didLastAppStateLoadFail()).toBe(true);
+    expect(state.sessionHistory.map((session) => session.id)).toEqual(['recent']);
+    expect(window.localStorage.getItem(historyChunkKey(oldMonth))).toBe('{broken');
   });
 
   it('clears the main key, manifest, legacy key, and chunks', () => {

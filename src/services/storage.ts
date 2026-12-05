@@ -54,12 +54,15 @@ export const webStorageAdapter: StorageAdapter = {
   },
 };
 
-let lastReadFailed = false;
+let lastLoadFailed = false;
 let initialPersistence: PersistedHistorySnapshot | null = null;
 
-/** 直近の loadAppState が保存先の読み込みに失敗したか */
-export function didLastAppStateReadFail(): boolean {
-  return lastReadFailed;
+/**
+ * 直近の loadAppState が保存先の読み込み、または保存データの検証に失敗したか。
+ * 破損データも含めて、既存データを上書きしてはいけない状態を表す。
+ */
+export function didLastAppStateLoadFail(): boolean {
+  return lastLoadFailed;
 }
 
 /** 同期読み込み時の保存内容。起動直後の全履歴の書き直しを避けるために使う */
@@ -87,6 +90,8 @@ interface LoadedRawChunk {
 interface ReadHistoryResult {
   chunks: LoadedRawChunk[];
   manifestJson: string | null;
+  /** 目次や実キーから見つかった月チャンクの一部を解析できなかった */
+  unreadable: boolean;
 }
 
 function readHistoryChunks(storage: Storage): ReadHistoryResult {
@@ -107,20 +112,24 @@ function readHistoryChunks(storage: Storage): ReadHistoryResult {
     }
 
     const chunks: LoadedRawChunk[] = [];
+    let unreadable = false;
     for (const month of months) {
       const serialized = storage.getItem(historyChunkKey(month));
       const chunk = parseHistoryMonthChunk(serialized);
       if (chunk !== null && serialized !== null) {
         chunks.push({ month: chunk.month, chunk, serialized });
+      } else {
+        unreadable = true;
       }
     }
     return {
       chunks,
       // 壊れた目次は次回保存で作り直す
       manifestJson: manifest !== null ? manifestRaw : null,
+      unreadable,
     };
   } catch {
-    return { chunks: [], manifestJson: null };
+    return { chunks: [], manifestJson: null, unreadable: true };
   }
 }
 
@@ -129,11 +138,17 @@ function readHistoryChunks(storage: Storage): ReadHistoryResult {
  * メインキーと月次チャンクを結合し、メモリ上は全履歴として復元する。
  */
 export function loadAppState(): AppState {
-  lastReadFailed = false;
+  lastLoadFailed = false;
   initialPersistence = null;
+  if (typeof window === 'undefined') return initialAppState();
+
   try {
     const storage = getLocalStorage();
-    if (storage === null) return initialAppState();
+    if (storage === null) {
+      lastLoadFailed = true;
+      console.warn('[storage] 保存先を利用できないため初期状態で起動します');
+      return initialAppState();
+    }
 
     const raw = storage.getItem(STORAGE_KEY);
     if (raw !== null) {
@@ -148,11 +163,17 @@ export function loadAppState(): AppState {
             serialized: entry.serialized,
           })),
         };
+        if (history.unreadable) {
+          // 読めない履歴を目次から外して上書きしないよう、この起動中は保存を停止する
+          lastLoadFailed = true;
+          console.warn('[storage] 過去の履歴の一部を読み込めないため自動保存を停止します');
+        }
         return mergeHistoryChunks(
           state,
           history.chunks.map((entry) => entry.chunk),
         );
       }
+      lastLoadFailed = true;
       console.warn('[storage] 保存データの形式が不正のため初期状態で起動します');
       return initialAppState();
     }
@@ -161,6 +182,7 @@ export function loadAppState(): AppState {
     if (legacyRaw === null) return initialAppState();
     const legacy = parseStoredAppState(legacyRaw);
     if (legacy === null) {
+      lastLoadFailed = true;
       console.warn('[storage] 旧保存データの形式が不正のため初期状態で起動します');
       return initialAppState();
     }
@@ -170,7 +192,7 @@ export function loadAppState(): AppState {
     initialPersistence = { mainJson: serialized, manifestJson: null, chunks: [] };
     return legacy;
   } catch (error) {
-    lastReadFailed = true;
+    lastLoadFailed = true;
     console.warn('[storage] 保存データの読み込みに失敗したため初期状態で起動します', error);
     return initialAppState();
   }

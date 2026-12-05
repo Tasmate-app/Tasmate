@@ -61,7 +61,7 @@ export function TaskList() {
             <div className="btn-row">
               <Button
                 variant="danger"
-                disabled={activeSession?.taskId === t.id || t.status === 'interrupted'}
+                disabled={activeSession?.taskId === t.id}
                 onClick={() => deleteTask(t.id)}
               >
                 削除

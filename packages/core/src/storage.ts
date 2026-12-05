@@ -89,8 +89,10 @@ export interface AppStateHistoryLoadInfo {
   /** 目次キーの生JSON。未作成なら null */
   manifest: string | null;
   chunks: LoadedHistoryChunk[];
-  /** 履歴チャンクの読み込みに関する警告。致命的ではない */
+  /** 履歴チャンクの読み込みに関する警告 */
   warning: string | null;
+  /** 目次や実キーから見つかった月チャンクの一部を解析できなかった */
+  unreadable: boolean;
 }
 
 export interface AppStateLoadResult {
@@ -99,7 +101,7 @@ export interface AppStateLoadResult {
   serialized: string | null;
   error: string | null;
   migratedFromLegacy: boolean;
-  /** 保存先の読み込み自体に失敗した場合 true。既存データを上書きしてはいけない */
+  /** 保存先の読み込み、または一部の保存データの解析に失敗した場合 true。既存データを上書きしてはいけない */
   readFailed: boolean;
   /** 月次チャンクの読み込み結果 */
   history: AppStateHistoryLoadInfo;
@@ -111,7 +113,7 @@ export interface LoadAppStateOptions {
 }
 
 function emptyHistoryInfo(): AppStateHistoryLoadInfo {
-  return { manifest: null, chunks: [], warning: null };
+  return { manifest: null, chunks: [], warning: null, unreadable: false };
 }
 
 /** 保存先から月次チャンクのキーを列挙する。未対応アダプタは空配列 */
@@ -150,6 +152,7 @@ async function loadHistoryChunks(storage: StorageAdapter): Promise<HistoryLoadRe
         manifest: null,
         chunks: [],
         warning: `履歴の目次を読み込めませんでした: ${toErrorMessage(error)}`,
+        unreadable: true,
       },
       needsManifestRewrite: false,
     };
@@ -192,9 +195,11 @@ async function loadHistoryChunks(storage: StorageAdapter): Promise<HistoryLoadRe
     }),
   );
 
+  let unreadable = false;
   for (const item of raws) {
     const chunk = parseHistoryMonthChunk(item.raw);
     if (chunk === null) {
+      unreadable = true;
       warning ??= '過去の履歴の一部を読み込めませんでした';
       continue;
     }
@@ -204,7 +209,7 @@ async function loadHistoryChunks(storage: StorageAdapter): Promise<HistoryLoadRe
 
   return {
     chunks,
-    info: { manifest: manifestRaw, chunks: loaded, warning },
+    info: { manifest: manifestRaw, chunks: loaded, warning, unreadable },
     needsManifestRewrite: manifestBroken || (manifestRaw === null && months.length > 0),
   };
 }
@@ -245,7 +250,7 @@ export async function loadAppStateFromStorage(
         serialized: JSON.stringify(state),
         error: historyResult.info.warning,
         migratedFromLegacy: false,
-        readFailed: false,
+        readFailed: historyResult.info.unreadable,
         history: historyResult.info,
       };
     }

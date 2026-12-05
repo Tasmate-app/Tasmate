@@ -9,7 +9,7 @@ import {
   normalizeAppState,
   type AppState,
 } from '../src/services/appState';
-import type { RewardRecord, Task } from '../src/types/index';
+import type { RewardRecord, Task, TaskCompletionReward } from '../src/types/index';
 
 describe('旧保存データの正規化', () => {
   it('scheduledAt しかない旧タスクへ scheduledDate を補完する', () => {
@@ -246,6 +246,38 @@ describe('不足フィールドの補完', () => {
   it('activeSession の欠落を null に補完する', () => {
     const normalized = normalizeAppState(makeLegacy());
     expect(normalized.activeSession).toBeNull();
+  });
+
+  it('taskRewards に残っている再挑戦可能なタスクのドロップ確定日時を補完する', () => {
+    const task = {
+      id: 'task-legacy-reward',
+      title: '旧タスク',
+      description: '',
+      category: '勉強',
+      estimatedMinutes: 25,
+      status: 'interrupted',
+      createdAt: '2026-11-01T00:00:00.000Z',
+      updatedAt: '2026-11-01T00:00:00.000Z',
+    } as Task;
+    const reward = {
+      id: 'task-reward-legacy',
+      taskId: task.id,
+      workSessionId: 'session-legacy',
+      rewardRecordId: 'reward-legacy',
+      coins: 0,
+      stardust: 0,
+      crystals: [],
+      materials: [],
+      aiEvaluation: {},
+      roll: {},
+      createdAt: '2026-11-02T00:00:00.000Z',
+    } as unknown as TaskCompletionReward;
+
+    const normalized = normalizeAppState(
+      makeLegacy({ tasks: [task], taskRewards: [reward] }),
+    );
+
+    expect(normalized.tasks[0]?.dropsSettledAt).toBe(reward.createdAt);
   });
 
   it('weeklyProgress.lastEvaluatedWeekStart の欠落を null に補完する', () => {

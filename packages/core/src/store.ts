@@ -277,7 +277,11 @@ export interface AppActions {
    * 日付・時刻が不正な場合はタスクを一切変更せず false を返す。
    */
   updateTask: (id: string, patch: Partial<Task>) => boolean;
-  deleteTask: (id: string) => void;
+  /**
+   * タスクを削除（アーカイブ）し、削除できたら true を返す。
+   * 進行中のタスクは削除せず false を返す。中断中のタスクは中断クエストも破棄して削除する。
+   */
+  deleteTask: (id: string) => boolean;
   /** 直近の削除を元に戻す。対象がない場合は何もしない */
   undoLastDeletion: () => void;
   /** 直近の削除トーストを閉じる */
@@ -761,7 +765,9 @@ function settleSession(
       ? undefined
       : state.categories.find((item) => item.id === task.categoryId) ??
         state.categories.find((item) => item.name === task.category);
-  const alreadyRewarded = state.taskRewards.some((reward) => reward.taskId === session.taskId);
+  const alreadyRewarded =
+    task?.dropsSettledAt !== undefined ||
+    state.taskRewards.some((reward) => reward.taskId === session.taskId);
   const taskRewardResult = rollTaskReward({
     taskId: session.taskId,
     workSessionId: session.id,
@@ -1126,6 +1132,32 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     if (hydrationPromise !== null) return hydrationPromise;
     hydrationPromise = (async () => {
       const result = await loadAppStateFromStorage(storage, { storageKey, legacyStorageKey });
+      if (result.readFailed) {
+        // 読み込み失敗時は既存データを守るため、保存を停止する
+        canPersist = false;
+        const readableState = result.state;
+        if (readableState !== null) {
+          // 壊れた履歴の一部を読み飛ばした場合も、読めた分だけ表示して保存はしない
+          lastSaved = {
+            mainJson: result.serialized,
+            months: new Map(
+              result.history.chunks.map((chunk) => [chunk.month, chunk.serialized]),
+            ),
+            manifestJson: result.history.manifest,
+          };
+          store.setState({
+            ...readableState,
+            hasHydrated: true,
+            storageError: result.error,
+            canPersist: false,
+            lastDeletion: null,
+          });
+          return;
+        }
+        lastSaved = { mainJson: null, months: new Map(), manifestJson: null };
+        store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
+        return;
+      }
       if (result.state !== null) {
         canPersist = true;
         const now = new Date();
@@ -1161,18 +1193,17 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         });
         return;
       }
-      if (result.readFailed) {
-        // 読み込み失敗時は既存データを守るため、保存を停止する。
-        // 破損データ（パース失敗）とは区別し、次回起動時の復元に委ねる。
+      if (result.error !== null) {
+        // 破損データも既存データ保護の対象とし、復元するまで保存しない
         canPersist = false;
         lastSaved = { mainJson: null, months: new Map(), manifestJson: null };
         store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
         return;
       }
-      // 破損データを復元直後に上書きしない。次の状態変更まで保存を待つ
+      // 保存データがない初回起動。空の初期状態を即座に書き込まない
       canPersist = true;
       resetPersistenceBase(toAppStateSnapshot(initialAppState()), new Date());
-      store.setState({ hasHydrated: true, storageError: result.error, canPersist: true });
+      store.setState({ hasHydrated: true, storageError: null, canPersist: true });
     })()
       .catch((error: unknown) => {
         canPersist = false;
@@ -1273,18 +1304,32 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     return succeeded;
   },
 
-  deleteTask: (id) =>
+  deleteTask: (id) => {
+    let succeeded = false;
     set((s) => {
-      // 進行中・中断中のタスクは削除不可
+      // 進行中のタスクは削除不可（タイマーを終了してから削除する）
       if (s.activeSession?.taskId === id) return s;
-      if (s.interruptedQuests.some((quest) => quest.taskId === id)) return s;
       const target = s.tasks.find((task) => task.id === id);
       if (target === undefined || target.archivedAt !== undefined) return s;
       const timestamp = nowIso();
+      const hasInterruptedQuest = s.interruptedQuests.some((quest) => quest.taskId === id);
+      succeeded = true;
       return {
+        // 削除を取り消したときに再開できない中断状態が残らないよう、クエストは破棄して予定に戻す
+        interruptedQuests: hasInterruptedQuest
+          ? s.interruptedQuests.filter((quest) => quest.taskId !== id)
+          : s.interruptedQuests,
         tasks: s.tasks.map((t) =>
           t.id === id
-            ? { ...t, archivedAt: timestamp, archiveReason: 'user' as const, updatedAt: timestamp }
+            ? {
+                ...t,
+                ...(t.status === 'interrupted' || hasInterruptedQuest
+                  ? { status: 'planned' as const }
+                  : {}),
+                archivedAt: timestamp,
+                archiveReason: 'user' as const,
+                updatedAt: timestamp,
+              }
             : t,
         ),
         lastDeletion: {
@@ -1294,7 +1339,9 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
           deletedAt: timestamp,
         },
       };
-    }),
+    });
+    return succeeded;
+  },
 
   addCategory: (name, metadata) => {
     const trimmed = name.trim();
@@ -1910,7 +1957,15 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     if (activeSession === null) return null;
     const settlement = settleSession(s, activeSession, 'completed', Date.now());
     if (settlement === null) {
-      set({ activeSession: null });
+      const endedAt = new Date().toISOString();
+      set((prev) => ({
+        activeSession: null,
+        tasks: prev.tasks.map((t) =>
+          t.id === activeSession.taskId && t.dropsSettledAt === undefined
+            ? { ...t, dropsSettledAt: endedAt }
+            : t,
+        ),
+      }));
       return null;
     }
     const { record, taskRewardResult, finished, endedAt } = settlement;
@@ -1930,7 +1985,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ),
         tasks: prev.tasks.map((t) =>
           t.id === activeSession.taskId
-            ? { ...t, status: 'completed' as const, updatedAt: endedAt }
+            ? {
+                ...t,
+                status: 'completed' as const,
+                dropsSettledAt: t.dropsSettledAt ?? endedAt,
+                updatedAt: endedAt,
+              }
             : t,
         ),
         inventory: applied.inventory,
@@ -1966,7 +2026,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ],
         tasks: prev.tasks.map((t) =>
           t.id === activeSession.taskId
-            ? { ...t, status: 'interrupted' as const, updatedAt: endedAt }
+            ? {
+                ...t,
+                status: 'interrupted' as const,
+                dropsSettledAt: t.dropsSettledAt ?? endedAt,
+                updatedAt: endedAt,
+              }
             : t,
         ),
       }));
@@ -1991,7 +2056,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         ],
         tasks: prev.tasks.map((t) =>
           t.id === activeSession.taskId
-            ? { ...t, status: 'interrupted' as const, updatedAt: endedAt }
+            ? {
+                ...t,
+                status: 'interrupted' as const,
+                dropsSettledAt: t.dropsSettledAt ?? endedAt,
+                updatedAt: endedAt,
+              }
             : t,
         ),
         inventory: applied.inventory,
@@ -2428,10 +2498,23 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
   importAppState: (raw) => {
     const result = parseBackup(raw);
     if (!result.ok) return result;
+    // 読み込み失敗・破損で保存を止めていても、明示的な復元後は保存を再開する。
+    // 復元前に予約されていたスナップショットは復元後の状態で置き換える。
+    canPersist = true;
+    hasFailure = false;
+    desiredPlan = null;
+    // 次の保存で全量を書き直し、復元後に存在しない月のチャンクも削除できるようにする
+    lastObserved = {
+      ...copyStored(lastSaved),
+      monthKey: null,
+      historyRefs: null,
+      mainHistory: null,
+    };
     set({
       ...result.state,
       hasHydrated: true,
       storageError: null,
+      canPersist: true,
       lastDeletion: null,
     });
     return result;
