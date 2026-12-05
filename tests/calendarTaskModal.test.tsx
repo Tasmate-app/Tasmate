@@ -63,7 +63,7 @@ describe('CalendarTaskModal のストップウォッチ予定', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'ストップウォッチ' }));
     expect(screen.queryByLabelText('予定時間（分）')).toBeNull();
-    expect(screen.queryByLabelText('毎週くり返す')).toBeNull();
+    expect(screen.queryByLabelText('毎週くり返す')).not.toBeNull();
 
     fireEvent.click(screen.getByLabelText('開始・終了時刻を指定する'));
     fireEvent.change(screen.getByLabelText('開始時刻'), { target: { value: '18:00' } });
@@ -78,6 +78,27 @@ describe('CalendarTaskModal のストップウォッチ予定', () => {
       startTime: '18:00',
       endTime: '19:00',
     });
+  });
+
+  it('ストップウォッチ形式の繰り返し予定を作成する', () => {
+    render(
+      <CalendarTaskModal open initialDate="2026-11-20" onClose={() => undefined} />,
+    );
+
+    fireEvent.change(screen.getByLabelText('予定名（必須）'), {
+      target: { value: '毎日の英語' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'ストップウォッチ' }));
+    fireEvent.click(screen.getByLabelText('毎週くり返す'));
+    fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
+
+    const rule = useAppStore.getState().recurrenceRules[0];
+    expect(rule).toMatchObject({ timerMode: 'stopwatch', estimatedMinutes: 0 });
+
+    const occurrence = useAppStore
+      .getState()
+      .tasks.find((task) => task.recurrenceId === rule?.id);
+    expect(occurrence).toMatchObject({ timerMode: 'stopwatch', estimatedMinutes: 0 });
   });
 });
 

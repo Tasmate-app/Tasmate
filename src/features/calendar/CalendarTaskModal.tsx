@@ -119,10 +119,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
 
   const handleTimerModeChange = (mode: TimerMode) => {
     setTimerMode(mode);
-    if (mode === 'stopwatch') {
-      setRepeat(false);
-      return;
-    }
+    if (mode === 'stopwatch') return;
     const minutes = estimatedMinutes >= 1 ? estimatedMinutes : 25;
     setEstimatedMinutes(minutes);
     if (hasTime) {
@@ -213,7 +210,8 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
         category: '',
         categoryId: selection.categoryId === '' ? undefined : selection.categoryId,
         subCategoryId: selection.subCategoryId === '' ? undefined : selection.subCategoryId,
-        estimatedMinutes,
+        estimatedMinutes: stopwatch ? 0 : estimatedMinutes,
+        timerMode: stopwatch ? ('stopwatch' as const) : undefined,
         daysOfWeek,
         startTime: hasTime ? startTime : undefined,
         endTime: hasTime ? resolvedEndTime : undefined,
@@ -348,13 +346,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
             </p>
           )}
 
-          {!isEdit && timerMode === 'stopwatch' && (
-            <p className="list-item__meta">
-              ストップウォッチ形式は繰り返し予定に対応していません。
-            </p>
-          )}
-
-          {!isEdit && timerMode !== 'stopwatch' && (
+          {!isEdit && (
             <>
               <label className="checkbox-inline">
                 <input

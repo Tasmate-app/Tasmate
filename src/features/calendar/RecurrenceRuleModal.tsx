@@ -2,9 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { addMinutesToTime, isValidTime, isValidTimeRange, WEEKDAY_LABELS } from '../../domain/weekly';
 import { useAppStore } from '../../stores/appStore';
-import type { RecurrenceRule } from '../../types/index';
+import type { RecurrenceRule, TimerMode } from '../../types/index';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
 import { createDefaultCategorySelection } from '../taxonomy/categorySelection';
 
@@ -14,6 +15,11 @@ interface RecurrenceRuleModalProps {
 }
 
 const ALL_WEEKDAYS = WEEKDAY_LABELS.map((_, index) => index + 1);
+
+const TIMER_MODE_OPTIONS: ReadonlyArray<{ value: TimerMode; label: string }> = [
+  { value: 'estimate', label: '予定時間' },
+  { value: 'stopwatch', label: 'ストップウォッチ' },
+];
 
 /** 繰り返しルールの編集モーダル。過去の完了記録は変更しない */
 export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps) {
@@ -27,6 +33,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     createDefaultCategorySelection(categories),
   );
   const [estimatedMinutes, setEstimatedMinutes] = useState(25);
+  const [timerMode, setTimerMode] = useState<TimerMode>('estimate');
   const [daysOfWeek, setDaysOfWeek] = useState<number[]>([]);
   const [hasTime, setHasTime] = useState(true);
   const [startTime, setStartTime] = useState('18:00');
@@ -45,7 +52,8 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
         rule.categoryId ?? findCategoryByName(categories, rule.category)?.id ?? '',
       subCategoryId: rule.subCategoryId ?? '',
     });
-    setEstimatedMinutes(rule.estimatedMinutes);
+    setEstimatedMinutes(rule.timerMode === 'stopwatch' ? 25 : rule.estimatedMinutes);
+    setTimerMode(rule.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
     setDaysOfWeek([...rule.daysOfWeek]);
     const timed = rule.startTime !== undefined && rule.endTime !== undefined;
     setHasTime(timed);
@@ -88,24 +96,27 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
       setError('繰り返す曜日を1つ以上選択してください。');
       return;
     }
+    const stopwatch = timerMode === 'stopwatch';
     let resolvedEndTime = endTime;
     if (hasTime) {
       if (!isValidTime(startTime)) {
         setError('開始時刻を HH:mm 形式で入力してください。');
         return;
       }
-      if (!Number.isFinite(estimatedMinutes) || estimatedMinutes < 1) {
-        setError('予定時間は1分以上で入力してください。');
-        return;
+      if (!stopwatch) {
+        if (!Number.isFinite(estimatedMinutes) || estimatedMinutes < 1) {
+          setError('予定時間は1分以上で入力してください。');
+          return;
+        }
+        const derived = addMinutesToTime(startTime, estimatedMinutes);
+        if (derived === undefined) {
+          setError(
+            '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
+          );
+          return;
+        }
+        if (endTime.trim() === '') resolvedEndTime = derived;
       }
-      const derived = addMinutesToTime(startTime, estimatedMinutes);
-      if (derived === undefined) {
-        setError(
-          '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
-        );
-        return;
-      }
-      if (endTime.trim() === '') resolvedEndTime = derived;
       if (!isValidTimeRange(startTime, resolvedEndTime)) {
         setError('終了時刻は開始時刻より後に設定してください。');
         return;
@@ -121,7 +132,8 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
       category: '',
       categoryId: selection.categoryId === '' ? undefined : selection.categoryId,
       subCategoryId: selection.subCategoryId === '' ? undefined : selection.subCategoryId,
-      estimatedMinutes,
+      estimatedMinutes: stopwatch ? 0 : estimatedMinutes,
+      timerMode: stopwatch ? 'stopwatch' : undefined,
       daysOfWeek,
       startTime: hasTime ? startTime : undefined,
       endTime: hasTime ? resolvedEndTime : undefined,
@@ -132,23 +144,33 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     onClose();
   };
 
+  const handleTimerModeChange = (mode: TimerMode) => {
+    setTimerMode(mode);
+    if (mode === 'stopwatch') return;
+    const minutes = estimatedMinutes >= 1 ? estimatedMinutes : 25;
+    setEstimatedMinutes(minutes);
+    if (!hasTime) return;
+    const derived = addMinutesToTime(startTime, minutes);
+    if (derived !== undefined) setEndTime(derived);
+  };
+
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
-    if (!hasTime) return;
+    if (!hasTime || timerMode === 'stopwatch') return;
     const derived = addMinutesToTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };
 
   const handleEstimatedMinutesChange = (next: number) => {
     setEstimatedMinutes(next);
-    if (!hasTime) return;
+    if (!hasTime || timerMode === 'stopwatch') return;
     const derived = addMinutesToTime(startTime, next);
     if (derived !== undefined) setEndTime(derived);
   };
 
   const handleHasTimeChange = (checked: boolean) => {
     setHasTime(checked);
-    if (!checked) return;
+    if (!checked || timerMode === 'stopwatch') return;
     const derived = addMinutesToTime(startTime, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };
@@ -190,16 +212,28 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
             />
           </Field>
           <CategorySelectFields idPrefix="rule" value={selection} onChange={setSelection} />
-          <Field label="予定時間（分）" htmlFor="rule-minutes">
-            <TextInput
-              id="rule-minutes"
-              type="number"
-              min={1}
-              max={480}
-              value={estimatedMinutes}
-              onChange={(event) => handleEstimatedMinutesChange(Number(event.target.value))}
-            />
-          </Field>
+          <SegmentedControl
+            label="計測方式"
+            options={TIMER_MODE_OPTIONS}
+            value={timerMode}
+            onChange={handleTimerModeChange}
+          />
+          {timerMode === 'estimate' ? (
+            <Field label="予定時間（分）" htmlFor="rule-minutes">
+              <TextInput
+                id="rule-minutes"
+                type="number"
+                min={1}
+                max={480}
+                value={estimatedMinutes}
+                onChange={(event) => handleEstimatedMinutesChange(Number(event.target.value))}
+              />
+            </Field>
+          ) : (
+            <p className="list-item__meta">
+              予定時間なしで登録します。終了時の実作業時間を記録します。
+            </p>
+          )}
           <div className="field">
             <span className="field__label">繰り返す曜日</span>
             <div className="weekday-picker" role="group" aria-label="繰り返す曜日">
@@ -259,7 +293,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
               </Field>
             </div>
           )}
-          {hasTime && (
+          {hasTime && timerMode === 'estimate' && (
             <p className="list-item__meta">
               開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
             </p>
