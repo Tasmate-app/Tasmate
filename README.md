@@ -107,7 +107,7 @@ public/assets/             Web用アセット
 
 ### データとプライバシー
 
-- データは端末内に保存します。Webは `localStorage`（キー `tasmate:state:v1`）、Nativeは `AsyncStorage` を使用します。
+- データは端末内に保存します。Webは `localStorage`、Nativeは `AsyncStorage` を使用します。メインのキーは `tasmate:state:v1` で、直近3か月より古い作業履歴は月単位のキー `tasmate:history:v1:month:YYYY-MM` に分割して保存します。
 - 保存データの読み込みに失敗した場合や形式が壊れている場合は、既存データ保護のため自動保存と終了時保存を停止します。
 - 設定画面からアプリ状態をJSONファイルとして書き出し・復元できます（最大5MB）。
 - Nativeの予定クエスト通知は端末内で予約・表示し、外部サーバーへ送信しません。

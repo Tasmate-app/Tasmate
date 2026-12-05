@@ -17,6 +17,7 @@ export * from './recurrence';
 export * from './seed';
 export * from './rewardService';
 export * from './appState';
+export * from './historyChunks';
 export * from './navigation';
 export * from './tutorial';
 export * from './backup';

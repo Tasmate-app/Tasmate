@@ -197,7 +197,7 @@ function isTask(value: unknown): value is Task {
   );
 }
 
-function isWorkSession(value: unknown): value is WorkSession {
+export function isWorkSession(value: unknown): value is WorkSession {
   if (!isRecord(value)) return false;
   if (
     typeof value['id'] !== 'string' ||
@@ -297,7 +297,7 @@ function isRewardBundle(value: unknown): boolean {
   );
 }
 
-function isRewardRecord(value: unknown): value is RewardRecord {
+export function isRewardRecord(value: unknown): value is RewardRecord {
   if (!isRecord(value)) return false;
   return (
     typeof value['id'] === 'string' &&
@@ -484,7 +484,7 @@ function normalizeRecurrenceRule(rule: RecurrenceRule): RecurrenceRule {
   return isRoutine === rule.isRoutine ? rule : { ...rule, isRoutine };
 }
 
-function normalizeWorkSession(session: WorkSession): WorkSession {
+export function normalizeWorkSession(session: WorkSession): WorkSession {
   const timerMode = normalizeTimerMode(session.timerMode);
   const carriedSeconds =
     session.carriedSeconds !== undefined && isFiniteNumber(session.carriedSeconds)
@@ -535,7 +535,7 @@ function normalizeInterruptedQuest(value: unknown): InterruptedQuest | null {
   };
 }
 
-function normalizeReward(reward: RewardRecord): RewardRecord {
+export function normalizeReward(reward: RewardRecord): RewardRecord {
   return {
     ...reward,
     baseReward: reward.baseReward ?? reward.finalReward,

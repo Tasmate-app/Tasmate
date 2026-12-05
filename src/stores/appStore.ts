@@ -1,6 +1,7 @@
 import { createAppStore, toAppStateSnapshot } from '@tasmate/core';
 import {
   didLastAppStateLoadFail,
+  getInitialPersistenceSnapshot,
   loadAppState,
   saveAppState,
   webStorageAdapter,
@@ -12,11 +13,13 @@ import {
  */
 const hasWindow = typeof window !== 'undefined';
 const initialState = loadAppState();
+const initialPersistence = getInitialPersistenceSnapshot();
 
 export const useAppStore = createAppStore({
   storage: hasWindow ? webStorageAdapter : null,
   initialState,
   canPersist: !didLastAppStateLoadFail(),
+  initialPersistence,
 });
 
 if (hasWindow) {

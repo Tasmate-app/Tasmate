@@ -40,8 +40,16 @@ import {
   LEGACY_STORAGE_KEY,
   STORAGE_KEY,
   loadAppStateFromStorage,
+  type PersistedHistorySnapshot,
   type StorageAdapter,
 } from './storage';
+import {
+  HISTORY_MANIFEST_KEY,
+  historyChunkKey,
+  localMonthKey,
+  serializeHistoryManifest,
+  splitStateForStorage,
+} from './historyChunks';
 import {
   activeCategories,
   activeSubCategories,
@@ -83,6 +91,7 @@ import type {
   OwnedCharacter,
   RecurrenceRule,
   RestSession,
+  RewardRecord,
   SessionResult,
   SubCategory,
   SupportEvent,
@@ -701,6 +710,11 @@ export interface CreateAppStoreOptions {
    * 省略時は同期初期状態があるか、保存先が未設定なら true。
    */
   canPersist?: boolean;
+  /**
+   * `initialState` を同期読み込みした際の保存内容。
+   * 起動直後の保存で全履歴を書き直さないための比較基準として使う。
+   */
+  initialPersistence?: PersistedHistorySnapshot | null;
 }
 
 interface SessionSettlement {
@@ -804,14 +818,57 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
   const startState = options.initialState ?? initialAppState();
   const startsHydrated = options.initialState !== undefined || storage === null;
 
+  interface StoredSnapshot {
+    mainJson: string | null;
+    months: Map<string, string>;
+    manifestJson: string | null;
+  }
+
+  interface MainHistoryProjection {
+    sessionHistory: WorkSession[];
+    rewards: RewardRecord[];
+    appliedRewardSessionIds: string[];
+  }
+
+  interface SaveTarget extends StoredSnapshot {
+    monthKey: string | null;
+    historyRefs: MainHistoryProjection | null;
+    mainHistory: MainHistoryProjection | null;
+  }
+
+  type WriteStep =
+    | { type: 'set'; key: string; json: string }
+    | { type: 'remove'; key: string };
+
+  interface WritePlan {
+    steps: WriteStep[];
+    target: SaveTarget;
+  }
+
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingSnapshot: AppState | null = null;
-  let desiredJson: string | null = null;
-  let inFlightJson: string | null = null;
-  let failedJson: string | null = null;
-  let lastSavedJson: string | null = null;
-  let lastObservedJson: string | null = null;
+  let desiredPlan: WritePlan | null = null;
+  const initialPersistence: PersistedHistorySnapshot | null = options.initialPersistence ?? null;
+  let lastSaved: StoredSnapshot =
+    initialPersistence !== null
+      ? {
+          mainJson: initialPersistence.mainJson,
+          months: new Map(
+            initialPersistence.chunks.map((chunk) => [chunk.month, chunk.serialized]),
+          ),
+          manifestJson: initialPersistence.manifestJson,
+        }
+      : { mainJson: null, months: new Map(), manifestJson: null };
+  let lastObserved: SaveTarget = {
+    mainJson: lastSaved.mainJson,
+    months: new Map(lastSaved.months),
+    manifestJson: lastSaved.manifestJson,
+    monthKey: null,
+    historyRefs: null,
+    mainHistory: null,
+  };
   let saving = false;
+  let hasFailure = false;
   let canPersist = options.canPersist ?? (options.initialState !== undefined || storage === null);
   const idleWaiters: Array<() => void> = [];
   let hydrationPromise: Promise<void> | null = null;
@@ -821,91 +878,251 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     store.setState({ storageError: message });
   };
 
+  const copyStored = (snapshot: StoredSnapshot): StoredSnapshot => ({
+    mainJson: snapshot.mainJson,
+    months: new Map(snapshot.months),
+    manifestJson: snapshot.manifestJson,
+  });
+
   const resolveIdle = (): void => {
-    if (saving || desiredJson !== null) return;
+    if (saving || desiredPlan !== null) return;
     while (idleWaiters.length > 0) idleWaiters.pop()?.();
+  };
+
+  const historyMatches = (snapshot: AppState, refs: MainHistoryProjection | null): boolean => {
+    return (
+      refs !== null &&
+      snapshot.sessionHistory === refs.sessionHistory &&
+      snapshot.rewards === refs.rewards &&
+      snapshot.appliedRewardSessionIds === refs.appliedRewardSessionIds
+    );
+  };
+
+  /** 現在の状態から保存先の目標内容を作る */
+  const buildSaveTarget = (state: AppState, now: Date): SaveTarget => {
+    const snapshot = toAppStateSnapshot(state);
+    const monthKey = localMonthKey(now);
+    const historyChanged =
+      !historyMatches(snapshot, lastObserved.historyRefs) ||
+      lastObserved.monthKey !== monthKey;
+
+    let months: Map<string, string>;
+    let manifestJson: string | null;
+    let mainJson: string;
+    let mainHistory: MainHistoryProjection;
+
+    if (historyChanged) {
+      const split = splitStateForStorage(snapshot, now);
+      months = new Map();
+      for (const [month, chunk] of split.months) {
+        months.set(month, JSON.stringify(chunk));
+      }
+      manifestJson =
+        months.size === 0 && lastObserved.manifestJson === null
+          ? null
+          : serializeHistoryManifest(months.keys());
+      mainJson = JSON.stringify(split.main);
+      mainHistory = {
+        sessionHistory: split.main.sessionHistory,
+        rewards: split.main.rewards,
+        appliedRewardSessionIds: split.main.appliedRewardSessionIds,
+      };
+    } else {
+      months = lastObserved.months;
+      manifestJson = lastObserved.manifestJson;
+      mainHistory = lastObserved.mainHistory ?? {
+        sessionHistory: snapshot.sessionHistory,
+        rewards: snapshot.rewards,
+        appliedRewardSessionIds: snapshot.appliedRewardSessionIds,
+      };
+      mainJson = JSON.stringify({
+        ...snapshot,
+        sessionHistory: mainHistory.sessionHistory,
+        rewards: mainHistory.rewards,
+        appliedRewardSessionIds: mainHistory.appliedRewardSessionIds,
+      });
+    }
+
+    const historyRefs: MainHistoryProjection = {
+      sessionHistory: snapshot.sessionHistory,
+      rewards: snapshot.rewards,
+      appliedRewardSessionIds: snapshot.appliedRewardSessionIds,
+    };
+
+    return { mainJson, months, manifestJson, monthKey, historyRefs, mainHistory };
+  };
+
+  /**
+   * 目標との差分を書き込み手順へ変換する。
+   * 追加・更新は「チャンク → 目次 → メイン」、削除は「メイン → 目次 → チャンク」の順にして、
+   * 途中で失敗しても履歴を失わないようにする。
+   */
+  const buildWriteSteps = (target: SaveTarget): WriteStep[] => {
+    const steps: WriteStep[] = [];
+    for (const [month, json] of target.months) {
+      if (lastObserved.months.get(month) === json) continue;
+      steps.push({ type: 'set', key: historyChunkKey(month), json });
+    }
+
+    const removedMonths = [...lastObserved.months.keys()].filter(
+      (month) => !target.months.has(month),
+    );
+    const mainChanged = target.mainJson !== lastObserved.mainJson;
+
+    if (removedMonths.length > 0) {
+      const unionManifest = serializeHistoryManifest([
+        ...lastObserved.months.keys(),
+        ...target.months.keys(),
+      ]);
+      if (unionManifest !== lastObserved.manifestJson) {
+        steps.push({ type: 'set', key: HISTORY_MANIFEST_KEY, json: unionManifest });
+      }
+      if (mainChanged && target.mainJson !== null) {
+        steps.push({ type: 'set', key: storageKey, json: target.mainJson });
+      }
+      const finalManifest = target.manifestJson ?? serializeHistoryManifest([]);
+      if (finalManifest !== unionManifest) {
+        steps.push({ type: 'set', key: HISTORY_MANIFEST_KEY, json: finalManifest });
+      }
+      for (const month of removedMonths) {
+        steps.push({ type: 'remove', key: historyChunkKey(month) });
+      }
+      return steps;
+    }
+
+    if (target.manifestJson !== lastObserved.manifestJson) {
+      steps.push({
+        type: 'set',
+        key: HISTORY_MANIFEST_KEY,
+        json: target.manifestJson ?? serializeHistoryManifest([]),
+      });
+    }
+    if (mainChanged && target.mainJson !== null) {
+      steps.push({ type: 'set', key: storageKey, json: target.mainJson });
+    }
+    return steps;
   };
 
   const pump = async (): Promise<void> => {
     if (saving || storage === null || !canPersist) return;
     saving = true;
-    while (desiredJson !== null && canPersist) {
-      const json = desiredJson;
-      desiredJson = null;
-      if (json === lastSavedJson) continue;
-      inFlightJson = json;
+    while (desiredPlan !== null && canPersist) {
+      const plan = desiredPlan;
+      desiredPlan = null;
+      if (plan.steps.length === 0) continue;
       try {
-        await storage.setItem(storageKey, json);
-        lastSavedJson = json;
-        failedJson = null;
+        for (const step of plan.steps) {
+          if (step.type === 'set') await storage.setItem(step.key, step.json);
+          else await storage.removeItem(step.key);
+        }
+        lastSaved = copyStored(plan.target);
+        hasFailure = false;
         if (store.getState().storageError !== null) store.setState({ storageError: null });
       } catch (error) {
-        failedJson = json;
+        // どこまで書き込めたか特定できないため、確定済みの内容から作り直す
+        lastObserved = {
+          ...copyStored(lastSaved),
+          monthKey: null,
+          historyRefs: null,
+          mainHistory: null,
+        };
+        desiredPlan = null;
+        hasFailure = true;
         reportError(error);
-      } finally {
-        inFlightJson = null;
+        break;
       }
     }
     saving = false;
     resolveIdle();
   };
 
-  const enqueueJson = (json: string): void => {
+  const enqueueTarget = (target: SaveTarget): void => {
     if (storage === null || !canPersist) return;
-    if (json === inFlightJson) return;
-    // 保存中・保存待ち・失敗分が残っている間は、lastSavedJson と同じ値でも
-    // 最新スナップショットとして扱う。古い内容が後から書き込まれるのを防ぐ。
-    if (!saving && json === lastSavedJson) {
-      failedJson = null;
-      return;
-    }
-    desiredJson = json;
+    const steps = buildWriteSteps(target);
+    lastObserved = target;
+    if (steps.length === 0) return;
+    desiredPlan = { steps, target };
     void pump();
   };
 
   const scheduleSave = (state: AppStore): void => {
     if (storage === null || !state.hasHydrated || !canPersist) return;
     const snapshot = toAppStateSnapshot(state);
-    const json = JSON.stringify(snapshot);
-    // storageError などのストア内部状態だけが変わった場合は保存しない
-    if (json === lastObservedJson) return;
-    lastObservedJson = json;
+    const now = new Date();
+    const monthKey = localMonthKey(now);
+    const historyChanged =
+      !historyMatches(snapshot, lastObserved.historyRefs) ||
+      lastObserved.monthKey !== monthKey;
+    // 履歴が変わっていなければ、小さいメイン部分だけで保存要否を判定する
+    if (!historyChanged && lastObserved.mainHistory !== null) {
+      const mainJson = JSON.stringify({
+        ...snapshot,
+        sessionHistory: lastObserved.mainHistory.sessionHistory,
+        rewards: lastObserved.mainHistory.rewards,
+        appliedRewardSessionIds: lastObserved.mainHistory.appliedRewardSessionIds,
+      });
+      if (mainJson === lastObserved.mainJson) {
+        if (saveTimer !== null) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        pendingSnapshot = null;
+        return;
+      }
+    }
     pendingSnapshot = snapshot;
     if (saveTimer !== null) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveTimer = null;
       const pending = pendingSnapshot;
       pendingSnapshot = null;
-      if (pending !== null) enqueueJson(JSON.stringify(pending));
+      if (pending !== null) enqueueTarget(buildSaveTarget(pending, new Date()));
     }, debounceMs);
   };
 
   const waitForIdle = (): Promise<void> => {
-    if (!saving) return Promise.resolve();
+    if (!saving && desiredPlan === null) return Promise.resolve();
     return new Promise((resolve) => {
       idleWaiters.push(resolve);
     });
   };
 
   const flush = async (): Promise<void> => {
-    if (storage === null || !canPersist) return;
+    if (storage === null || !canPersist || !store.getState().hasHydrated) return;
     if (saveTimer !== null) {
       clearTimeout(saveTimer);
       saveTimer = null;
     }
-    if (pendingSnapshot !== null) {
-      const pending = pendingSnapshot;
-      pendingSnapshot = null;
-      enqueueJson(JSON.stringify(pending));
-    }
+    pendingSnapshot = null;
+    enqueueTarget(buildSaveTarget(toAppStateSnapshot(store.getState()), new Date()));
     await waitForIdle();
     // 一時的な保存失敗を取りこぼさないよう、flush 時に一度だけ再試行する
-    if (failedJson !== null) {
-      const retry = failedJson;
-      failedJson = null;
-      enqueueJson(retry);
+    if (hasFailure) {
+      hasFailure = false;
+      enqueueTarget(buildSaveTarget(toAppStateSnapshot(store.getState()), new Date()));
       await waitForIdle();
     }
+  };
+
+  const resetPersistenceBase = (state: AppState, now: Date): void => {
+    const split = splitStateForStorage(state, now);
+    lastSaved = {
+      mainJson: JSON.stringify(state),
+      months: new Map(),
+      manifestJson: null,
+    };
+    lastObserved = {
+      ...copyStored(lastSaved),
+      monthKey: null,
+      historyRefs: null,
+      mainHistory: {
+        sessionHistory: split.main.sessionHistory,
+        rewards: split.main.rewards,
+        appliedRewardSessionIds: split.main.appliedRewardSessionIds,
+      },
+    };
+    desiredPlan = null;
+    hasFailure = false;
   };
 
   const hydrate = async (): Promise<void> => {
@@ -917,11 +1134,58 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     if (hydrationPromise !== null) return hydrationPromise;
     hydrationPromise = (async () => {
       const result = await loadAppStateFromStorage(storage, { storageKey, legacyStorageKey });
+      if (result.readFailed) {
+        // 読み込み失敗時は既存データを守るため、保存を停止する
+        canPersist = false;
+        const readableState = result.state;
+        if (readableState !== null) {
+          // 壊れた履歴の一部を読み飛ばした場合も、読めた分だけ表示して保存はしない
+          lastSaved = {
+            mainJson: result.serialized,
+            months: new Map(
+              result.history.chunks.map((chunk) => [chunk.month, chunk.serialized]),
+            ),
+            manifestJson: result.history.manifest,
+          };
+          store.setState({
+            ...readableState,
+            hasHydrated: true,
+            storageError: result.error,
+            canPersist: false,
+            lastDeletion: null,
+          });
+          return;
+        }
+        lastSaved = { mainJson: null, months: new Map(), manifestJson: null };
+        store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
+        return;
+      }
       if (result.state !== null) {
         canPersist = true;
-        lastSavedJson = result.serialized;
-        failedJson = null;
-        desiredJson = null;
+        const now = new Date();
+        const split = splitStateForStorage(toAppStateSnapshot(result.state), now);
+        const loadedMonths = new Map<string, string>();
+        for (const chunk of result.history.chunks) {
+          loadedMonths.set(chunk.month, chunk.serialized);
+        }
+        lastSaved = {
+          mainJson: result.serialized,
+          months: loadedMonths,
+          manifestJson: result.history.manifest,
+        };
+        // 初回保存で必ず分割し直し、旧形式のメインを新しい形へ移行する
+        lastObserved = {
+          ...copyStored(lastSaved),
+          monthKey: null,
+          historyRefs: null,
+          mainHistory: {
+            sessionHistory: split.main.sessionHistory,
+            rewards: split.main.rewards,
+            appliedRewardSessionIds: split.main.appliedRewardSessionIds,
+          },
+        };
+        desiredPlan = null;
+        hasFailure = false;
         store.setState({
           ...result.state,
           hasHydrated: true,
@@ -931,23 +1195,16 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         });
         return;
       }
-      if (result.readFailed) {
-        // 読み込み失敗時は既存データを守るため、保存を停止する
-        canPersist = false;
-        lastSavedJson = null;
-        store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
-        return;
-      }
       if (result.error !== null) {
         // 破損データも既存データ保護の対象とし、復元するまで保存しない
         canPersist = false;
-        lastSavedJson = null;
+        lastSaved = { mainJson: null, months: new Map(), manifestJson: null };
         store.setState({ hasHydrated: true, storageError: result.error, canPersist: false });
         return;
       }
       // 保存データがない初回起動。空の初期状態を即座に書き込まない
       canPersist = true;
-      lastSavedJson = JSON.stringify(toAppStateSnapshot(initialAppState()));
+      resetPersistenceBase(toAppStateSnapshot(initialAppState()), new Date());
       store.setState({ hasHydrated: true, storageError: null, canPersist: true });
     })()
       .catch((error: unknown) => {
@@ -2246,8 +2503,15 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     // 読み込み失敗・破損で保存を止めていても、明示的な復元後は保存を再開する。
     // 復元前に予約されていたスナップショットは復元後の状態で置き換える。
     canPersist = true;
-    failedJson = null;
-    lastObservedJson = null;
+    hasFailure = false;
+    desiredPlan = null;
+    // 次の保存で全量を書き直し、復元後に存在しない月のチャンクも削除できるようにする
+    lastObserved = {
+      ...copyStored(lastSaved),
+      monthKey: null,
+      historyRefs: null,
+      mainHistory: null,
+    };
     set({
       ...result.state,
       hasHydrated: true,
