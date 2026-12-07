@@ -38,7 +38,7 @@
 | timerMode | estimate / stopwatch（任意。未指定は estimate 相当） |
 | scheduledAt | 予定日時（任意、旧データ互換） |
 | scheduledDate | 予定日（ローカル日付キー）。stopwatch でも任意で設定可能 |
-| startTime / endTime | 同日の開始・終了時刻（任意）。登録時に開始時刻＋予定時間から終了時刻を自動算出できる |
+| startTime / endTime | 同日の開始・終了時刻（任意）。estimate では登録時に開始時刻＋予定時間から終了時刻を自動算出できる |
 | recurrenceId | 生成元の繰り返しルール ID（任意） |
 | originalScheduledDate | 日付移動前のルール上の予定日（任意） |
 | isRoutine | ルーティン予定（任意参加の繰り返し）か（任意） |
@@ -49,7 +49,7 @@
 | createdAt | 作成日時 |
 | updatedAt | 更新日時 |
 
-`timerMode` は予定時間の扱いだけを表し、予定日・時刻の有無とは独立している。stopwatch でも `scheduledDate` / `startTime` / `endTime` を保持でき、週間カレンダーや次のクエストに表示される。estimate で時刻を指定する場合、開始時刻と `estimatedMinutes` から終了時刻を自動算出し、ユーザーが手動で上書きすることもできる。保存時は開始・終了の両方が揃い、終了が開始より後であることを検証する。
+`timerMode` は予定時間の扱いだけを表し、予定日・時刻の有無とは独立している。stopwatch でも `scheduledDate` / `startTime` / `endTime` を保持でき、週間カレンダーや次のクエストに表示される。estimate で時刻を指定する場合、開始時刻と `estimatedMinutes` から終了時刻を自動算出し、ユーザーが手動で上書きすることもできる。stopwatch で開始時刻を変更した場合は、元の時間幅（未設定・不正なら25分）を保つように終了時刻を補正する。保存時は開始・終了の両方が揃い、終了が開始より後であることを検証する。
 
 カテゴリ未選択（`categoryId` なし）のタスクは `category` を「未分類」とし、暗黙に既定カテゴリ（勉強など）へ割り当てない。新規入力では先頭の有効カテゴリを初期選択するが、ユーザーが「未分類」を選んだ場合はその選択を保持する。
 
@@ -86,13 +86,13 @@
 | timerMode | estimate / stopwatch（任意。未指定は estimate 相当） |
 | frequency | 現状は weekly |
 | daysOfWeek | 繰り返す曜日（1=月〜7=日） |
-| startTime / endTime | 同日の時刻（任意）。登録時に開始時刻＋予定時間から終了時刻を自動算出できる |
+| startTime / endTime | 同日の時刻（任意）。estimate では登録時に開始時刻＋予定時間から終了時刻を自動算出できる |
 | effectiveFrom / effectiveUntil | 適用開始日・終了日 |
 | isActive | 有効状態 |
 | isRoutine | ルーティン予定として生成する（任意。未設定は通常の繰り返し） |
 | createdAt / updatedAt | 作成・更新日時 |
 
-`timerMode` は生成される予定へ引き継ぐ。stopwatch の場合は `estimatedMinutes` を 0 として扱い、開始時刻・終了時刻は任意で保持できる。estimate のときだけ開始時刻と予定時間から終了時刻を自動算出する。旧データや未設定は estimate として読み込む。
+`timerMode` は生成される予定へ引き継ぐ。stopwatch の場合は `estimatedMinutes` を 0 として扱い、開始時刻・終了時刻は任意で保持できる。estimate では開始時刻と予定時間から終了時刻を自動算出する。stopwatch で開始時刻を変更した場合は、元の時間幅（未設定・不正なら25分）を保つように終了時刻を補正する。旧データや未設定は estimate として読み込む。
 
 `isRoutine` の変更は、完了・アーカイブ済みの予定を除く今後の予定へ反映する。ルーティンとして生成された予定も `recurrenceId` と予定日で重複を判定する。
 
