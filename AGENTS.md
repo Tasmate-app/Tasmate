@@ -10,17 +10,16 @@
 - 施設による素材・通貨の生産
 - 家具・施設・コスチューム
 - 3Dシェアハウス
-- 将来的な複数ユーザー対応
 
 ゲーム要素は現実の作業継続を支援するためのもの。タスク管理とタイマーの信頼性・使いやすさを損なわない。
 
-現在はローカル保存を前提としたプロトタイプで、Web版（Vite + React）とNative版（Expo React Native）をnpm workspacesで管理している。
+データは端末内にローカル保存し、Web版（Vite + React）とNative版（Expo React Native）をnpm workspacesで管理している。
 
 ## 最優先事項
 1. タスク管理とタイマーの信頼性
 2. ゲームルールの正確性とテスト容易性
 3. 3D描画とゲームロジックの分離
-4. 安全なデータ管理と将来の複数ユーザー対応
+4. 安全なローカルデータ管理とバックアップ
 5. 使いやすく一貫性のあるゲームUI
 6. WebとNativeで共有ロジックの一貫性を保ち、段階的に開発する
 
@@ -45,7 +44,6 @@
 - `note/`：補助メモ。仕様の正ではない
 - `public/assets/`：Web版の画像・3Dモデル
 - `scripts/`：ライセンス生成などの補助スクリプト
-- `supabase/`：将来導入予定。現時点では存在しない
 
 実際の構成と依存関係は `package.json`、各workspaceの `package.json`、ロックファイルを確認する。
 
@@ -81,7 +79,7 @@
 | 報酬判定（キーワード評価）、タスク解析 | `docs/02_game_design.md`、`docs/04_data_design.md`、`docs/05_roadmap_and_open_questions.md` |
 | キャラクター、3Dモデル、3D操作 | `docs/02_game_design.md`、`docs/characters/*.md`、Nativeは `docs/07_react_native_plan.md` |
 | Native、モノレポ、ビルド、配布 | `docs/07_react_native_plan.md`、`README.md` のモノレポ・APK |
-| プライバシー、外部送信、保存先 | `docs/privacy-policy.md`、`docs/04_data_design.md` |
+| プライバシー、保存先 | `docs/privacy-policy.md`、`docs/04_data_design.md` |
 
 仕様変更を含む作業では、完了報告に更新したドキュメントを明記する。
 
@@ -92,7 +90,6 @@
 - Expo / React Native / Expo Router / AsyncStorage
 - npm workspaces
 - Vitest / Playwright
-- 将来的にSupabase / PostgreSQL / Supabase Auth / RLS / Edge Functions
 
 共有パッケージ：
 - `@tasmate/core`：プラットフォーム非依存のゲームロジック・ストア・保存抽象
@@ -147,11 +144,10 @@ Native版：
 - コンポーネント内だけの状態はReact State、複数画面で共有する状態はZustand（`createAppStore`）を利用する。
 - 3Dシーンは通常UIやゲームの正規データから分離する。3D側の状態を正規データとして扱わない。
 - タスク評価は `@tasmate/task-evaluation` のキーワード判定を正式な判定として使う。外部AIは使用しない。
-- サーバーデータを導入する場合も、UIから取得・更新の詳細へ直接依存させない。
 
 ## コーディング規約
 - TypeScriptの型安全性を優先し、`any` は原則使用しない。必要なら理由と範囲を限定する。
-- 外部入力・APIレスポンス・保存データは必要に応じて実行時検証する。
+- 外部入力・保存データは必要に応じて実行時検証する。
 - `@ts-ignore` などで型エラーを安易に回避しない。
 - 既存の命名規則に合わせ、関数・コンポーネントに責務を詰め込みすぎない。
 - 不要な依存ライブラリを追加しない。
@@ -235,7 +231,7 @@ Native：
 | 報酬、経済、育成、施設、結晶合成、探索 | `game-domain` | `data-security` |
 | タスク、タイマー、作業履歴、中断・再開 | `task-timer` | `game-domain` |
 | 3Dシーン、モデル、カメラ、3D操作 | `threejs-development` | `expo-overview`（Native） |
-| 保存、バックアップ、認証、Supabase、RLS | `data-security` | `game-domain` |
+| 保存、バックアップ、データ移行、プライバシー | `data-security` | `game-domain` |
 | 型チェック、テスト、ビルド、回帰確認 | `testing-quality` | — |
 
 ルール：
