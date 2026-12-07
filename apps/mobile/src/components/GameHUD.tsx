@@ -7,6 +7,7 @@ import {
   remainingRestSeconds,
   sessionTotalElapsedSeconds,
 } from '@tasmate/core';
+import brandIcon from '../../assets/icon.png';
 import { useNow } from '../hooks/useNow';
 import { useMobileAppStore } from '../stores/appStore';
 import {
@@ -125,7 +126,7 @@ export function GameHUD({
               )}
               <View style={styles.brand}>
                 <Image
-                  source={require('../../assets/icon.png')}
+                  source={brandIcon}
                   style={styles.brandMark}
                   resizeMode="cover"
                   accessibilityIgnoresInvertColors
