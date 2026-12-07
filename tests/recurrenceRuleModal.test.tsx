@@ -91,16 +91,20 @@ describe('RecurrenceRuleModal の計測方式', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'ストップウォッチ' }));
     expect(screen.queryByLabelText('予定時間（分）')).toBeNull();
+    expect(screen.queryByLabelText('終了時刻')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
 
     const updated = useAppStore
       .getState()
       .recurrenceRules.find((candidate) => candidate.id === ruleId);
     expect(updated).toMatchObject({ timerMode: 'stopwatch', estimatedMinutes: 0 });
+    expect(updated?.startTime).toBe('19:00');
+    expect(updated?.endTime).toBeUndefined();
 
     const occurrence = useAppStore
       .getState()
       .tasks.find((task) => task.recurrenceId === ruleId);
     expect(occurrence).toMatchObject({ timerMode: 'stopwatch', estimatedMinutes: 0 });
+    expect(occurrence?.endTime).toBeUndefined();
   });
 });
