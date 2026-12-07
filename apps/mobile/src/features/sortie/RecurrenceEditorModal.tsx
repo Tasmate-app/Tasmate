@@ -162,12 +162,12 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       return;
     }
     const start = startTime.trim();
-    let end = endTime.trim();
+    let end = stopwatch ? '' : endTime.trim();
     if (start !== '' && !isValidTime(start)) {
       setError('開始時刻は HH:mm 形式で入力してください。');
       return;
     }
-    if (end !== '' && !isValidTime(end)) {
+    if (!stopwatch && end !== '' && !isValidTime(end)) {
       setError('終了時刻は HH:mm 形式で入力してください。');
       return;
     }
@@ -181,11 +181,14 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       }
       end = derived;
     }
-    if ((start === '') !== (end === '')) {
+    if (!stopwatch && (start === '') !== (end === '')) {
       setError('開始時刻と終了時刻は両方入力してください。');
       return;
     }
-    if (!isValidTimeRange(start === '' ? undefined : start, end === '' ? undefined : end)) {
+    if (
+      !stopwatch &&
+      !isValidTimeRange(start === '' ? undefined : start, end === '' ? undefined : end)
+    ) {
       setError('終了時刻は開始時刻より後にしてください。');
       return;
     }
@@ -200,7 +203,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       timerMode: stopwatch ? ('stopwatch' as const) : undefined,
       daysOfWeek: days.map(Number),
       startTime: start === '' ? undefined : start,
-      endTime: end === '' ? undefined : end,
+      endTime: stopwatch || end === '' ? undefined : end,
       effectiveFrom,
       effectiveUntil: until === '' ? undefined : until,
       isRoutine,
@@ -344,21 +347,28 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
             />
           </FormField>
         </View>
-        <View style={styles.timeField}>
-          <FormField label="終了時刻">
-            <GameTextInput
-              value={endTime}
-              onChangeText={setEndTime}
-              placeholder="19:25"
-              maxLength={5}
-            />
-          </FormField>
-        </View>
+        {timerMode === 'estimate' && (
+          <View style={styles.timeField}>
+            <FormField label="終了時刻">
+              <GameTextInput
+                value={endTime}
+                onChangeText={setEndTime}
+                placeholder="19:25"
+                maxLength={5}
+              />
+            </FormField>
+          </View>
+        )}
       </View>
 
       {timerMode === 'estimate' && (
         <Text style={styles.note}>
           開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+        </Text>
+      )}
+      {timerMode === 'stopwatch' && (
+        <Text style={styles.note}>
+          開始時刻のみ指定できます。終了時刻は作業終了時に実作業時間として記録します。
         </Text>
       )}
 

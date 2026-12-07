@@ -24,10 +24,13 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
 };
 
 export function taskTimeLabel(task: Task): string {
-  if (task.startTime !== undefined && task.endTime !== undefined) {
-    return `${task.startTime} - ${task.endTime}`;
+  if (task.startTime === undefined) {
+    return '時間未設定';
   }
-  return '時間未設定';
+  if (task.endTime === undefined) {
+    return `${task.startTime}〜`;
+  }
+  return `${task.startTime} - ${task.endTime}`;
 }
 
 export function taskScheduleLabel(task: Task): string {

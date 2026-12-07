@@ -159,6 +159,76 @@ describe('ストップウォッチ形式の予定', () => {
   });
 });
 
+describe('ストップウォッチ形式の予定の終了時刻省略', () => {
+  beforeEach(resetStore);
+
+  it('開始時刻のみで予定を作成できる', () => {
+    const taskId = useAppStore.getState().createTask({
+      title: '英語の復習',
+      description: '',
+      category: '',
+      timerMode: 'stopwatch',
+      scheduledDate: '2026-11-20',
+      startTime: '18:00',
+    });
+
+    expect(taskId).not.toBe('');
+    const task = useAppStore.getState().tasks.find((item) => item.id === taskId);
+    expect(task).toMatchObject({
+      timerMode: 'stopwatch',
+      estimatedMinutes: 0,
+      scheduledDate: '2026-11-20',
+      startTime: '18:00',
+    });
+    expect(task?.endTime).toBeUndefined();
+    expect(task?.scheduledAt).toBeDefined();
+  });
+
+  it('見積タイマーでは開始時刻のみの予定を作成しない', () => {
+    const taskId = useAppStore.getState().createTask({
+      title: '英語の復習',
+      description: '',
+      category: '',
+      estimatedMinutes: 25,
+      scheduledDate: '2026-11-20',
+      startTime: '18:00',
+    });
+
+    expect(taskId).toBe('');
+    expect(useAppStore.getState().tasks).toHaveLength(0);
+  });
+
+  it('繰り返しルールも開始時刻のみで作成できる', () => {
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '毎日の英語',
+      description: '',
+      category: '',
+      estimatedMinutes: 0,
+      timerMode: 'stopwatch',
+      daysOfWeek: [1],
+      startTime: '19:00',
+      effectiveFrom: '2027-01-04',
+    });
+
+    expect(ruleId).not.toBe('');
+    const state = useAppStore.getState();
+    const rule = state.recurrenceRules.find((item) => item.id === ruleId);
+    expect(rule).toMatchObject({
+      timerMode: 'stopwatch',
+      estimatedMinutes: 0,
+      startTime: '19:00',
+    });
+    expect(rule?.endTime).toBeUndefined();
+    const occurrence = state.tasks.find((task) => task.recurrenceId === ruleId);
+    expect(occurrence).toMatchObject({
+      timerMode: 'stopwatch',
+      scheduledDate: '2027-01-04',
+      startTime: '19:00',
+    });
+    expect(occurrence?.endTime).toBeUndefined();
+  });
+});
+
 describe('ストップウォッチ形式の繰り返し予定', () => {
   beforeEach(resetStore);
 

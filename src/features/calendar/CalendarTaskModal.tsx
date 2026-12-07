@@ -68,7 +68,10 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       });
       setEstimatedMinutes(task.timerMode === 'stopwatch' ? 25 : task.estimatedMinutes);
       setDate(task.scheduledDate ?? initialDate);
-      const timed = task.startTime !== undefined && task.endTime !== undefined;
+      const timed =
+        task.timerMode === 'stopwatch'
+          ? task.startTime !== undefined
+          : task.startTime !== undefined && task.endTime !== undefined;
       setHasTime(timed);
       setStartTime(task.startTime ?? '18:00');
       setEndTime(task.endTime ?? '19:00');
@@ -153,7 +156,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     event.preventDefault();
     if (title.trim() === '') return;
     const stopwatch = timerMode === 'stopwatch';
-    let resolvedEndTime = endTime;
+    let resolvedEndTime = stopwatch ? undefined : endTime;
     if (hasTime) {
       if (!isValidTime(startTime)) {
         setError('開始時刻を HH:mm 形式で入力してください。');
@@ -172,10 +175,10 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
           return;
         }
         if (endTime.trim() === '') resolvedEndTime = derived;
-      }
-      if (!isValidTimeRange(startTime, resolvedEndTime)) {
-        setError('終了時刻は開始時刻より後に設定してください。');
-        return;
+        if (!isValidTimeRange(startTime, resolvedEndTime)) {
+          setError('終了時刻は開始時刻より後に設定してください。');
+          return;
+        }
       }
     }
     if (!isEdit && repeat && daysOfWeek.length === 0) {
@@ -185,7 +188,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     const schedule = {
       scheduledDate: date,
       startTime: hasTime ? startTime : undefined,
-      endTime: hasTime ? resolvedEndTime : undefined,
+      endTime: hasTime && !stopwatch ? resolvedEndTime : undefined,
     };
     const input = {
       title: title.trim(),
@@ -214,7 +217,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
         timerMode: stopwatch ? ('stopwatch' as const) : undefined,
         daysOfWeek,
         startTime: hasTime ? startTime : undefined,
-        endTime: hasTime ? resolvedEndTime : undefined,
+        endTime: hasTime && !stopwatch ? resolvedEndTime : undefined,
         effectiveFrom: date,
         isRoutine,
       });
@@ -315,10 +318,10 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
               checked={hasTime}
               onChange={(event) => handleHasTimeChange(event.target.checked)}
             />
-            開始・終了時刻を指定する
+            {timerMode === 'stopwatch' ? '開始時刻を指定する' : '開始・終了時刻を指定する'}
           </label>
           {hasTime && (
-            <div className="field-row field-row--two">
+            <div className={timerMode === 'estimate' ? 'field-row field-row--two' : undefined}>
               <Field label="開始時刻" htmlFor="calendar-start">
                 <TextInput
                   id="calendar-start"
@@ -328,21 +331,29 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
                   required
                 />
               </Field>
-              <Field label="終了時刻" htmlFor="calendar-end">
-                <TextInput
-                  id="calendar-end"
-                  type="time"
-                  value={endTime}
-                  onChange={(event) => setEndTime(event.target.value)}
-                  required
-                />
-              </Field>
+              {timerMode === 'estimate' && (
+                <Field label="終了時刻" htmlFor="calendar-end">
+                  <TextInput
+                    id="calendar-end"
+                    type="time"
+                    value={endTime}
+                    onChange={(event) => setEndTime(event.target.value)}
+                    required
+                  />
+                </Field>
+              )}
             </div>
           )}
 
           {hasTime && timerMode === 'estimate' && (
             <p className="list-item__meta">
               開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+            </p>
+          )}
+
+          {hasTime && timerMode === 'stopwatch' && (
+            <p className="list-item__meta">
+              開始時刻のみ指定できます。終了時刻は作業終了時に実作業時間として記録します。
             </p>
           )}
 

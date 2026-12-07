@@ -82,6 +82,37 @@ describe('updateTask のスケジュール検証', () => {
     expect(task.updatedAt).not.toBe('2026-11-20T00:00:00.000Z');
   });
 
+  it('ストップウォッチでは終了時刻を省略した開始時刻の変更を反映する', () => {
+    resetStore(makeTask({ timerMode: 'stopwatch', estimatedMinutes: 0 }));
+
+    const result = useAppStore.getState().updateTask('task-1', {
+      startTime: '09:00',
+      endTime: undefined,
+    });
+
+    expect(result).toBe(true);
+    const task = useAppStore.getState().tasks[0];
+    expect(task).toMatchObject({
+      timerMode: 'stopwatch',
+      scheduledDate: '2026-11-20',
+      startTime: '09:00',
+    });
+    expect(task?.endTime).toBeUndefined();
+  });
+
+  it('見積タイマーでは終了時刻を省略した開始時刻の変更を拒否する', () => {
+    const result = useAppStore.getState().updateTask('task-1', {
+      startTime: '09:00',
+      endTime: undefined,
+    });
+
+    expect(result).toBe(false);
+    expect(useAppStore.getState().tasks[0]).toMatchObject({
+      startTime: '10:00',
+      endTime: '11:00',
+    });
+  });
+
   it('存在しないタスクでは false を返し状態を変えない', () => {
     const before = useAppStore.getState().tasks;
 
