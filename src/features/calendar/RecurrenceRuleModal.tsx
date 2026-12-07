@@ -3,7 +3,13 @@ import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { addMinutesToTime, isValidTime, isValidTimeRange, WEEKDAY_LABELS } from '../../domain/weekly';
+import {
+  addMinutesToTime,
+  isValidTime,
+  isValidTimeRange,
+  shiftEndTimeToStart,
+  WEEKDAY_LABELS,
+} from '../../domain/weekly';
 import { useAppStore } from '../../stores/appStore';
 import type { RecurrenceRule, TimerMode } from '../../types/index';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
@@ -156,7 +162,12 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
 
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
-    if (!hasTime || timerMode === 'stopwatch') return;
+    if (!hasTime) return;
+    if (timerMode === 'stopwatch') {
+      const derived = shiftEndTimeToStart(startTime, endTime, next);
+      if (derived !== undefined) setEndTime(derived);
+      return;
+    }
     const derived = addMinutesToTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };
@@ -170,7 +181,12 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
 
   const handleHasTimeChange = (checked: boolean) => {
     setHasTime(checked);
-    if (!checked || timerMode === 'stopwatch') return;
+    if (!checked) return;
+    if (timerMode === 'stopwatch') {
+      const derived = shiftEndTimeToStart(startTime, endTime, startTime);
+      if (derived !== undefined) setEndTime(derived);
+      return;
+    }
     const derived = addMinutesToTime(startTime, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };

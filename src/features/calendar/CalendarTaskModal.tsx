@@ -8,6 +8,7 @@ import {
   isValidTime,
   isValidTimeRange,
   parseDateKey,
+  shiftEndTimeToStart,
   weekdayNumber,
   WEEKDAY_LABELS,
 } from '../../domain/weekly';
@@ -130,7 +131,12 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
 
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
-    if (timerMode !== 'estimate' || !hasTime) return;
+    if (!hasTime) return;
+    if (timerMode === 'stopwatch') {
+      const derived = shiftEndTimeToStart(startTime, endTime, next);
+      if (derived !== undefined) setEndTime(derived);
+      return;
+    }
     const derived = addMinutesToTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };
@@ -144,7 +150,12 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
 
   const handleHasTimeChange = (checked: boolean) => {
     setHasTime(checked);
-    if (!checked || timerMode !== 'estimate') return;
+    if (!checked) return;
+    if (timerMode === 'stopwatch') {
+      const derived = shiftEndTimeToStart(startTime, endTime, startTime);
+      if (derived !== undefined) setEndTime(derived);
+      return;
+    }
     const derived = addMinutesToTime(startTime, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };

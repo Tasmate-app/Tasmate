@@ -17,6 +17,7 @@ import { WEEKLY_RULES } from './constants';
 const DATE_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_PATTERN = /^(\d{2}):(\d{2})$/;
 const DAY_MS = 86_400_000;
+const DEFAULT_TIME_RANGE_MINUTES = 25;
 
 export const WEEKDAY_LABELS = ['月', '火', '水', '木', '金', '土', '日'] as const;
 
@@ -199,6 +200,22 @@ export function isValidTimeRange(startTime?: string, endTime?: string): boolean 
   if (startTime === undefined || endTime === undefined) return false;
   if (!isValidTime(startTime) || !isValidTime(endTime)) return false;
   return timeToMinutes(endTime) > timeToMinutes(startTime);
+}
+
+/**
+ * 開始時刻を変更するとき、元の時間幅を保った終了時刻を返す。
+ * 元の範囲が不正・未設定の場合は既定の25分後を使う。
+ * 翌日へ跨る場合は同日予定として扱えないため undefined を返す。
+ */
+export function shiftEndTimeToStart(
+  previousStartTime: string,
+  previousEndTime: string,
+  nextStartTime: string,
+): string | undefined {
+  const duration = isValidTimeRange(previousStartTime, previousEndTime)
+    ? timeToMinutes(previousEndTime) - timeToMinutes(previousStartTime)
+    : DEFAULT_TIME_RANGE_MINUTES;
+  return addMinutesToTime(nextStartTime, duration);
 }
 
 export function combineDateAndTime(dateKey: string, time?: string): string | undefined {

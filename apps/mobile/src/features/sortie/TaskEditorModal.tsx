@@ -9,6 +9,7 @@ import {
   isValidDateKey,
   isValidTime,
   isValidTimeRange,
+  shiftEndTimeToStart,
   taskScheduledDateKey,
   toDateKey,
   addDaysToKey,
@@ -92,7 +93,11 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
 
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
-    if (stopwatch) return;
+    if (stopwatch) {
+      const shifted = shiftEndTimeToStart(startTime, endTime, next);
+      if (shifted !== undefined) setEndTime(shifted);
+      return;
+    }
     const derived = deriveEndTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };

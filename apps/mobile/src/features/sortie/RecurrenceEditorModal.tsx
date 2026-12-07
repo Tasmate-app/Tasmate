@@ -9,6 +9,7 @@ import {
   isValidDateKey,
   isValidTime,
   isValidTimeRange,
+  shiftEndTimeToStart,
   toDateKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
@@ -121,7 +122,11 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
-    if (timerMode === 'stopwatch') return;
+    if (timerMode === 'stopwatch') {
+      const shifted = shiftEndTimeToStart(startTime, endTime, next);
+      if (shifted !== undefined) setEndTime(shifted);
+      return;
+    }
     const derived = deriveEndTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };

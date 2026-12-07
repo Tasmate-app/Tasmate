@@ -13,6 +13,7 @@ import {
   multiplierForStreak,
   rankForStreak,
   requiredCompletedTasks,
+  shiftEndTimeToStart,
   startOfWeek,
   summarizeWeek,
   taskScheduledDateKey,
@@ -401,6 +402,24 @@ describe('開始時刻からの終了時刻計算', () => {
     expect(addMinutesToTime('18:60', 10)).toBeUndefined();
     expect(addMinutesToTime('18:00', -10)).toBeUndefined();
     expect(addMinutesToTime('18:00', Number.NaN)).toBeUndefined();
+  });
+});
+
+describe('開始時刻変更時の終了時刻補正', () => {
+  it('元の時間幅を維持した終了時刻を返す', () => {
+    expect(shiftEndTimeToStart('18:00', '19:00', '18:30')).toBe('19:30');
+    expect(shiftEndTimeToStart('18:00', '18:25', '18:30')).toBe('18:55');
+    expect(shiftEndTimeToStart('09:00', '10:30', '08:00')).toBe('09:30');
+  });
+
+  it('元の範囲が不正または未設定なら25分後を返す', () => {
+    expect(shiftEndTimeToStart('18:25', '18:00', '18:30')).toBe('18:55');
+    expect(shiftEndTimeToStart('18:00', '18:00', '18:30')).toBe('18:55');
+    expect(shiftEndTimeToStart('18:00', '', '18:30')).toBe('18:55');
+  });
+
+  it('翌日へ跨る場合はundefinedを返す', () => {
+    expect(shiftEndTimeToStart('18:00', '19:00', '23:30')).toBeUndefined();
   });
 });
 

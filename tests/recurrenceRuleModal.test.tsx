@@ -103,4 +103,39 @@ describe('RecurrenceRuleModal の計測方式', () => {
       .tasks.find((task) => task.recurrenceId === ruleId);
     expect(occurrence).toMatchObject({ timerMode: 'stopwatch', estimatedMinutes: 0 });
   });
+
+  it('ストップウォッチで開始時刻を変更すると終了時刻も追従して保存できる', () => {
+    const ruleId = useAppStore.getState().createRecurrenceRule({
+      title: '毎日の英語',
+      description: '',
+      category: '',
+      estimatedMinutes: 25,
+      daysOfWeek: [1],
+      startTime: '18:00',
+      endTime: '18:25',
+      effectiveFrom: '2027-01-04',
+    });
+    const rule = useAppStore
+      .getState()
+      .recurrenceRules.find((candidate) => candidate.id === ruleId);
+    if (rule === undefined) throw new Error('テスト用の繰り返しルールを作成できません');
+
+    render(<RecurrenceRuleModal rule={rule} onClose={() => undefined} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'ストップウォッチ' }));
+    fireEvent.change(screen.getByLabelText('開始時刻'), { target: { value: '18:30' } });
+
+    expect((screen.getByLabelText('終了時刻') as HTMLInputElement).value).toBe('18:55');
+
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+
+    const updated = useAppStore
+      .getState()
+      .recurrenceRules.find((candidate) => candidate.id === ruleId);
+    expect(updated).toMatchObject({
+      timerMode: 'stopwatch',
+      startTime: '18:30',
+      endTime: '18:55',
+    });
+  });
 });
