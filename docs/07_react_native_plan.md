@@ -467,7 +467,7 @@ Web / Native とも次の9タブで統一する。
 
 ## 14. CI/CD（2026-11-19）
 
-- CIは`.github/workflows/ci.yml`で、Pull Request・main push・手動実行時にWebのlint/typecheck/test/build/ライセンス差分とNativeの型チェック、Playwright E2Eを実行する。
+- CIは`.github/workflows/ci.yml`で、Pull Request・main push・手動実行時にlint（Web・Native）/Webのtypecheck/test/build/ライセンス差分とNativeの型チェック、Playwright E2Eを実行する。
 - リリースは`.github/workflows/release.yml`で、`vX.Y.Z`タグがmain上にある場合のみ実行する。
 - WebはCloudflare Pages（Direct Upload）へ`wrangler`でデプロイする。SPAの直リンクは`public/_redirects`でフォールバックする。
 - NativeはUbuntuランナー上で`expo prebuild`とローカルGradleを使い、全4ABIのrelease APKをビルドする。EAS Buildは使わない。

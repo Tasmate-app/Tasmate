@@ -201,7 +201,7 @@ Native：
 - `npm run apk:release -w tasmate-mobile`：WindowsでのAPKビルド（手順はREADME参照）
 
 注意：
-- `npm run lint` と `npm run test` の対象は `src/`、`tests/`、`packages/` であり、`apps/mobile/` は含まれない。
+- `npm run lint` の対象は `src/`、`tests/`、`packages/`、`apps/mobile/` である。`npm run test` の対象は `src/`、`tests/`、`packages/` であり、`apps/mobile/` は含まれない。
 - Nativeには現時点で単体テストの実行環境がない。型チェック・Expo Doctor・実機またはExpo Goでの確認を行う。
 - PlaywrightはWebのChromiumのみを対象とする。
 - 実行していない検証を成功したと報告しない。
