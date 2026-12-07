@@ -55,7 +55,10 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     setEstimatedMinutes(rule.timerMode === 'stopwatch' ? 25 : rule.estimatedMinutes);
     setTimerMode(rule.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
     setDaysOfWeek([...rule.daysOfWeek]);
-    const timed = rule.startTime !== undefined && rule.endTime !== undefined;
+    const timed =
+      rule.timerMode === 'stopwatch'
+        ? rule.startTime !== undefined
+        : rule.startTime !== undefined && rule.endTime !== undefined;
     setHasTime(timed);
     setStartTime(rule.startTime ?? '18:00');
     setEndTime(rule.endTime ?? '19:00');
@@ -97,7 +100,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
       return;
     }
     const stopwatch = timerMode === 'stopwatch';
-    let resolvedEndTime = endTime;
+    let resolvedEndTime = stopwatch ? undefined : endTime;
     if (hasTime) {
       if (!isValidTime(startTime)) {
         setError('開始時刻を HH:mm 形式で入力してください。');
@@ -116,10 +119,10 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
           return;
         }
         if (endTime.trim() === '') resolvedEndTime = derived;
-      }
-      if (!isValidTimeRange(startTime, resolvedEndTime)) {
-        setError('終了時刻は開始時刻より後に設定してください。');
-        return;
+        if (!isValidTimeRange(startTime, resolvedEndTime)) {
+          setError('終了時刻は開始時刻より後に設定してください。');
+          return;
+        }
       }
     }
     if (effectiveUntil !== '' && effectiveUntil < effectiveFrom) {
@@ -136,7 +139,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
       timerMode: stopwatch ? 'stopwatch' : undefined,
       daysOfWeek,
       startTime: hasTime ? startTime : undefined,
-      endTime: hasTime ? resolvedEndTime : undefined,
+      endTime: hasTime && !stopwatch ? resolvedEndTime : undefined,
       effectiveFrom,
       effectiveUntil: effectiveUntil === '' ? undefined : effectiveUntil,
       isRoutine,
@@ -269,10 +272,10 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
               checked={hasTime}
               onChange={(event) => handleHasTimeChange(event.target.checked)}
             />
-            開始・終了時刻を指定する
+            {timerMode === 'stopwatch' ? '開始時刻を指定する' : '開始・終了時刻を指定する'}
           </label>
           {hasTime && (
-            <div className="field-row field-row--two">
+            <div className={timerMode === 'estimate' ? 'field-row field-row--two' : undefined}>
               <Field label="開始時刻" htmlFor="rule-start">
                 <TextInput
                   id="rule-start"
@@ -282,20 +285,27 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
                   required
                 />
               </Field>
-              <Field label="終了時刻" htmlFor="rule-end">
-                <TextInput
-                  id="rule-end"
-                  type="time"
-                  value={endTime}
-                  onChange={(event) => setEndTime(event.target.value)}
-                  required
-                />
-              </Field>
+              {timerMode === 'estimate' && (
+                <Field label="終了時刻" htmlFor="rule-end">
+                  <TextInput
+                    id="rule-end"
+                    type="time"
+                    value={endTime}
+                    onChange={(event) => setEndTime(event.target.value)}
+                    required
+                  />
+                </Field>
+              )}
             </div>
           )}
           {hasTime && timerMode === 'estimate' && (
             <p className="list-item__meta">
               開始時刻と予定時間から終了時刻を自動計算します。終了時刻は手動で変更できます。
+            </p>
+          )}
+          {hasTime && timerMode === 'stopwatch' && (
+            <p className="list-item__meta">
+              開始時刻のみ指定できます。終了時刻は作業終了時に実作業時間として記録します。
             </p>
           )}
           <label className="checkbox-inline">

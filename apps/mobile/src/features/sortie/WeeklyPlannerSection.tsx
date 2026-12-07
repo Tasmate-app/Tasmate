@@ -336,8 +336,10 @@ export function WeeklyPlannerSection({
                   <Text style={styles.taskTitle}>{rule.title}</Text>
                   <Text style={styles.taskMeta}>
                     {rule.daysOfWeek.map((day) => WEEKDAY_LABELS[day - 1]).join('・')}
-                    {rule.startTime !== undefined && rule.endTime !== undefined
-                      ? ` ${rule.startTime}-${rule.endTime}`
+                    {rule.startTime !== undefined
+                      ? rule.endTime !== undefined
+                        ? ` ${rule.startTime}-${rule.endTime}`
+                        : ` ${rule.startTime}〜`
                       : ' 時間未設定'}
                     {rule.isRoutine === true ? ' / ルーティン' : ''}
                   </Text>

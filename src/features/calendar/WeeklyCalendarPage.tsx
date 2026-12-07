@@ -23,6 +23,7 @@ import { WeeklyProgressPanel } from './WeeklyProgressPanel';
 
 const HOUR_HEIGHT = 48;
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+const OPEN_ENDED_BLOCK_MINUTES = 25;
 
 const CATEGORY_CLASS: Record<string, string> = {
   勉強: 'study',
@@ -41,24 +42,35 @@ const STATUS_LABEL: Record<Task['status'], string> = {
 };
 
 function timeLabel(task: Task): string {
-  if (task.startTime !== undefined && task.endTime !== undefined) {
-    return `${task.startTime}–${task.endTime}`;
+  if (task.startTime === undefined) {
+    return '時間未設定';
   }
-  return '時間未設定';
+  if (task.endTime === undefined) {
+    return `${task.startTime}〜`;
+  }
+  return `${task.startTime}–${task.endTime}`;
 }
 
 function taskPosition(task: Task): CSSProperties | undefined {
-  if (task.startTime === undefined || task.endTime === undefined) return undefined;
+  if (task.startTime === undefined) return undefined;
   const start = timeToMinutes(task.startTime);
-  const end = timeToMinutes(task.endTime);
+  const end =
+    task.endTime !== undefined
+      ? timeToMinutes(task.endTime)
+      : start + OPEN_ENDED_BLOCK_MINUTES;
   const top = (start / 60) * HOUR_HEIGHT;
   const height = Math.max(24, ((end - start) / 60) * HOUR_HEIGHT - 3);
   return { top: `${top}px`, height: `${height}px` };
 }
 
 function isShortTask(task: Task): boolean {
-  if (task.startTime === undefined || task.endTime === undefined) return false;
-  return timeToMinutes(task.endTime) - timeToMinutes(task.startTime) <= 30;
+  if (task.startTime === undefined) return false;
+  const start = timeToMinutes(task.startTime);
+  const end =
+    task.endTime !== undefined
+      ? timeToMinutes(task.endTime)
+      : start + OPEN_ENDED_BLOCK_MINUTES;
+  return end - start <= 30;
 }
 
 /** 週間カレンダー。予定の作成・編集、繰り返し、週次の継続状況をまとめる */
@@ -234,7 +246,7 @@ export function WeeklyCalendarPage() {
                 const dateKey = toDateKey(day);
                 const isToday = dateKey === todayKey;
                 const dayTasks = tasksForDay(dateKey).filter(
-                  (task) => task.startTime !== undefined && task.endTime !== undefined,
+                  (task) => task.startTime !== undefined,
                 );
                 return (
                   <div
@@ -280,7 +292,7 @@ export function WeeklyCalendarPage() {
             {days.map((day) => {
               const dateKey = toDateKey(day);
               const unscheduled = tasksForDay(dateKey).filter(
-                (task) => task.startTime === undefined || task.endTime === undefined,
+                (task) => task.startTime === undefined,
               );
               return (
                 <div key={dateKey} className="week-unscheduled__day">
@@ -380,8 +392,10 @@ export function WeeklyCalendarPage() {
                     {rule.daysOfWeek
                       .map((day) => WEEKDAY_LABELS[day - 1])
                       .join('・')}
-                    {rule.startTime !== undefined && rule.endTime !== undefined
-                      ? ` ${rule.startTime}–${rule.endTime}`
+                    {rule.startTime !== undefined
+                      ? rule.endTime !== undefined
+                        ? ` ${rule.startTime}–${rule.endTime}`
+                        : ` ${rule.startTime}〜`
                       : ' 時間未設定'}
                     {rule.isRoutine === true ? ' ・ルーティン' : ''}
                   </span>
