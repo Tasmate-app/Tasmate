@@ -40,7 +40,6 @@ description: ゲーム経済、報酬計算、素材・結晶ドロップ、育�
 - バランス値は `constants.ts`、`rewards/rewardConfig.ts`、`progression/progressionConfig.ts`、`inventory/itemDefinitions.ts` などに集約し、画面へ直値を散らさない。
 - バランス値を変更する場合は `docs/02_game_design.md`、`docs/04_data_design.md`、`docs/06_weekly_calendar_and_streak.md` と関連テストへの影響を確認する。
 - 同じ報酬・ドロップが二重付与されないよう、冪等性を意識する。
-- オンライン化後、重要な報酬付与はサーバー側で検証・確定する。
 - キーワード判定の結果をそのまま信用せず、形式・範囲・重複付与を検証する。
 - タスク評価に失敗しても、基本的なタスク管理とゲーム進行を停止させない。
 

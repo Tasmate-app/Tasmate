@@ -98,7 +98,7 @@ public/assets/             Web用アセット
 | `npm run dev` | 開発サーバーを起動 |
 | `npm run build` | 型チェック + 本番ビルド |
 | `npm run preview` | 本番ビルドのプレビュー |
-| `npm run lint` | ESLint |
+| `npm run lint` | ESLint（Web・共有パッケージ・Native） |
 | `npm run typecheck` | TypeScript型チェック |
 | `npm run test` | Vitest単体テスト |
 | `npm run e2e:install` | Playwright Chromiumの初回導入 |
@@ -111,7 +111,7 @@ public/assets/             Web用アセット
 - 保存データの読み込みに失敗した場合や形式が壊れている場合は、既存データ保護のため自動保存と終了時保存を停止します。
 - 設定画面からアプリ状態をJSONファイルとして書き出し・復元できます（最大5MB）。
 - Nativeの予定クエスト通知は端末内で予約・表示し、外部サーバーへ送信しません。
-- 現時点でアカウント登録・クラウド同期・外部AIへの送信はありません。
+- アカウント登録・クラウド同期・外部AIへの送信は行いません。
 - 詳細は [プライバシーポリシー](docs/privacy-policy.md) を参照してください。
 
 ### ドキュメント

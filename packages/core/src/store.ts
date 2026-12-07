@@ -466,23 +466,35 @@ export function summarizeCurrentWeek(tasks: Task[], now: Date = new Date()): {
   return { weekStart, summary: summarizeWeek(tasks, weekStart) };
 }
 
+function isValidScheduleTimeRange(
+  startTime: string | undefined,
+  endTime: string | undefined,
+  timerMode: Task['timerMode'],
+): boolean {
+  // ストップウォッチは開始時刻だけでも登録できる。終了時刻を入れる場合は前後関係を検証する
+  if (timerMode === 'stopwatch' && endTime === undefined) return true;
+  return isValidTimeRange(startTime, endTime);
+}
+
 function sanitizeSchedule(
   scheduledDate: string | undefined,
   startTime: string | undefined,
   endTime: string | undefined,
+  timerMode: Task['timerMode'],
 ): Pick<Task, 'scheduledDate' | 'startTime' | 'endTime'> | null {
   const date = scheduledDate !== undefined && isValidDateKey(scheduledDate) ? scheduledDate : undefined;
   const start = startTime !== undefined && isValidTime(startTime) ? startTime : undefined;
   const end = endTime !== undefined && isValidTime(endTime) ? endTime : undefined;
-  if (!isValidTimeRange(start, end)) return null;
+  if (!isValidScheduleTimeRange(start, end, timerMode)) return null;
   if (date === undefined && (start !== undefined || end !== undefined)) return null;
   return { scheduledDate: date, startTime: start, endTime: end };
 }
 
 function sanitizeRecurrenceSchedule(
   daysOfWeek: number[],
-  startTime?: string,
-  endTime?: string,
+  startTime: string | undefined,
+  endTime: string | undefined,
+  timerMode: Task['timerMode'],
 ): { daysOfWeek: number[]; startTime?: string; endTime?: string } | null {
   const days = Array.from(
     new Set(daysOfWeek.filter((day) => Number.isInteger(day) && day >= 1 && day <= 7)),
@@ -490,7 +502,7 @@ function sanitizeRecurrenceSchedule(
   if (days.length === 0) return null;
   const start = startTime !== undefined && isValidTime(startTime) ? startTime : undefined;
   const end = endTime !== undefined && isValidTime(endTime) ? endTime : undefined;
-  if (!isValidTimeRange(start, end)) return null;
+  if (!isValidScheduleTimeRange(start, end, timerMode)) return null;
   return { daysOfWeek: days, startTime: start, endTime: end };
 }
 
@@ -644,6 +656,7 @@ function mergeTaskUpdate(
       merged.scheduledDate,
       merged.startTime,
       merged.endTime,
+      merged.timerMode,
     );
     if (schedule === null) return null;
     merged.scheduledDate = schedule.scheduledDate;
@@ -1235,9 +1248,14 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     const timestamp = nowIso();
     const title = input.title.trim();
     if (title.length === 0) return '';
-    const schedule = sanitizeSchedule(input.scheduledDate, input.startTime, input.endTime);
-    if (schedule === null) return '';
     const timerMode = input.timerMode === 'stopwatch' ? 'stopwatch' : undefined;
+    const schedule = sanitizeSchedule(
+      input.scheduledDate,
+      input.startTime,
+      input.endTime,
+      timerMode,
+    );
+    if (schedule === null) return '';
     // ストップウォッチは予定時間を持たない（0 = 見積なし）
     const estimatedMinutes =
       timerMode === 'stopwatch'
@@ -1612,7 +1630,12 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
     ) {
       return '';
     }
-    const schedule = sanitizeRecurrenceSchedule(input.daysOfWeek, input.startTime, input.endTime);
+    const schedule = sanitizeRecurrenceSchedule(
+      input.daysOfWeek,
+      input.startTime,
+      input.endTime,
+      input.timerMode,
+    );
     if (schedule === null) return '';
     const timestamp = nowIso();
     const classification = resolveClassification(get(), input);
@@ -1690,6 +1713,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
         mergedInput.daysOfWeek,
         mergedInput.startTime,
         mergedInput.endTime,
+        mergedInput.timerMode,
       );
       if (schedule === null) return s;
       const timestamp = nowIso();

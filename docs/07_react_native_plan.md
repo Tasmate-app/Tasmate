@@ -14,7 +14,7 @@
   2. **localStorage依存の同期ストア**（React NativeはAsyncStorageで非同期。起動時ハイドレーションの再設計が必要）
   3. **Web専用UI・ブラウザAPI・3Dのプラットフォーム依存部分**の分離
 - 現在の3Dは比較的移植しやすい構成である。利用しているDreiは `OrbitControls` のみ、LunaのGLBは**外部テクスチャなし・アニメーションなし・DRACOなしの自己完結GLB（約454KB）**でした。ただし `OrbitControls` はNativeで既知の問題があるため、初期検証では固定カメラまたは独自タッチ操作を推奨する。
-- APIクライアント層は**まだ存在しない**。`packages/api` はSupabase接続のフェーズまで作らない方が安全である。
+- APIクライアント層は**不要**である。データは端末内に保存し、サーバー通信は行わない。
 
 ## 2. 既存Web版のベースライン確認
 
@@ -88,7 +88,6 @@ public/assets/    Luna GLB、ベースキャラクター素材
 | 画面遷移の状態 | `location.state` | Expo Routerのクエリパラメータ/ストアに置換 |
 | 3D | `src/game3d/RoomScene.tsx` | シーン内容は参考にできるが、Canvas・GLB読込・操作系はプラットフォーム分割 |
 | デザイントークン | `packages/design-tokens/`（`@tasmate/design-tokens`） | 色・余白・角丸・影・モーションをTSで共有。Webは起動時にCSS変数へ適用し、RNはそのまま参照する |
-| API | 未実装 | Supabase接続時に `packages/api` を新設 |
 
 ## 5. Zustandストアの依存関係
 
@@ -278,7 +277,6 @@ LunaのGLB表示・タップ選択・カメラ操作・フレームレートは�
   packages/
     types/                      # 共通型
     core/                       # domain, data, state, reward logic
-    api/                        # 将来のSupabase通信
   apps/
     mobile/                     # Expoアプリ
   src/                          # 既存Web版（当面は移動しない）
@@ -335,10 +333,6 @@ LunaのGLB表示・タップ選択・カメラ操作・フレームレートは�
    - Expo Routerの画面構成を作成。
    - タスク、タイマー、出撃、カレンダー、仲間、施設、ショップ、倉庫をRNで再実装。
    - 3Dは別実装。共有ストアとドメインロジックを利用。
-
-8. **API層は後回し**
-   - Supabase接続時に `packages/api` を新設。
-   - 現在の `rewardService.ts` はローカル計算のまま維持。
 
 ### 9.3 npm workspaces利用時の注意
 
@@ -401,19 +395,13 @@ LunaのGLB表示・タップ選択・カメラ操作・フレームレートは�
 - タッチ操作、選択、背景タップを実装。
 - パフォーマンス計測後、必要なら `frameloop` やDPRを調整。
 
-### Phase G: API・同期
-
-- `packages/api` を新設。
-- Supabase Auth / RLS / Edge Functionsを検討。
-- ローカル保存とクラウド同期の競合解決を設計。
-
 ## 11. 移行で発生しそうな問題
 
 | リスク | 内容 | 対策 |
 |---|---|---|
 | React 19アップグレード | R3F 9 / Drei 10のAPI差分、イベント型、テスト環境 | Web単体で先に検証。3Dは手動確認も実施 |
 | ストアの非同期化 | 起動直後に初期状態で上書き、保存競合、データ消失 | ハイドレーション完了フラグ、保存キュー、デバウンス |
-| データ移行 | WebのlocalStorageデータをMobileへ移せない | エクスポート/インポート、またはSupabase同期を設計 |
+| データ移行 | WebのlocalStorageデータをMobileへ移せない | エクスポート/インポートを設計 |
 | 3Dカメラ操作 | `OrbitControls` のNative不具合、マルチタッチ | 初期は固定カメラ。独自ジェスチャー実装 |
 | GLB/アセット解決 | `import.meta.env.BASE_URL`、MetroのassetExts、`/assets` パス | プラットフォーム別のアセット解決関数、Metro設定 |
 | iOS実機依存 | シミュレータでGLが不安定、WindowsではiOSビルド不可 | 実機 + EAS Build。Android優先で検証 |
@@ -425,7 +413,7 @@ LunaのGLB表示・タップ選択・カメラ操作・フレームレートは�
 | テスト基盤 | VitestはRNコンポーネントに不向き | 共有ロジックはVitest、MobileはJest + RNTL、E2EはMaestro |
 | Lint環境 | 現在 `node_modules` にESLintプラグインがない | Mobile追加前に `npm ci` で環境を揃える |
 | バンドルサイズ | Three/DreiでWeb 1.2MB、Mobileも増加 | 3Dの遅延読込、Dreiの使用機能限定 |
-| API未設計 | 現状はローカル報酬のみ | `packages/api` はSupabaseフェーズまで作らない |
+| API未設計 | 現状はローカル報酬のみ | `packages/api` は作らず、ローカル計算を維持する |
 | ドキュメント不整合 | READMEのNode 20要件、Mobile未記載 | 実装フェーズでREADME/docsを更新 |
 
 ## 12. 実装開始前の確認事項
@@ -467,7 +455,7 @@ Web / Native とも次の9タブで統一する。
 
 ## 14. CI/CD（2026-11-19）
 
-- CIは`.github/workflows/ci.yml`で、Pull Request・main push・手動実行時にWebのlint/typecheck/test/build/ライセンス差分とNativeの型チェック、Playwright E2Eを実行する。
+- CIは`.github/workflows/ci.yml`で、Pull Request・main push・手動実行時にlint（Web・Native）/Webのtypecheck/test/build/ライセンス差分とNativeの型チェック、Playwright E2Eを実行する。
 - リリースは`.github/workflows/release.yml`で、`vX.Y.Z`タグがmain上にある場合のみ実行する。
 - WebはCloudflare Pages（Direct Upload）へ`wrangler`でデプロイする。SPAの直リンクは`public/_redirects`でフォールバックする。
 - NativeはUbuntuランナー上で`expo prebuild`とローカルGradleを使い、全4ABIのrelease APKをビルドする。EAS Buildは使わない。

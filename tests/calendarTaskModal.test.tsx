@@ -65,19 +65,20 @@ describe('CalendarTaskModal のストップウォッチ予定', () => {
     expect(screen.queryByLabelText('予定時間（分）')).toBeNull();
     expect(screen.queryByLabelText('毎週くり返す')).not.toBeNull();
 
-    fireEvent.click(screen.getByLabelText('開始・終了時刻を指定する'));
+    fireEvent.click(screen.getByLabelText('開始時刻を指定する'));
+    expect(screen.queryByLabelText('終了時刻')).toBeNull();
     fireEvent.change(screen.getByLabelText('開始時刻'), { target: { value: '18:00' } });
-    fireEvent.change(screen.getByLabelText('終了時刻'), { target: { value: '19:00' } });
     fireEvent.click(screen.getByRole('button', { name: '予定を追加' }));
 
-    expect(useAppStore.getState().tasks[0]).toMatchObject({
+    const task = useAppStore.getState().tasks[0];
+    expect(task).toMatchObject({
       title: '英語の復習',
       timerMode: 'stopwatch',
       estimatedMinutes: 0,
       scheduledDate: '2026-11-20',
       startTime: '18:00',
-      endTime: '19:00',
     });
+    expect(task?.endTime).toBeUndefined();
   });
 
   it('ストップウォッチ形式の繰り返し予定を作成する', () => {
