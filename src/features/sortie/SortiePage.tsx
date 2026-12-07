@@ -24,11 +24,6 @@ export function SortiePage() {
           </div>
         </header>
 
-        <div className="notice notice--provisional">
-          報酬ルール・数値はすべて仮実装です。タイマーは開始時刻を基準に計算され、
-          ページを再読み込みしても作業状態が復元されます。
-        </div>
-
         <HomeOverview />
 
         {activeSession !== null ? (
