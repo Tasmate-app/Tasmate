@@ -6,11 +6,24 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'test-results', 'playwright-report', 'coverage'],
+    ignores: [
+      'dist',
+      'test-results',
+      'playwright-report',
+      'coverage',
+      'apps/mobile/.expo',
+      'apps/mobile/android',
+      'apps/mobile/ios',
+    ],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
-    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}', 'packages/**/*.{ts,tsx}'],
+    files: [
+      'src/**/*.{ts,tsx}',
+      'tests/**/*.{ts,tsx}',
+      'packages/**/*.{ts,tsx}',
+      'apps/mobile/**/*.{ts,tsx}',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       globals: {

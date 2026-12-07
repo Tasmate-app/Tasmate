@@ -98,7 +98,7 @@ public/assets/             Web用アセット
 | `npm run dev` | 開発サーバーを起動 |
 | `npm run build` | 型チェック + 本番ビルド |
 | `npm run preview` | 本番ビルドのプレビュー |
-| `npm run lint` | ESLint |
+| `npm run lint` | ESLint（Web・共有パッケージ・Native） |
 | `npm run typecheck` | TypeScript型チェック |
 | `npm run test` | Vitest単体テスト |
 | `npm run e2e:install` | Playwright Chromiumの初回導入 |

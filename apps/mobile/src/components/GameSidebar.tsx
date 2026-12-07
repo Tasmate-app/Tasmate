@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname, useRouter } from 'expo-router';
 import { visibleNavigationItems } from '@tasmate/core';
+import brandIcon from '../../assets/icon.png';
 import { MOBILE_NAV_META, type MobileNavItemMeta } from '../features/navigation/navItems';
 import { useMobileAppStore } from '../stores/appStore';
 import {
@@ -57,7 +58,7 @@ function SidebarContent({
     <View style={styles.content}>
       <View style={styles.brandRow}>
         <Image
-          source={require('../../assets/icon.png')}
+          source={brandIcon}
           style={styles.brandMark}
           resizeMode="cover"
           accessibilityIgnoresInvertColors

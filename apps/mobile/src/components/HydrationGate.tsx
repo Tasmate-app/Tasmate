@@ -1,5 +1,6 @@
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import brandIcon from '../../assets/icon.png';
 import { colors, fontSize, radius, shadows, spacing } from '../theme/tokens';
 
 interface HydrationGateProps {
@@ -11,7 +12,7 @@ export function HydrationGate({ error }: HydrationGateProps) {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.card}>
         <Image
-          source={require('../../assets/icon.png')}
+          source={brandIcon}
           style={styles.mark}
           resizeMode="cover"
           accessibilityIgnoresInvertColors
