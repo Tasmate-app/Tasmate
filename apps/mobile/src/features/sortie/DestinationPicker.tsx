@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { DESTINATIONS, MATERIAL_NAMES } from '@tasmate/core';
+import { DESTINATIONS, MATERIAL_NAMES, characterMaterialDefinitions } from '@tasmate/core';
 import { colors, fontSize, radius, spacing } from '../../theme/tokens';
 
 interface DestinationPickerProps {
@@ -14,6 +14,10 @@ export function DestinationPicker({ value, onChange }: DestinationPickerProps) {
       <View style={styles.destinations}>
         {DESTINATIONS.map((item) => {
           const selected = item.id === value;
+          const materialDefinitions =
+            item.materialCharacterId !== undefined
+              ? characterMaterialDefinitions(item.materialCharacterId)
+              : [];
           return (
             <Pressable
               key={item.id}
@@ -37,6 +41,15 @@ export function DestinationPicker({ value, onChange }: DestinationPickerProps) {
                   </Text>
                 ))}
               </View>
+              {materialDefinitions.length > 0 && (
+                <Text style={styles.dedicatedMaterialText}>
+                  専用素材：
+                  {materialDefinitions
+                    .map((definition) => `${definition.icon} ${definition.name}`)
+                    .join(' / ')}
+                  （どちらか1個）
+                </Text>
+              )}
             </Pressable>
           );
         })}
@@ -93,6 +106,12 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
     fontSize: fontSize.xs,
     fontWeight: '800',
+  },
+  dedicatedMaterialText: {
+    color: colors.primaryDark,
+    fontSize: fontSize.xs,
+    fontWeight: '800',
+    marginTop: 2,
   },
   pressed: {
     opacity: 0.8,
