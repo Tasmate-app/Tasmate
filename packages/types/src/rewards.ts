@@ -45,6 +45,7 @@ export interface TaskRewardRoll {
   materialDropped: boolean;
   rarity: ItemRarity | null;
   crystalType: CrystalType | null;
+  /** キャラクター専用素材の抽選対象。派遣先に対応するキャラクター */
   targetCharacterId: string | null;
 }
 

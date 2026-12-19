@@ -98,7 +98,7 @@ export function PartyFormation({
       <div className="party-roster-head">
         <p className="party-roster__label">所持キャラクター</p>
         <p className="party-roster__hint">
-          タップで編成に追加／解除。派遣先と属性が一致すると収集効率アップ。
+          専用素材は派遣先で決まります。派遣先と属性が一致すると収集効率アップ。
         </p>
       </div>
 

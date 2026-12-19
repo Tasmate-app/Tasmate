@@ -3,6 +3,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
 import { DESTINATIONS } from '../../data/seed';
+import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { useAppStore } from '../../stores/appStore';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
 import { createDefaultCategorySelection } from '../taxonomy/categorySelection';
@@ -136,6 +137,7 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
               ))}
             </SelectInput>
           </Field>
+          <DestinationMaterialHint destination={destination} />
           <PartyFormation
             characters={characters}
             selectedIds={characterIds}

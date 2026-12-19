@@ -349,6 +349,8 @@ export interface Destination {
   description: string;
   /** 入手可能素材と比率（合計 1.0 になる想定だが検証で正規化する） */
   availableMaterials: Partial<Record<MaterialId, number>>;
+  /** キャラクター専用素材の抽選対象となるキャラクター ID。未設定時は派遣メンバーの先頭を使う */
+  materialCharacterId?: string;
   baseEfficiency: number;
   recommendedAttributes: CharacterAttribute[];
 }

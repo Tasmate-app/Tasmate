@@ -4,6 +4,7 @@ import {
   CHARACTER_DEFINITIONS,
   DESTINATIONS,
   MATERIAL_NAMES,
+  characterMaterialDefinitions,
   formatElapsed,
   sessionTotalElapsedSeconds,
 } from '@tasmate/core';
@@ -36,6 +37,10 @@ export function ActiveSortiePanel({
 
   const task = tasks.find((item) => item.id === activeSession.taskId);
   const destination = DESTINATIONS.find((item) => item.id === activeSession.destinationId);
+  const materialDefinitions =
+    destination?.materialCharacterId !== undefined
+      ? characterMaterialDefinitions(destination.materialCharacterId)
+      : [];
   const stopwatch = activeSession.timerMode === 'stopwatch';
   const totalSeconds = (task?.estimatedMinutes ?? 25) * 60;
   const remaining = Math.max(0, totalSeconds - elapsed);
@@ -139,10 +144,20 @@ export function ActiveSortiePanel({
         <View style={styles.materials}>
           <Text style={styles.materialsTitle}>入手候補</Text>
           <Text style={styles.meta}>
+            かけら：
             {Object.entries(destination.availableMaterials)
               .map(([id, ratio]) => `${MATERIAL_NAMES[id] ?? id} ${Math.round((ratio ?? 0) * 100)}%`)
               .join(' / ')}
           </Text>
+          {materialDefinitions.length > 0 && (
+            <Text style={styles.meta}>
+              専用素材：
+              {materialDefinitions
+                .map((definition) => `${definition.icon} ${definition.name}`)
+                .join(' / ')}
+              （どちらか1個）
+            </Text>
+          )}
         </View>
       )}
     </Panel>

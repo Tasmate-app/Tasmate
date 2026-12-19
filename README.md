@@ -325,6 +325,7 @@ Skillを再配布する場合は、各ライセンスの条件（著作権表示
 - 通貨初期値100、中断時報酬係数0.5、ルーティン予定の通貨・素材・経験値報酬係数0.5、下限60秒未満は報酬なし
 - 結晶タイプのキーワード判定とカテゴリ初期キーワード（`packages/task-evaluation/src/keywordAnalyzer.ts`、`packages/core/src/categories.ts`）
 - 星屑の合成レート（星のかけら10個→星屑1個、`packages/core/src/inventory/stardustSynthesis.ts`）
+- 派遣先ごとのキャラクター専用素材（派遣先に対応するキャラクターの2素材を50/50、編成順に依存しない）
 - 仕様確定後は `docs/` とテストを合わせて更新すること
 
 </details>
