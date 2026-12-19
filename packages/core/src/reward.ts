@@ -1,7 +1,7 @@
 import type { MaterialId, RewardBundle, WorkOutcomeInput } from '@tasmate/types';
 import { BALANCE } from './constants';
 import { calculateCollection } from './collection';
-import { calculateFacilityProduction } from './facility';
+import { calculateFacilityProduction, currencyCapForFacilities } from './facility';
 
 /**
  * 報酬決定ロジック。
@@ -54,7 +54,8 @@ export function proposeReward(input: WorkOutcomeInput): ProposedReward {
 
   const rawCurrency =
     Math.floor(minutes * BALANCE.currencyPerMinute * factor) + Math.floor(production.currency * factor);
-  const currency = Math.max(0, Math.min(BALANCE.maxCurrencyPerSession, rawCurrency));
+  const currencyCap = currencyCapForFacilities(input.facilities, input.facilityDefinitions);
+  const currency = Math.max(0, Math.min(currencyCap, rawCurrency));
 
   const merged: Partial<Record<MaterialId, number>> = { ...collection };
   for (const [key, value] of Object.entries(production.materials)) {
@@ -81,11 +82,18 @@ export function proposeReward(input: WorkOutcomeInput): ProposedReward {
 /**
  * 報酬を検証・確定する。
  * - 形式・範囲・既知IDを検証し、上限超過はクランプする
+ * - maxCurrencyCap は施設の最大生産量レベルから算出した1セッションの通貨上限
  * - 呼び出し側はセッションID単位の二重付与防止を別途行うこと
  */
-export function finalizeReward(proposed: RewardBundle): RewardBundle {
+export function finalizeReward(
+  proposed: RewardBundle,
+  maxCurrencyCap: number = BALANCE.maxCurrencyPerSession,
+): RewardBundle {
+  const currencyCap = Number.isFinite(maxCurrencyCap)
+    ? Math.max(0, Math.floor(maxCurrencyCap))
+    : BALANCE.maxCurrencyPerSession;
   const currency = Number.isFinite(proposed.currency)
-    ? Math.max(0, Math.min(BALANCE.maxCurrencyPerSession, Math.floor(proposed.currency)))
+    ? Math.max(0, Math.min(currencyCap, Math.floor(proposed.currency)))
     : 0;
   const experience = Number.isFinite(proposed.experience)
     ? Math.max(0, Math.floor(proposed.experience))

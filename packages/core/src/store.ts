@@ -1,6 +1,10 @@
 import { create, type StoreApi, type UseBoundStore } from 'zustand';
 import { elapsedSeconds, totalElapsedSeconds } from './session';
-import { facilityUpgradeCost } from './facility';
+import {
+  facilityMaxProductionUpgradeCost,
+  facilityUpgradeCost,
+  normalizeMaxProductionLevel,
+} from './facility';
 import {
   applyWeeklyStatus,
   combineDateAndTime,
@@ -61,7 +65,7 @@ import {
   UNCATEGORIZED_CATEGORY_NAME,
 } from './categories';
 import { computeSessionReward } from './rewardService';
-import { CHARACTER_DEFINITIONS } from './seed';
+import { CHARACTER_DEFINITIONS, FACILITY_DEFINITIONS } from './seed';
 import { billableMinutes } from './session';
 import {
   addItem,
@@ -353,6 +357,8 @@ export interface AppActions {
   /** 星のかけらを消費して星屑を1個合成する。素材が足りない場合は何も消費しない */
   synthesizeStardust: () => boolean;
   upgradeFacility: (definitionId: string) => boolean;
+  /** 最大生産量レベルを通貨で強化し、1セッションの通貨上限を引き上げる（通貨施設のみ） */
+  upgradeFacilityMaxProduction: (definitionId: string) => boolean;
   toggleFacility: (definitionId: string) => void;
 
   /** 未判定の過去週を古い順に判定する。同じ週は再判定しない */
@@ -2428,6 +2434,40 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       ].slice(0, BALANCE.maxItemHistory),
       facilities: prev.facilities.map((f) =>
         f.definitionId === definitionId ? { ...f, level: f.level + 1 } : f,
+      ),
+    }));
+    return true;
+  },
+
+  upgradeFacilityMaxProduction: (definitionId) => {
+    const s = get();
+    const definition = FACILITY_DEFINITIONS.find((d) => d.id === definitionId);
+    if (definition === undefined || definition.type !== 'currency') return false;
+    const owned = s.facilities.find((f) => f.definitionId === definitionId);
+    if (owned === undefined) return false;
+    const currentLevel = normalizeMaxProductionLevel(owned.maxProductionLevel);
+    const cost = facilityMaxProductionUpgradeCost(currentLevel);
+    const consumed = consumeItems(s.itemInventory, [
+      { itemId: COIN_ITEM_ID, quantity: cost },
+    ]);
+    if (!consumed.ok) return false;
+    set((prev) => ({
+      inventory: legacyInventoryFromItems(consumed.inventory, prev.inventory),
+      itemInventory: consumed.inventory,
+      itemHistory: [
+        createItemTransaction({
+          id: newId('item'),
+          itemId: COIN_ITEM_ID,
+          delta: -cost,
+          reason: 'other',
+          createdAt: nowIso(),
+        }),
+        ...prev.itemHistory,
+      ].slice(0, BALANCE.maxItemHistory),
+      facilities: prev.facilities.map((f) =>
+        f.definitionId === definitionId
+          ? { ...f, maxProductionLevel: normalizeMaxProductionLevel(f.maxProductionLevel) + 1 }
+          : f,
       ),
     }));
     return true;

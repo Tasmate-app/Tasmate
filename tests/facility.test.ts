@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateFacilityProduction,
+  currencyCapForFacilities,
   facilityLevelFactor,
+  facilityMaxProductionUpgradeCost,
   facilityProductionPerMinute,
   facilityUpgradeCost,
   formatFacilityProduction,
+  normalizeMaxProductionLevel,
 } from '../src/domain/facility';
+import { BALANCE } from '../src/domain/constants';
 import type { FacilityDefinition, OwnedFacility } from '../src/types/index';
 
 const defs: FacilityDefinition[] = [
@@ -92,5 +96,78 @@ describe('facilityUpgradeCost', () => {
   it('レベルに比例した正の費用を返す', () => {
     expect(facilityUpgradeCost(1)).toBeGreaterThan(0);
     expect(facilityUpgradeCost(3)).toBeGreaterThan(facilityUpgradeCost(1));
+  });
+});
+
+describe('normalizeMaxProductionLevel', () => {
+  it('未設定・不正値は1として扱う', () => {
+    expect(normalizeMaxProductionLevel(undefined)).toBe(1);
+    expect(normalizeMaxProductionLevel(0)).toBe(1);
+    expect(normalizeMaxProductionLevel(-2)).toBe(1);
+    expect(normalizeMaxProductionLevel(Number.NaN)).toBe(1);
+  });
+
+  it('1以上の整数に丸める', () => {
+    expect(normalizeMaxProductionLevel(1)).toBe(1);
+    expect(normalizeMaxProductionLevel(3)).toBe(3);
+    expect(normalizeMaxProductionLevel(2.9)).toBe(2);
+  });
+});
+
+describe('facilityMaxProductionUpgradeCost', () => {
+  it('現在の最大生産量レベルに比例した費用を返す', () => {
+    expect(facilityMaxProductionUpgradeCost(1)).toBe(BALANCE.facilityMaxProductionUpgradeCostPerLevel);
+    expect(facilityMaxProductionUpgradeCost(2)).toBe(
+      BALANCE.facilityMaxProductionUpgradeCostPerLevel * 2,
+    );
+    expect(facilityMaxProductionUpgradeCost(undefined)).toBe(
+      facilityMaxProductionUpgradeCost(1),
+    );
+  });
+});
+
+describe('currencyCapForFacilities', () => {
+  it('最大生産量レベル未設定・不正値では基礎上限のまま', () => {
+    const owned: OwnedFacility[] = [
+      { definitionId: 'f-coin', level: 1, enabled: true },
+      { definitionId: 'f-coin', level: 1, enabled: true, maxProductionLevel: Number.NaN },
+    ];
+    for (const facility of owned) {
+      expect(currencyCapForFacilities([facility], defs)).toBe(BALANCE.maxCurrencyPerSession);
+    }
+  });
+
+  it('通貨施設の最大生産量レベル1につき上限が増える', () => {
+    const owned: OwnedFacility[] = [
+      { definitionId: 'f-coin', level: 1, enabled: true, maxProductionLevel: 3 },
+      { definitionId: 'f-star', level: 1, enabled: true, maxProductionLevel: 5 },
+    ];
+    expect(currencyCapForFacilities(owned, defs)).toBe(
+      BALANCE.maxCurrencyPerSession + 2 * BALANCE.currencyCapPerMaxProductionLevel,
+    );
+  });
+
+  it('稼働停止中でも最大生産量レベルによる上限は維持される', () => {
+    const owned: OwnedFacility[] = [
+      { definitionId: 'f-coin', level: 1, enabled: false, maxProductionLevel: 2 },
+    ];
+    expect(currencyCapForFacilities(owned, defs)).toBe(
+      BALANCE.maxCurrencyPerSession + BALANCE.currencyCapPerMaxProductionLevel,
+    );
+  });
+
+  it('複数の通貨施設は加算し、不明な施設は無視する', () => {
+    const multiDefs: FacilityDefinition[] = [
+      ...defs,
+      { ...defs[0], id: 'f-coin-2', name: 'コイン工房2' },
+    ];
+    const owned: OwnedFacility[] = [
+      { definitionId: 'f-coin', level: 1, enabled: true, maxProductionLevel: 2 },
+      { definitionId: 'f-coin-2', level: 1, enabled: true, maxProductionLevel: 2 },
+      { definitionId: 'unknown', level: 1, enabled: true, maxProductionLevel: 9 },
+    ];
+    expect(currencyCapForFacilities(owned, multiDefs)).toBe(
+      BALANCE.maxCurrencyPerSession + 2 * BALANCE.currencyCapPerMaxProductionLevel,
+    );
   });
 });
