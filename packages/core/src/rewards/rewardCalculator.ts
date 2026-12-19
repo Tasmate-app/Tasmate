@@ -50,6 +50,7 @@ export interface RollTaskRewardArgs {
   coins: number;
   completed: boolean;
   evaluation: TaskEvaluation;
+  /** キャラクター専用素材の抽選対象。派遣先に対応するキャラクター */
   targetCharacterId: string | null;
   previousStardustCarry: number;
   nowIso: string;

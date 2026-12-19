@@ -61,7 +61,7 @@ import {
   UNCATEGORIZED_CATEGORY_NAME,
 } from './categories';
 import { computeSessionReward } from './rewardService';
-import { CHARACTER_DEFINITIONS } from './seed';
+import { CHARACTER_DEFINITIONS, DESTINATIONS } from './seed';
 import { billableMinutes } from './session';
 import {
   addItem,
@@ -787,6 +787,10 @@ function settleSession(
   const alreadyRewarded =
     task?.dropsSettledAt !== undefined ||
     state.taskRewards.some((reward) => reward.taskId === session.taskId);
+  const destination = DESTINATIONS.find((d) => d.id === session.destinationId);
+  // 専用素材は派遣先で決まる。未設定の派遣先（旧データ・カスタム定義）は従来の先頭キャラへフォールバックする
+  const targetCharacterId =
+    destination?.materialCharacterId ?? session.assignedCharacterIds[0] ?? null;
   const taskRewardResult = rollTaskReward({
     taskId: session.taskId,
     workSessionId: session.id,
@@ -796,7 +800,7 @@ function settleSession(
     coins: record.finalReward.currency,
     completed: result === 'completed',
     evaluation: evaluateTaskByKeywords({ task, actualMinutes, category }),
-    targetCharacterId: session.assignedCharacterIds[0] ?? null,
+    targetCharacterId,
     previousStardustCarry: state.stardustCarry,
     nowIso: endedAt,
     suppressDrops: alreadyRewarded,
