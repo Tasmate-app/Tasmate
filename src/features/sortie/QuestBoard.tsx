@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/Card';
 import { Field, SelectInput } from '../../components/ui/Field';
 import { DESTINATIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
+import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { PartyFormation } from './PartyFormation';
 import { QuestCreateModal } from './QuestCreateModal';
 import { StopwatchStartModal } from './StopwatchStartModal';
@@ -110,6 +111,7 @@ export function QuestBoard() {
                 ))}
               </SelectInput>
             </Field>
+            <DestinationMaterialHint destination={destination} />
             {destination !== undefined && (
               <PartyFormation
                 characters={characters}

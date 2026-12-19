@@ -3,6 +3,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Field, SelectInput } from '../../components/ui/Field';
+import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { MATERIAL_NAMES } from '../../domain/constants';
 import { formatElapsed } from '../../domain/session';
 import { useNow } from '../../hooks/useNow';
@@ -38,6 +39,7 @@ export function TimerPanel() {
     (t) => t.status === 'planned' && t.archivedAt === undefined,
   );
   const selectedTask = plannedTasks.find((t) => t.id === taskId);
+  const selectedDestination = DESTINATIONS.find((d) => d.id === destinationId);
   const lastReward = rewards.find((r) => r.id === lastRewardId) ?? null;
 
   // 完了・削除などで選択肢から消えたタスク ID を保持し続けない
@@ -105,6 +107,7 @@ export function TimerPanel() {
                 ))}
               </SelectInput>
             </Field>
+            <DestinationMaterialHint destination={selectedDestination} />
             <Field label="派遣キャラクター" htmlFor="session-characters">
               <div className="checkbox-list" id="session-characters">
                 {characters.map((c) => {
@@ -164,6 +167,7 @@ export function TimerPanel() {
         派遣先：{destination?.name} / 開始：
         {new Date(activeSession.startedAt).toLocaleTimeString('ja-JP')}
       </p>
+      <DestinationMaterialHint destination={destination} />
       <p>
         {activeSession.state === 'running' ? (
           <Badge tone="running">作業中</Badge>
