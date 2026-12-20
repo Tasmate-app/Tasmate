@@ -6,6 +6,7 @@ import { MATERIAL_NAMES } from '../../domain/constants';
 import { formatElapsed } from '../../domain/session';
 import { useNow } from '../../hooks/useNow';
 import { CHARACTER_DEFINITIONS, DESTINATIONS } from '../../data/seed';
+import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { sessionTotalElapsedSeconds, useAppStore } from '../../stores/appStore';
 
 interface ActiveSortieProps {
@@ -129,15 +130,18 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
           {runningFacilities.length > 0 && '（作業中に生産が進行）'}
         </p>
         {destination !== undefined && (
-          <p className="list-item__meta">
-            入手可能素材：
-            {Object.entries(destination.availableMaterials).map(([id, ratio]) => (
-              <span key={id}>
-                {' '}
-                {MATERIAL_NAMES[id] ?? id}（{(Number(ratio) * 100).toFixed(0)}%）
-              </span>
-            ))}
-          </p>
+          <>
+            <p className="list-item__meta">
+              入手可能なかけら：
+              {Object.entries(destination.availableMaterials).map(([id, ratio]) => (
+                <span key={id}>
+                  {' '}
+                  {MATERIAL_NAMES[id] ?? id}（{(Number(ratio) * 100).toFixed(0)}%）
+                </span>
+              ))}
+            </p>
+            <DestinationMaterialHint destination={destination} />
+          </>
         )}
       </Card>
     </div>

@@ -1019,7 +1019,8 @@ h3 {
   color: var(--color-success);
 }
 
-.status-chip--missed {
+.status-chip--missed,
+.status-chip--failed {
   background: var(--color-danger-soft);
   border-color: #f5b5c4;
   color: var(--color-danger);
@@ -2586,6 +2587,15 @@ h3 {
 .week-task--cancelled {
   opacity: 0.5;
   filter: grayscale(0.6);
+}
+
+.week-task--failed {
+  opacity: 0.58;
+  background: color-mix(in srgb, var(--status-failed) 10%, white);
+}
+
+.week-task--failed .week-task__title {
+  text-decoration: line-through;
 }
 
 .week-task__time {

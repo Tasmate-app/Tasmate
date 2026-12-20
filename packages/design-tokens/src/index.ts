@@ -108,6 +108,7 @@ export const taskStatusPalette: Record<TaskStatus, { color: string; soft: string
   interrupted: { color: '#c47a0a', soft: '#fff1d3', label: '中断中' },
   completed: { color: '#1aa3df', soft: '#e8f9ff', label: '完了' },
   cancelled: { color: '#e04669', soft: '#ffe4ea', label: '中止' },
+  failed: { color: '#b4233f', soft: '#fde2e7', label: '失敗' },
 };
 
 export const resourcePalette = {
@@ -387,6 +388,7 @@ export const cssVariables: Record<string, string> = {
   '--status-interrupted': taskStatusPalette.interrupted.color,
   '--status-completed': taskStatusPalette.completed.color,
   '--status-cancelled': taskStatusPalette.cancelled.color,
+  '--status-failed': taskStatusPalette.failed.color,
 };
 
 export * from './navigation';

@@ -8,6 +8,7 @@ export function TaskList() {
   const tasks = useAppStore((s) => s.tasks);
   const activeSession = useAppStore((s) => s.activeSession);
   const deleteTask = useAppStore((s) => s.deleteTask);
+  const failQuest = useAppStore((s) => s.failQuest);
   const visibleTasks = tasks.filter((task) => task.archivedAt === undefined);
 
   if (visibleTasks.length === 0) {
@@ -28,9 +29,18 @@ export function TaskList() {
         return '完了済み';
       case 'cancelled':
         return '取消';
+      case 'failed':
+        return '失敗';
       default:
         return '予定';
     }
+  };
+
+  const handleFail = (taskId: string, title: string) => {
+    const ok = window.confirm(
+      `「${title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+    );
+    if (ok) failQuest(taskId);
   };
 
   return (
@@ -46,7 +56,9 @@ export function TaskList() {
                     ? 'running'
                     : t.status === 'interrupted'
                       ? 'paused'
-                      : undefined
+                      : t.status === 'failed'
+                        ? 'danger'
+                        : undefined
                 }
               >
                 {statusLabel(t.status)}
@@ -59,6 +71,15 @@ export function TaskList() {
             </div>
             {t.description !== '' && <div className="list-item__meta">{t.description}</div>}
             <div className="btn-row">
+              {(t.status === 'planned' || t.status === 'interrupted') && (
+                <Button
+                  variant="danger"
+                  disabled={activeSession?.taskId === t.id}
+                  onClick={() => handleFail(t.id, t.title)}
+                >
+                  失敗にする
+                </Button>
+              )}
               <Button
                 variant="danger"
                 disabled={activeSession?.taskId === t.id}

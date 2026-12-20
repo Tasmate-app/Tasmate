@@ -28,7 +28,7 @@ export function PartyPicker({
     <View style={styles.container}>
       <Text style={styles.sectionLabel}>派遣する仲間</Text>
       <Text style={styles.hint}>
-        探索先と属性が一致すると収集効率がアップします。タップで編成を切り替えます。
+        専用素材は探索先で決まります。探索先と属性が一致すると収集効率がアップします。
       </Text>
       <View style={styles.partyList}>
         {characters.map((owned) => {

@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/Card';
 import { Field, SelectInput } from '../../components/ui/Field';
 import { DESTINATIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
+import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { PartyFormation } from './PartyFormation';
 import { QuestCreateModal } from './QuestCreateModal';
 import { StopwatchStartModal } from './StopwatchStartModal';
@@ -16,6 +17,7 @@ export function QuestBoard() {
   const activeSession = useAppStore((s) => s.activeSession);
   const startSession = useAppStore((s) => s.startSession);
   const deleteTask = useAppStore((s) => s.deleteTask);
+  const failQuest = useAppStore((s) => s.failQuest);
 
   const [selectedTaskId, setSelectedTaskId] = useState('');
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
@@ -31,6 +33,13 @@ export function QuestBoard() {
 
   const toggleCharacter = (id: string) => {
     setCharacterIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
+  };
+
+  const handleFail = (taskId: string, title: string) => {
+    const ok = window.confirm(
+      `「${title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+    );
+    if (ok) failQuest(taskId);
   };
 
   return (
@@ -73,6 +82,13 @@ export function QuestBoard() {
                     <Button
                       variant="danger"
                       disabled={activeSession?.taskId === t.id}
+                      onClick={() => handleFail(t.id, t.title)}
+                    >
+                      失敗にする
+                    </Button>
+                    <Button
+                      variant="danger"
+                      disabled={activeSession?.taskId === t.id}
                       onClick={() => deleteTask(t.id)}
                     >
                       削除
@@ -110,6 +126,7 @@ export function QuestBoard() {
                 ))}
               </SelectInput>
             </Field>
+            <DestinationMaterialHint destination={destination} />
             {destination !== undefined && (
               <PartyFormation
                 characters={characters}

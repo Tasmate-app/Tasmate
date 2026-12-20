@@ -65,7 +65,7 @@ import {
   UNCATEGORIZED_CATEGORY_NAME,
 } from './categories';
 import { computeSessionReward } from './rewardService';
-import { CHARACTER_DEFINITIONS, FACILITY_DEFINITIONS } from './seed';
+import { CHARACTER_DEFINITIONS, DESTINATIONS, FACILITY_DEFINITIONS } from './seed';
 import { billableMinutes } from './session';
 import {
   addItem,
@@ -331,6 +331,11 @@ export interface AppActions {
   resumeInterruptedQuest: (id: string) => void;
   /** 中断中のクエストを破棄し、タスクを予定に戻す。追加報酬は付与しない */
   discardInterruptedQuest: (id: string) => void;
+  /**
+   * 予定・中断中のクエストを失敗にする。確定済みの報酬と作業履歴は保持し、
+   * 失敗にしたクエストは再開・再出撃できない。
+   */
+  failQuest: (taskId: string) => void;
   cancelSession: () => void;
   /**
    * 作業履歴から終了済みセッションを削除する。
@@ -581,7 +586,9 @@ function applyRuleToUpcomingOccurrences(
 ): Task[] {
   return tasks.map((task) => {
     if (task.recurrenceId !== rule.id) return task;
-    if (task.archivedAt !== undefined || task.status === 'completed') return task;
+    if (task.archivedAt !== undefined || task.status === 'completed' || task.status === 'failed') {
+      return task;
+    }
     // 中断中の予定は再開可能な状態を保つため、ルール変更でアーカイブ・上書きしない
     if (
       task.status === 'interrupted' ||
@@ -626,6 +633,10 @@ function mergeTaskUpdate(
   task: Task,
   patch: Partial<Task>,
 ): Task | null {
+  // 失敗したクエストは状態遷移で再開・再出撃できないようにする
+  if (task.status === 'failed' && patch.status !== undefined && patch.status !== 'failed') {
+    return null;
+  }
   const merged: Task = { ...task, ...patch, updatedAt: nowIso() };
   if (
     'category' in patch ||
@@ -793,6 +804,10 @@ function settleSession(
   const alreadyRewarded =
     task?.dropsSettledAt !== undefined ||
     state.taskRewards.some((reward) => reward.taskId === session.taskId);
+  const destination = DESTINATIONS.find((d) => d.id === session.destinationId);
+  // 専用素材は派遣先で決まる。未設定の派遣先（旧データ・カスタム定義）は従来の先頭キャラへフォールバックする
+  const targetCharacterId =
+    destination?.materialCharacterId ?? session.assignedCharacterIds[0] ?? null;
   const taskRewardResult = rollTaskReward({
     taskId: session.taskId,
     workSessionId: session.id,
@@ -802,7 +817,7 @@ function settleSession(
     coins: record.finalReward.currency,
     completed: result === 'completed',
     evaluation: evaluateTaskByKeywords({ task, actualMinutes, category }),
-    targetCharacterId: session.assignedCharacterIds[0] ?? null,
+    targetCharacterId,
     previousStardustCarry: state.stardustCarry,
     nowIso: endedAt,
     suppressDrops: alreadyRewarded,
@@ -1780,6 +1795,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
           task.recurrenceId === id &&
           task.status !== 'completed' &&
           task.status !== 'interrupted' &&
+          task.status !== 'failed' &&
           !s.interruptedQuests.some((quest) => quest.taskId === task.id) &&
           task.archivedAt === undefined &&
           task.scheduledDate !== undefined &&
@@ -2178,6 +2194,23 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       ),
     }));
   },
+
+  failQuest: (taskId) =>
+    set((s) => {
+      const task = s.tasks.find((t) => t.id === taskId);
+      if (task === undefined || task.archivedAt !== undefined) return s;
+      if (task.status !== 'planned' && task.status !== 'interrupted') return s;
+      const timestamp = nowIso();
+      return {
+        // 再開できないよう中断クエストを保持しない
+        interruptedQuests: s.interruptedQuests.filter((quest) => quest.taskId !== taskId),
+        tasks: s.tasks.map((t) =>
+          t.id === taskId && (t.status === 'planned' || t.status === 'interrupted')
+            ? { ...t, status: 'failed' as const, updatedAt: timestamp }
+            : t,
+        ),
+      };
+    }),
 
   cancelSession: () => {
     const { activeSession } = get();
