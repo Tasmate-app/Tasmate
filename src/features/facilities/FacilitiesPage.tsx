@@ -3,9 +3,12 @@ import { useLocation } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import {
+  currencyCapForFacilities,
   facilityLevelFactor,
+  facilityMaxProductionUpgradeCost,
   facilityUpgradeCost,
   formatFacilityProduction,
+  normalizeMaxProductionLevel,
 } from '../../domain/facility';
 import { FACILITY_DEFINITIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
@@ -29,6 +32,7 @@ export function FacilitiesPage() {
   const facilities = useAppStore((s) => s.facilities);
   const inventory = useAppStore((s) => s.inventory);
   const upgradeFacility = useAppStore((s) => s.upgradeFacility);
+  const upgradeFacilityMaxProduction = useAppStore((s) => s.upgradeFacilityMaxProduction);
   const toggleFacility = useAppStore((s) => s.toggleFacility);
   const location = useLocation();
 
@@ -46,9 +50,23 @@ export function FacilitiesPage() {
       ? (FACILITY_DEFINITIONS.find((d) => d.id === owned.definitionId) ?? null)
       : null;
 
+  const isCurrencyFacility = definition?.type === 'currency';
+  const ownedMaxProductionLevel =
+    owned !== null ? normalizeMaxProductionLevel(owned.maxProductionLevel) : 1;
+  const currencyCap = currencyCapForFacilities(facilities, FACILITY_DEFINITIONS);
+
   const handleUpgrade = (definitionId: string) => {
     const ok = upgradeFacility(definitionId);
-    setFeedback(ok ? '施設を強化しました！' : '通貨が足りないため強化できません。');
+    setFeedback(ok ? '生産効率を強化しました！' : '通貨が足りないため強化できません。');
+  };
+
+  const handleUpgradeMaxProduction = (definitionId: string) => {
+    const ok = upgradeFacilityMaxProduction(definitionId);
+    setFeedback(
+      ok
+        ? '最大生産量を強化しました！'
+        : '通貨が足りないため最大生産量を強化できません。',
+    );
   };
 
   return (
@@ -78,7 +96,16 @@ export function FacilitiesPage() {
                       </span>
                       <span className="unit-body">
                         <span className="list-item__title">
-                          {def?.name ?? f.definitionId} <span className="unit-lv">Lv.{f.level}</span>{' '}
+                          {def?.name ?? f.definitionId}{' '}
+                          <span className="unit-lv">生産効率 Lv.{f.level}</span>
+                          {def?.type === 'currency' && (
+                            <>
+                              {' '}
+                              <span className="unit-lv">
+                                最大生産量 Lv.{normalizeMaxProductionLevel(f.maxProductionLevel)}
+                              </span>
+                            </>
+                          )}{' '}
                           <Badge tone={f.enabled ? 'running' : undefined}>
                             {f.enabled ? '稼働中' : '停止中'}
                           </Badge>
@@ -107,7 +134,7 @@ export function FacilitiesPage() {
                 ← 施設一覧に戻る
               </button>
             </div>
-            <Card title={`${definition.name} Lv.${owned.level}`}>
+            <Card title={definition.name}>
               <p className="list-item__meta">
                 <Badge tone={owned.enabled ? 'running' : undefined}>
                   {owned.enabled ? '稼働中' : '停止中'}
@@ -116,6 +143,16 @@ export function FacilitiesPage() {
               <p className="list-item__meta">{definition.description}</p>
               <dl className="companion-status__rows">
                 <div>
+                  <dt>生産効率</dt>
+                  <dd>Lv.{owned.level}</dd>
+                </div>
+                {isCurrencyFacility && (
+                  <div>
+                    <dt>最大生産量</dt>
+                    <dd>Lv.{ownedMaxProductionLevel}</dd>
+                  </div>
+                )}
+                <div>
                   <dt>現在の生産量</dt>
                   <dd>{formatFacilityProduction(definition, owned.level)}</dd>
                 </div>
@@ -123,10 +160,22 @@ export function FacilitiesPage() {
                   <dt>レベル補正</dt>
                   <dd>×{facilityLevelFactor(owned.level).toFixed(1)}</dd>
                 </div>
+                {isCurrencyFacility && (
+                  <div>
+                    <dt>1セッションの通貨上限</dt>
+                    <dd>{currencyCap}通貨</dd>
+                  </div>
+                )}
                 <div>
-                  <dt>強化コスト</dt>
+                  <dt>強化コスト（生産効率）</dt>
                   <dd>通貨 {facilityUpgradeCost(owned.level)}</dd>
                 </div>
+                {isCurrencyFacility && (
+                  <div>
+                    <dt>強化コスト（最大生産量）</dt>
+                    <dd>通貨 {facilityMaxProductionUpgradeCost(ownedMaxProductionLevel)}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>所持通貨</dt>
                   <dd>{inventory.currency}</dd>
@@ -139,8 +188,22 @@ export function FacilitiesPage() {
                   disabled={inventory.currency < facilityUpgradeCost(owned.level)}
                   onClick={() => handleUpgrade(owned.definitionId)}
                 >
-                  強化する（通貨 {facilityUpgradeCost(owned.level)}）
+                  生産効率を強化（通貨 {facilityUpgradeCost(owned.level)}）
                 </button>
+                {isCurrencyFacility && (
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={
+                      inventory.currency <
+                      facilityMaxProductionUpgradeCost(ownedMaxProductionLevel)
+                    }
+                    onClick={() => handleUpgradeMaxProduction(owned.definitionId)}
+                  >
+                    最大生産量を強化（通貨{' '}
+                    {facilityMaxProductionUpgradeCost(ownedMaxProductionLevel)}）
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn--secondary"
