@@ -278,12 +278,13 @@
 |---|---|
 | id | 施設 ID |
 | type | currency / material / synthesis など |
-| level | 施設レベル |
+| level | 施設レベル（生産効率） |
+| maxProductionLevel | 最大生産量レベル（未設定は1。通貨生成施設の1セッション通貨上限を引き上げる） |
 | productionRate | 基本生産量 |
 | upgradeCost | 強化コスト |
 | enabled | 利用可能状態 |
 
-施設の定義データと所有状態は分ける。作業中だけ稼働する条件や生産の確定方法はゲーム仕様に合わせて決める。
+施設の定義データと所有状態は分ける。作業中だけ稼働する条件や生産の確定方法はゲーム仕様に合わせて決める。`OwnedFacility.maxProductionLevel` は未設定・不正値を読み込み時に1へ正規化する。
 
 ### InventoryItem / CurrencyLedger
 
