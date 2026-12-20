@@ -143,6 +143,7 @@
   --status-interrupted: #c47a0a;
   --status-completed: #1aa3df;
   --status-cancelled: #e04669;
+  --status-failed: #b4233f;
 
   /* Web 固有 */
   --font-base:

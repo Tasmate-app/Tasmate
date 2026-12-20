@@ -21,6 +21,7 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
   interrupted: '中断中',
   completed: '完了',
   cancelled: '取消',
+  failed: '失敗',
 };
 
 export function taskTimeLabel(task: Task): string {

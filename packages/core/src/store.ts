@@ -327,6 +327,11 @@ export interface AppActions {
   resumeInterruptedQuest: (id: string) => void;
   /** 中断中のクエストを破棄し、タスクを予定に戻す。追加報酬は付与しない */
   discardInterruptedQuest: (id: string) => void;
+  /**
+   * 予定・中断中のクエストを失敗にする。確定済みの報酬と作業履歴は保持し、
+   * 失敗にしたクエストは再開・再出撃できない。
+   */
+  failQuest: (taskId: string) => void;
   cancelSession: () => void;
   /**
    * 作業履歴から終了済みセッションを削除する。
@@ -575,7 +580,9 @@ function applyRuleToUpcomingOccurrences(
 ): Task[] {
   return tasks.map((task) => {
     if (task.recurrenceId !== rule.id) return task;
-    if (task.archivedAt !== undefined || task.status === 'completed') return task;
+    if (task.archivedAt !== undefined || task.status === 'completed' || task.status === 'failed') {
+      return task;
+    }
     // 中断中の予定は再開可能な状態を保つため、ルール変更でアーカイブ・上書きしない
     if (
       task.status === 'interrupted' ||
@@ -620,6 +627,10 @@ function mergeTaskUpdate(
   task: Task,
   patch: Partial<Task>,
 ): Task | null {
+  // 失敗したクエストは状態遷移で再開・再出撃できないようにする
+  if (task.status === 'failed' && patch.status !== undefined && patch.status !== 'failed') {
+    return null;
+  }
   const merged: Task = { ...task, ...patch, updatedAt: nowIso() };
   if (
     'category' in patch ||
@@ -1778,6 +1789,7 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
           task.recurrenceId === id &&
           task.status !== 'completed' &&
           task.status !== 'interrupted' &&
+          task.status !== 'failed' &&
           !s.interruptedQuests.some((quest) => quest.taskId === task.id) &&
           task.archivedAt === undefined &&
           task.scheduledDate !== undefined &&
@@ -2176,6 +2188,23 @@ export function createAppStore(options: CreateAppStoreOptions = {}) {
       ),
     }));
   },
+
+  failQuest: (taskId) =>
+    set((s) => {
+      const task = s.tasks.find((t) => t.id === taskId);
+      if (task === undefined || task.archivedAt !== undefined) return s;
+      if (task.status !== 'planned' && task.status !== 'interrupted') return s;
+      const timestamp = nowIso();
+      return {
+        // 再開できないよう中断クエストを保持しない
+        interruptedQuests: s.interruptedQuests.filter((quest) => quest.taskId !== taskId),
+        tasks: s.tasks.map((t) =>
+          t.id === taskId && (t.status === 'planned' || t.status === 'interrupted')
+            ? { ...t, status: 'failed' as const, updatedAt: timestamp }
+            : t,
+        ),
+      };
+    }),
 
   cancelSession: () => {
     const { activeSession } = get();

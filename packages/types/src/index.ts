@@ -5,7 +5,7 @@
  */
 
 /** タスクの状態 */
-export type TaskStatus = 'planned' | 'active' | 'interrupted' | 'completed' | 'cancelled';
+export type TaskStatus = 'planned' | 'active' | 'interrupted' | 'completed' | 'cancelled' | 'failed';
 
 /** タスクのアーカイブ理由。繰り返しルール変更によるものは再追加時に復元する */
 export type TaskArchiveReason = 'user' | 'rule' | 'routine';
