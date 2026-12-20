@@ -11,6 +11,7 @@ export function InterruptedQuestList() {
   const activeSession = useAppStore((s) => s.activeSession);
   const resumeInterruptedQuest = useAppStore((s) => s.resumeInterruptedQuest);
   const discardInterruptedQuest = useAppStore((s) => s.discardInterruptedQuest);
+  const failQuest = useAppStore((s) => s.failQuest);
 
   if (quests.length === 0) return null;
 
@@ -19,6 +20,13 @@ export function InterruptedQuestList() {
       `「${title}」を破棄します。これまでの報酬は保持されますが、再開できなくなります。`,
     );
     if (ok) discardInterruptedQuest(id);
+  };
+
+  const handleFail = (taskId: string, title: string) => {
+    const ok = window.confirm(
+      `「${title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+    );
+    if (ok) failQuest(taskId);
   };
 
   return (
@@ -48,6 +56,12 @@ export function InterruptedQuestList() {
                 </Button>
                 <Button
                   variant="danger"
+                  onClick={() => handleFail(quest.taskId, title)}
+                >
+                  失敗にする
+                </Button>
+                <Button
+                  variant="secondary"
                   onClick={() => handleDiscard(quest.id, title)}
                 >
                   破棄
