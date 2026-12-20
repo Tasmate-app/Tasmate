@@ -35,6 +35,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
   const createTask = useAppStore((s) => s.createTask);
   const updateTask = useAppStore((s) => s.updateTask);
   const deleteTask = useAppStore((s) => s.deleteTask);
+  const failQuest = useAppStore((s) => s.failQuest);
   const createRecurrenceRule = useAppStore((s) => s.createRecurrenceRule);
   const categories = useAppStore((s) => s.categories);
 
@@ -236,6 +237,16 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     onClose();
   };
 
+  const onFail = () => {
+    if (task === undefined) return;
+    const ok = window.confirm(
+      `「${task.title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+    );
+    if (!ok) return;
+    failQuest(task.id);
+    onClose();
+  };
+
   return (
     <div className="modal-overlay" onClick={onClose} role="presentation">
       <section
@@ -434,6 +445,11 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
             <Button type="button" variant="secondary" onClick={onClose}>
               キャンセル
             </Button>
+            {(task?.status === 'planned' || task?.status === 'interrupted') && (
+              <Button type="button" variant="danger" onClick={onFail}>
+                この予定を失敗にする
+              </Button>
+            )}
             {isEdit && (
               <Button type="button" variant="danger" onClick={onDelete}>
                 この予定を削除

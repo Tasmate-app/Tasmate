@@ -143,7 +143,14 @@ export function initialAppState(): AppState {
 type UnknownRecord = Record<string, unknown>;
 
 const MATERIAL_IDS: readonly MaterialId[] = ['shard_sun', 'shard_moon', 'shard_star'];
-const TASK_STATUSES = new Set(['planned', 'active', 'interrupted', 'completed', 'cancelled']);
+const TASK_STATUSES = new Set([
+  'planned',
+  'active',
+  'interrupted',
+  'completed',
+  'cancelled',
+  'failed',
+]);
 const SESSION_STATES = new Set<WorkSessionState>(['idle', 'running', 'paused']);
 const SESSION_RESULTS = new Set(['completed', 'interrupted']);
 const WEEKLY_STATUSES = new Set<WeeklyEvaluationStatus>([

@@ -39,6 +39,7 @@ const STATUS_LABEL: Record<Task['status'], string> = {
   interrupted: '中断中',
   completed: '完了',
   cancelled: '取消',
+  failed: '失敗',
 };
 
 function timeLabel(task: Task): string {

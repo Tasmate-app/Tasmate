@@ -39,6 +39,7 @@ const STATUS_TONES = {
   interrupted: 'paused',
   completed: 'success',
   cancelled: 'danger',
+  failed: 'danger',
 } as const;
 
 export function WeeklyPlannerSection({

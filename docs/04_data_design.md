@@ -44,7 +44,7 @@
 | isRoutine | ルーティン予定（任意参加の繰り返し）か（任意） |
 | archivedAt | 論理削除日時（任意） |
 | archiveReason | アーカイブ理由。user / rule / routine（任意） |
-| status | planned / active / interrupted / completed / cancelled など |
+| status | planned / active / interrupted / completed / cancelled / failed |
 | dropsSettledAt | 結晶・素材ドロップの抽選を確定した日時（任意）。報酬履歴の保持上限で切り捨てられても再抽選を防ぐ |
 | createdAt | 作成日時 |
 | updatedAt | 更新日時 |
@@ -53,7 +53,9 @@
 
 カテゴリ未選択（`categoryId` なし）のタスクは `category` を「未分類」とし、暗黙に既定カテゴリ（勉強など）へ割り当てない。新規入力では先頭の有効カテゴリを初期選択するが、ユーザーが「未分類」を選んだ場合はその選択を保持する。
 
-`isRoutine` が true の予定は任意参加のルーティン予定として扱う。予定日を過ぎても `status` が `planned` のままなら、次回の週次判定・予定生成時に `archivedAt` と `archiveReason: 'routine'` を設定して自動で片付ける。中断中・進行中・完了済みの予定は自動削除しない。旧データや false の値は未設定として読み込む。
+`isRoutine` が true の予定は任意参加のルーティン予定として扱う。予定日を過ぎても `status` が `planned` のままなら、次回の週次判定・予定生成時に `archivedAt` と `archiveReason: 'routine'` を設定して自動で片付ける。中断中・進行中・完了済み・失敗済みの予定は自動削除しない。旧データや false の値は未設定として読み込む。
+
+`status: 'failed'` はユーザーが予定または中断中のクエストを失敗にした状態を表す。失敗時は対応する `interruptedQuests` を削除し、確定済みの報酬・`sessionHistory`・`dropsSettledAt` は変更しない。失敗状態は保存・バックアップ復元で維持し、`updateTask` による他の状態への変更を拒否する。旧保存データに `failed` は含まれないが、読み込み時の状態検証では受け入れる。
 
 ### Category / SubCategory
 
@@ -94,7 +96,7 @@
 
 `timerMode` は生成される予定へ引き継ぐ。stopwatch の場合は `estimatedMinutes` を 0 として扱い、開始時刻のみでもよく、終了時刻は任意とする。estimate のときだけ開始時刻と予定時間から終了時刻を自動算出する。旧データや未設定は estimate として読み込む。
 
-`isRoutine` の変更は、完了・アーカイブ済みの予定を除く今後の予定へ反映する。ルーティンとして生成された予定も `recurrenceId` と予定日で重複を判定する。
+`isRoutine` の変更は、完了・アーカイブ済み・失敗済みの予定を除く今後の予定へ反映する。ルーティンとして生成された予定も `recurrenceId` と予定日で重複を判定する。
 
 ### WorkSession
 
