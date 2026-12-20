@@ -34,6 +34,7 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
   const createTask = useMobileAppStore((s) => s.createTask);
   const updateTask = useMobileAppStore((s) => s.updateTask);
   const deleteTask = useMobileAppStore((s) => s.deleteTask);
+  const failQuest = useMobileAppStore((s) => s.failQuest);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -214,6 +215,25 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
     ]);
   };
 
+  const handleFail = () => {
+    if (task === undefined) return;
+    Alert.alert(
+      'クエストを失敗にする',
+      `「${task.title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+      [
+        { text: '戻る', style: 'cancel' },
+        {
+          text: '失敗にする',
+          style: 'destructive',
+          onPress: () => {
+            failQuest(task.id);
+            onClose();
+          },
+        },
+      ],
+    );
+  };
+
   const today = toDateKey(new Date());
   const dateChoices = [
     { value: today, label: '今日' },
@@ -339,6 +359,13 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
         onPress={handleSave}
         size="lg"
       />
+      {(task?.status === 'planned' || task?.status === 'interrupted') && (
+        <GameButton
+          label="この予定を失敗にする"
+          onPress={handleFail}
+          variant="danger"
+        />
+      )}
       {task !== undefined && (
         <GameButton label="この予定を削除" onPress={handleDelete} variant="danger" />
       )}

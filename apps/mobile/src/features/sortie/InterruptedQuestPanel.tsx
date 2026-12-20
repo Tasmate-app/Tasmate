@@ -11,6 +11,7 @@ export function InterruptedQuestPanel() {
   const activeSession = useMobileAppStore((s) => s.activeSession);
   const resumeInterruptedQuest = useMobileAppStore((s) => s.resumeInterruptedQuest);
   const discardInterruptedQuest = useMobileAppStore((s) => s.discardInterruptedQuest);
+  const failQuest = useMobileAppStore((s) => s.failQuest);
 
   if (quests.length === 0) return null;
 
@@ -24,6 +25,21 @@ export function InterruptedQuestPanel() {
           text: '破棄する',
           style: 'destructive',
           onPress: () => discardInterruptedQuest(id),
+        },
+      ],
+    );
+  };
+
+  const confirmFail = (taskId: string, title: string) => {
+    Alert.alert(
+      'クエストを失敗にする',
+      `「${title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+      [
+        { text: '戻る', style: 'cancel' },
+        {
+          text: '失敗にする',
+          style: 'destructive',
+          onPress: () => failQuest(taskId),
         },
       ],
     );
@@ -61,9 +77,16 @@ export function InterruptedQuestPanel() {
                   style={styles.action}
                 />
                 <GameButton
-                  label="破棄"
+                  label="失敗にする"
                   size="sm"
                   variant="danger"
+                  onPress={() => confirmFail(quest.taskId, title)}
+                  style={styles.action}
+                />
+                <GameButton
+                  label="破棄"
+                  size="sm"
+                  variant="secondary"
                   onPress={() => confirmDiscard(quest.id, title)}
                   style={styles.action}
                 />
@@ -107,10 +130,12 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     marginTop: spacing.xs,
   },
   action: {
     flex: 1,
+    minWidth: 84,
   },
 });
