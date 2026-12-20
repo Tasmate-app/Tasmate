@@ -44,6 +44,7 @@ import { applyExperienceToCharacter } from './progression/levelSystem';
 import { normalizeAscensionStage } from './progression/progressionConfig';
 import { TASK_REWARD_CONFIG } from './rewards/rewardConfig';
 import { createDefaultNavigationItems, normalizeNavigationItems } from './navigation';
+import { normalizeMaxProductionLevel } from './facility';
 
 /**
  * 永続化されるアプリ全体の状態。
@@ -117,8 +118,8 @@ export function initialAppState(): AppState {
       { definitionId: 'c-luna', level: 1, experience: 0 },
     ],
     facilities: [
-      { definitionId: 'f-coin', level: 1, enabled: true },
-      { definitionId: 'f-star', level: 1, enabled: true },
+      { definitionId: 'f-coin', level: 1, enabled: true, maxProductionLevel: 1 },
+      { definitionId: 'f-star', level: 1, enabled: true, maxProductionLevel: 1 },
     ],
     rewards: [],
     appliedRewardSessionIds: [],
@@ -284,6 +285,13 @@ function isTaskCompletionReward(value: unknown): value is TaskCompletionReward {
     isRecord(value['roll']) &&
     typeof value['createdAt'] === 'string'
   );
+}
+
+function normalizeOwnedFacility(value: OwnedFacility): OwnedFacility {
+  return {
+    ...value,
+    maxProductionLevel: normalizeMaxProductionLevel(value.maxProductionLevel),
+  };
 }
 
 function isOwnedFacility(value: unknown): value is OwnedFacility {
@@ -658,9 +666,9 @@ export function normalizeAppState(state: AppState, now: Date = new Date()): AppS
   const characters = (Array.isArray(source['characters']) ? source['characters'] : [])
     .filter(isOwnedCharacter)
     .map(normalizeOwnedCharacter);
-  const facilities = (Array.isArray(source['facilities']) ? source['facilities'] : []).filter(
-    isOwnedFacility,
-  );
+  const facilities = (Array.isArray(source['facilities']) ? source['facilities'] : [])
+    .filter(isOwnedFacility)
+    .map(normalizeOwnedFacility);
   const inventory = normalizeInventory(source['inventory']);
   const itemInventory = normalizeItemInventoryWithLegacy(source['itemInventory'], inventory);
   const itemHistory = (Array.isArray(source['itemHistory']) ? source['itemHistory'] : [])

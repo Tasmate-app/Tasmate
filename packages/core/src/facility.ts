@@ -80,3 +80,36 @@ export function facilityUpgradeCost(level: number): number {
   const lv = Math.max(1, Math.floor(level));
   return lv * BALANCE.facilityUpgradeCostPerLevel;
 }
+
+/** 最大生産量レベルを正規化する。未設定・不正値は Lv1 として扱う */
+export function normalizeMaxProductionLevel(level: number | undefined): number {
+  if (typeof level !== 'number' || !Number.isFinite(level)) return 1;
+  return Math.max(1, Math.floor(level));
+}
+
+/** 最大生産量レベルの強化費用（通貨）を算出する。Lv→Lv+1 の費用 */
+export function facilityMaxProductionUpgradeCost(level: number | undefined): number {
+  return (
+    normalizeMaxProductionLevel(level) * BALANCE.facilityMaxProductionUpgradeCostPerLevel
+  );
+}
+
+/**
+ * 1セッションの通貨報酬上限を算出する。
+ * 所有する通貨施設の最大生産量レベルに応じて基礎上限を引き上げる（稼働状態には依存しない）。
+ */
+export function currencyCapForFacilities(
+  facilities: OwnedFacility[],
+  facilityDefinitions: FacilityDefinition[],
+): number {
+  const currencyIds = new Set(
+    facilityDefinitions.filter((d) => d.type === 'currency').map((d) => d.id),
+  );
+  let bonus = 0;
+  for (const owned of facilities) {
+    if (!currencyIds.has(owned.definitionId)) continue;
+    const bonusLevels = normalizeMaxProductionLevel(owned.maxProductionLevel) - 1;
+    bonus += bonusLevels * BALANCE.currencyCapPerMaxProductionLevel;
+  }
+  return BALANCE.maxCurrencyPerSession + bonus;
+}

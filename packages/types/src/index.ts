@@ -374,6 +374,8 @@ export interface OwnedFacility {
   definitionId: string;
   level: number;
   enabled: boolean;
+  /** 最大生産量レベル。未設定は 1 として扱う */
+  maxProductionLevel?: number;
 }
 
 /** 所持資源 */

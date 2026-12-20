@@ -32,6 +32,10 @@ export const BALANCE = {
   facilityPerLevel: 0.5,
   /** 施設強化費用：通貨（Lv × この値、施設ごと） */
   facilityUpgradeCostPerLevel: 80,
+  /** 最大生産量レベル1あたりの1セッション通貨上限の加算量 */
+  currencyCapPerMaxProductionLevel: 1000,
+  /** 最大生産量レベルの強化費用：通貨（Lv × この値） */
+  facilityMaxProductionUpgradeCostPerLevel: 160,
   /** ごく短い作業（分未満・数秒）を切り捨てる下限（秒） */
   minimumBillableSeconds: 60,
   /** 休憩として設定できる時間の下限・上限（分） */

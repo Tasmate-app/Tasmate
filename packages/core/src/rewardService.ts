@@ -3,6 +3,7 @@ import { finalizeReward, proposeReward } from './reward';
 import { BALANCE, ROUTINE_RULES, WEEKLY_RULES } from './constants';
 import { applyRewardMultiplier } from './weekly';
 import { CHARACTER_DEFINITIONS, DESTINATIONS, FACILITY_DEFINITIONS } from './seed';
+import { currencyCapForFacilities } from './facility';
 import type {
   OwnedCharacter,
   OwnedFacility,
@@ -56,15 +57,19 @@ export function computeSessionReward(args: ComputeRewardArgs): RewardRecord {
   });
   const routineFactor =
     task?.isRoutine === true && ROUTINE_RULES.rewardFactor < 1 ? ROUTINE_RULES.rewardFactor : 1;
+  const currencyCap = currencyCapForFacilities(facilities, FACILITY_DEFINITIONS);
   const baseReward =
     routineFactor === 1
-      ? finalizeReward(bundle)
-      : finalizeReward(applyRewardMultiplier(bundle, routineFactor));
+      ? finalizeReward(bundle, currencyCap)
+      : finalizeReward(applyRewardMultiplier(bundle, routineFactor), currencyCap);
   const appliedMultiplier =
     completed && WEEKLY_RULES.rewardMultiplier.appliesToTaskCompletion
       ? Math.max(1, Number.isFinite(rewardMultiplier) ? rewardMultiplier : 1)
       : 1;
-  const finalReward = finalizeReward(applyRewardMultiplier(baseReward, appliedMultiplier));
+  const finalReward = finalizeReward(
+    applyRewardMultiplier(baseReward, appliedMultiplier),
+    currencyCap,
+  );
 
   const taskLabel = task !== undefined ? `「${task.title}」` : 'タスク';
   const routineLabel =

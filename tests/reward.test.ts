@@ -57,6 +57,23 @@ describe('proposeReward', () => {
     }
   });
 
+  it('通貨施設の最大生産量レベルで1セッションの通貨上限が上がる', () => {
+    const base = proposeReward(makeInput({ workMinutes: 10_000 }));
+    expect(base.bundle.currency).toBe(BALANCE.maxCurrencyPerSession);
+
+    const upgraded = proposeReward(
+      makeInput({
+        workMinutes: 10_000,
+        facilities: [
+          { definitionId: 'f-coin', level: 1, enabled: true, maxProductionLevel: 2 },
+        ],
+      }),
+    );
+    expect(upgraded.bundle.currency).toBe(
+      BALANCE.maxCurrencyPerSession + BALANCE.currencyCapPerMaxProductionLevel,
+    );
+  });
+
   it('0分では通貨・経験値が0になる', () => {
     const { bundle } = proposeReward(makeInput({ workMinutes: 0 }));
     expect(bundle.currency).toBe(0);
@@ -187,6 +204,35 @@ describe('computeSessionReward', () => {
       );
     }
   });
+
+  it('最大生産量レベルに応じた通貨上限で確定する', () => {
+    const session: WorkSession = {
+      id: 'session-max-production',
+      taskId: 'task-max-production',
+      startedAt: '2026-10-19T00:00:00.000Z',
+      accumulatedSeconds: 10_000 * 60,
+      state: 'idle',
+      result: 'completed',
+      destinationId: 'd-hills',
+      assignedCharacterIds: ['c-hinata'],
+    };
+
+    const record = computeSessionReward({
+      session,
+      task: undefined,
+      characters: [{ definitionId: 'c-hinata', level: 1, experience: 0 }],
+      facilities: [
+        { definitionId: 'f-coin', level: 1, enabled: true, maxProductionLevel: 2 },
+      ],
+      elapsedSec: 10_000 * 60,
+      nowIso: '2026-10-19T00:00:00.000Z',
+      rewardMultiplier: 1,
+    });
+
+    expect(record.finalReward.currency).toBe(
+      BALANCE.maxCurrencyPerSession + BALANCE.currencyCapPerMaxProductionLevel,
+    );
+  });
 });
 
 describe('finalizeReward', () => {
@@ -208,6 +254,20 @@ describe('finalizeReward', () => {
     const fixed = finalizeReward({ currency: Number.NaN, materials: {}, experience: -10 });
     expect(fixed.currency).toBe(0);
     expect(fixed.experience).toBe(0);
+  });
+
+  it('指定した通貨上限でクランプする', () => {
+    const cap = BALANCE.maxCurrencyPerSession + BALANCE.currencyCapPerMaxProductionLevel;
+    const fixed = finalizeReward({ currency: 999_999, materials: {}, experience: 0 }, cap);
+    expect(fixed.currency).toBe(cap);
+  });
+
+  it('不正な通貨上限は既定の上限にフォールバックする', () => {
+    const fixed = finalizeReward(
+      { currency: 999_999, materials: {}, experience: 0 },
+      Number.NaN,
+    );
+    expect(fixed.currency).toBe(BALANCE.maxCurrencyPerSession);
   });
 });
 

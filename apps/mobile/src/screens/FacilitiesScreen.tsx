@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   FACILITY_DEFINITIONS,
+  currencyCapForFacilities,
   facilityLevelFactor,
+  facilityMaxProductionUpgradeCost,
   facilityUpgradeCost,
   formatFacilityProduction,
+  normalizeMaxProductionLevel,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
 import {
@@ -22,6 +25,7 @@ export function FacilitiesScreen() {
   const facilities = useMobileAppStore((s) => s.facilities);
   const inventory = useMobileAppStore((s) => s.inventory);
   const upgradeFacility = useMobileAppStore((s) => s.upgradeFacility);
+  const upgradeFacilityMaxProduction = useMobileAppStore((s) => s.upgradeFacilityMaxProduction);
   const toggleFacility = useMobileAppStore((s) => s.toggleFacility);
 
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(
@@ -34,6 +38,10 @@ export function FacilitiesScreen() {
     (definition) => definition.id === selectedFacilityId,
   );
   const activeFacilities = facilities.filter((facility) => facility.enabled).length;
+  const selectedIsCurrency = selectedDefinition?.type === 'currency';
+  const selectedMaxProductionLevel =
+    selected !== undefined ? normalizeMaxProductionLevel(selected.maxProductionLevel) : 1;
+  const currencyCap = currencyCapForFacilities(facilities, FACILITY_DEFINITIONS);
 
   return (
     <ScreenBackground>
@@ -91,8 +99,12 @@ export function FacilitiesScreen() {
                       {definition?.name ?? facility.definitionId}
                     </Text>
                     <Text style={styles.cardMeta}>
-                      Lv.{facility.level} / {definition !== undefined
-                        ? formatFacilityProduction(definition, facility.level)
+                      生産効率 Lv.{facility.level}
+                      {definition?.type === 'currency'
+                        ? ` / 最大生産量 Lv.${normalizeMaxProductionLevel(facility.maxProductionLevel)}`
+                        : ''}
+                      {definition !== undefined
+                        ? ` / ${formatFacilityProduction(definition, facility.level)}`
                         : ''}
                     </Text>
                   </View>
@@ -114,6 +126,10 @@ export function FacilitiesScreen() {
             accentColor={colors.secondary}
           >
             <View style={styles.detailRows}>
+              <DetailRow label="生産効率" value={`Lv.${selected.level}`} />
+              {selectedIsCurrency && (
+                <DetailRow label="最大生産量" value={`Lv.${selectedMaxProductionLevel}`} />
+              )}
               <DetailRow
                 label="現在の生産量"
                 value={formatFacilityProduction(selectedDefinition, selected.level)}
@@ -122,10 +138,19 @@ export function FacilitiesScreen() {
                 label="レベル補正"
                 value={`×${facilityLevelFactor(selected.level).toFixed(1)}`}
               />
+              {selectedIsCurrency && (
+                <DetailRow label="1セッションの通貨上限" value={`${currencyCap}通貨`} />
+              )}
               <DetailRow
-                label="強化費用"
+                label="生産効率の強化費用"
                 value={`通貨 ${facilityUpgradeCost(selected.level)}`}
               />
+              {selectedIsCurrency && (
+                <DetailRow
+                  label="最大生産量の強化費用"
+                  value={`通貨 ${facilityMaxProductionUpgradeCost(selectedMaxProductionLevel)}`}
+                />
+              )}
               <DetailRow label="所持通貨" value={`${inventory.currency}`} />
             </View>
             <View style={styles.actions}>
@@ -133,15 +158,34 @@ export function FacilitiesScreen() {
                 label={
                   inventory.currency < facilityUpgradeCost(selected.level)
                     ? '通貨不足'
-                    : `強化（通貨 ${facilityUpgradeCost(selected.level)}）`
+                    : `生産効率を強化（通貨 ${facilityUpgradeCost(selected.level)}）`
                 }
                 disabled={inventory.currency < facilityUpgradeCost(selected.level)}
                 onPress={() => {
                   const ok = upgradeFacility(selected.definitionId);
-                  setFeedback(ok ? '施設を強化しました。' : '通貨が足りません。');
+                  setFeedback(ok ? '生産効率を強化しました。' : '通貨が足りません。');
                 }}
-                style={styles.action}
               />
+              {selectedIsCurrency && (
+                <GameButton
+                  label={
+                    inventory.currency <
+                    facilityMaxProductionUpgradeCost(selectedMaxProductionLevel)
+                      ? '通貨不足'
+                      : `最大生産量を強化（通貨 ${facilityMaxProductionUpgradeCost(
+                          selectedMaxProductionLevel,
+                        )}）`
+                  }
+                  disabled={
+                    inventory.currency <
+                    facilityMaxProductionUpgradeCost(selectedMaxProductionLevel)
+                  }
+                  onPress={() => {
+                    const ok = upgradeFacilityMaxProduction(selected.definitionId);
+                    setFeedback(ok ? '最大生産量を強化しました。' : '通貨が足りません。');
+                  }}
+                />
+              )}
               <GameButton
                 label={selected.enabled ? '稼働を停止' : '稼働を再開'}
                 variant="secondary"
@@ -149,12 +193,11 @@ export function FacilitiesScreen() {
                   toggleFacility(selected.definitionId);
                   setFeedback(null);
                 }}
-                style={styles.action}
               />
             </View>
             {feedback !== null && <Text style={styles.feedback}>{feedback}</Text>}
             <Text style={styles.note}>
-              施設は作業中のみ生産します。停止中の施設は生産しません。
+              施設は作業中のみ生産します。停止中の施設は生産しません。最大生産量を強化すると、1セッションで獲得できる通貨の上限が上がります。
             </Text>
           </Panel>
         )}
@@ -260,11 +303,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   actions: {
-    flexDirection: 'row',
     gap: spacing.sm,
-  },
-  action: {
-    flex: 1,
   },
   feedback: {
     color: colors.primaryDark,
