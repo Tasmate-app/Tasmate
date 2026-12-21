@@ -1,9 +1,18 @@
 import { useState } from 'react';
+import type { Task } from '../../types/index';
+import {
+  parseDateKey,
+  taskScheduledDateKey,
+  toDateKey,
+  weekStartKey,
+} from '../../domain/weekly';
+import { isRecurringQuest } from '../../domain/questBoard';
 import { HomeOverview } from '../home/HomeOverview';
 import { NextQuest } from '../home/NextQuest';
 import { ActiveSortie } from './ActiveSortie';
 import { InterruptedQuestList } from './InterruptedQuestList';
 import { QuestBoard } from './QuestBoard';
+import { createQuestBoardView, type QuestBoardView } from './questBoardView';
 import { SortieResult } from './SortieResult';
 import { useAppStore } from '../../stores/appStore';
 
@@ -11,6 +20,26 @@ import { useAppStore } from '../../stores/appStore';
 export function SortiePage() {
   const activeSession = useAppStore((s) => s.activeSession);
   const [lastRewardId, setLastRewardId] = useState<string | null>(null);
+  const [boardView, setBoardView] = useState<QuestBoardView>(() =>
+    createQuestBoardView(toDateKey(new Date())),
+  );
+
+  const showTaskOnBoard = (task: Task) => {
+    const dateKey = taskScheduledDateKey(task);
+    setBoardView((prev) => {
+      const showRecurring = prev.showRecurring || isRecurringQuest(task);
+      if (dateKey === undefined) {
+        return { ...prev, filter: { kind: 'unscheduled' }, showRecurring };
+      }
+      return {
+        ...prev,
+        filter: { kind: 'day', dateKey },
+        weekStart: weekStartKey(parseDateKey(dateKey)),
+        showRecurring,
+      };
+    });
+    document.getElementById('quest-board')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="game-screen">
@@ -37,8 +66,8 @@ export function SortiePage() {
               <SortieResult rewardId={lastRewardId} onClose={() => setLastRewardId(null)} />
             )}
             <InterruptedQuestList />
-            <NextQuest />
-            <QuestBoard />
+            <NextQuest onShowOnBoard={showTaskOnBoard} />
+            <QuestBoard view={boardView} onChangeView={setBoardView} />
           </>
         )}
       </div>

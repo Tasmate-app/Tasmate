@@ -1642,9 +1642,133 @@ h3 {
   font-size: 1.1rem;
 }
 
+.quest-board__weeknav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-sm);
+}
+
+.quest-board__range {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+.quest-board__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.quest-board__day {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 5px 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.quest-board__day > span:first-child {
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.quest-board__day strong {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.quest-board__day-count {
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--color-text-subtle);
+}
+
+.quest-board__day.is-today {
+  border-color: var(--color-primary);
+}
+
+.quest-board__day.is-selected {
+  background: var(--color-primary);
+  border-color: var(--color-primary-dark);
+  color: var(--color-white);
+}
+
+.quest-board__day.is-selected .quest-board__day-count {
+  color: var(--color-white);
+}
+
+.quest-board__filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+
+.quest-board__unscheduled {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.quest-board__unscheduled.is-selected {
+  background: var(--color-primary-soft);
+  border-color: var(--color-border-strong);
+  color: var(--color-primary-dark);
+}
+
+.quest-board__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.quest-board__toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+.quest-board__hidden {
+  margin: 0 0 var(--space-sm);
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-pale);
+}
+
 .quest-list .quest {
   border-left: 5px solid var(--color-sky);
   background: var(--color-surface);
+}
+
+.quest__select .badge {
+  margin-right: 4px;
 }
 
 .quest-list .quest.is-selected {
