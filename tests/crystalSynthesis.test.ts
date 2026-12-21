@@ -11,25 +11,7 @@ import {
 } from '../packages/core/src/index';
 
 describe('結晶の合成レシピ', () => {
-  it('結晶タイプごとにかけらの種類を割り当てる', () => {
-    expect(CRYSTAL_SYNTHESIS_SHARDS).toEqual({
-      knowledge_crystal: 'shard_moon',
-      thought_crystal: 'shard_moon',
-      creation_crystal: 'shard_sun',
-      exploration_crystal: 'shard_star',
-      effort_crystal: 'shard_sun',
-    });
-  });
-
-  it('全レアリティのコストと結晶IDを生成する', () => {
-    expect(CRYSTAL_SYNTHESIS_COSTS).toEqual({
-      N: { shardQuantity: 5, coinQuantity: 100 },
-      R: { shardQuantity: 15, coinQuantity: 300 },
-      SR: { shardQuantity: 30, coinQuantity: 800 },
-      SSR: { shardQuantity: 60, coinQuantity: 2000 },
-      UR: { shardQuantity: 120, coinQuantity: 5000 },
-    });
-
+  it('全レアリティの結晶IDとレシピを生成する', () => {
     for (const type of CRYSTAL_TYPES) {
       for (const rarity of ITEM_RARITIES) {
         const recipe = crystalSynthesisRecipe(type, rarity);

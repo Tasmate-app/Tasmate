@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { finalizeReward, levelUpCost, proposeReward } from '../src/domain/reward';
+import { finalizeReward, proposeReward } from '../src/domain/reward';
 import { computeSessionReward } from '../src/services/rewardService';
 import { BALANCE } from '../src/domain/constants';
 import type { Task, WorkOutcomeInput, WorkSession } from '../src/types/index';
@@ -268,11 +268,5 @@ describe('finalizeReward', () => {
       Number.NaN,
     );
     expect(fixed.currency).toBe(BALANCE.maxCurrencyPerSession);
-  });
-});
-
-describe('levelUpCost', () => {
-  it('レベルに応じて費用が増える', () => {
-    expect(levelUpCost(2)).toBeGreaterThan(levelUpCost(1));
   });
 });

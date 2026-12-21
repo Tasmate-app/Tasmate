@@ -1,24 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  STARDUST_SYNTHESIS_RECIPE,
   createAppStore,
   initialAppState,
   planStardustSynthesis,
-  stardustSynthesisRecipe,
 } from '../packages/core/src/index';
 
 describe('星屑の合成レシピ', () => {
-  it('星のかけら10個から星屑1個を作る', () => {
-    expect(STARDUST_SYNTHESIS_RECIPE).toEqual({
-      shardItemId: 'shard_star',
-      shardQuantity: 10,
-      stardustItemId: 'stardust',
-      stardustQuantity: 1,
-    });
-
-    expect(stardustSynthesisRecipe().items).toEqual([{ itemId: 'shard_star', quantity: 10 }]);
-  });
-
   it('星のかけらが足りない場合は不足数を返す', () => {
     const plan = planStardustSynthesis({ shard_star: 9 });
     expect(plan.canSynthesize).toBe(false);

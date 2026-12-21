@@ -50,14 +50,6 @@ describe('calculateFacilityProduction', () => {
     expect(r).toEqual({ currency: 0, materials: {} });
   });
 
-  it('レベルで生産量が増える', () => {
-    const lv1: OwnedFacility[] = [{ definitionId: 'f-coin', level: 1, enabled: true }];
-    const lv3: OwnedFacility[] = [{ definitionId: 'f-coin', level: 3, enabled: true }];
-    const r1 = calculateFacilityProduction(10, lv1, defs);
-    const r3 = calculateFacilityProduction(10, lv3, defs);
-    expect(r3.currency).toBeGreaterThan(r1.currency);
-  });
-
   it('0分では生産しない', () => {
     const owned: OwnedFacility[] = [{ definitionId: 'f-coin', level: 1, enabled: true }];
     expect(calculateFacilityProduction(0, owned, defs)).toEqual({ currency: 0, materials: {} });

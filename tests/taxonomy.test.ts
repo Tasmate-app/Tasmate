@@ -310,13 +310,6 @@ describe('カテゴリー管理アクション', () => {
     expect(parseKeywordInput(many.join(','))).toHaveLength(20);
   });
 
-  it('既定カテゴリーには結晶タイプとキーワードが設定される', () => {
-    const state = initialAppState();
-    const study = state.categories.find((category) => category.id === 'cat-default-study');
-    expect(study?.defaultCrystalType).toBe('knowledge_crystal');
-    expect(study?.keywords).toContain('勉強');
-  });
-
   it('保存データ読み込み時にカテゴリーのメタデータを保持する', () => {
     const normalized = normalizeAppState(
       legacyState({

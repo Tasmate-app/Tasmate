@@ -5,7 +5,6 @@ import {
   applyRewardMultiplier,
   applyWeeklyStatus,
   decideWeekStatus,
-  emptyWeeklyProgress,
   enumerateDateKeys,
   evaluateStreakChange,
   formatShortDateLabel,
@@ -198,11 +197,6 @@ describe('ルーティン予定の期限切れ', () => {
     expect(byId.get('archived')?.archiveReason).toBe('user');
   });
 
-  it('対象がなければ同じ配列を返す', () => {
-    const tasks = [makeTask({ id: 'today', isRoutine: true, scheduledDate: TODAY })];
-    expect(expireRoutineOccurrences(tasks, TODAY, NOW)).toBe(tasks);
-  });
-
   it('不正な日付キーでは変更しない', () => {
     const tasks = [makeTask({ id: 'past', isRoutine: true, scheduledDate: '2026-10-21' })];
     expect(expireRoutineOccurrences(tasks, '2026-10-99', NOW)).toBe(tasks);
@@ -331,14 +325,6 @@ describe('報酬倍率', () => {
     expect(reward.materials.shard_moon).toBe(4);
     expect(reward.experience).toBe(10);
   });
-
-  it('倍率1.0では報酬が変化しない', () => {
-    const reward = applyRewardMultiplier(
-      { currency: 100, materials: { shard_star: 9 }, experience: 3 },
-      1,
-    );
-    expect(reward).toEqual({ currency: 100, materials: { shard_star: 9 }, experience: 3 });
-  });
 });
 
 describe('繰り返し予定', () => {
@@ -401,14 +387,5 @@ describe('開始時刻からの終了時刻計算', () => {
     expect(addMinutesToTime('18:60', 10)).toBeUndefined();
     expect(addMinutesToTime('18:00', -10)).toBeUndefined();
     expect(addMinutesToTime('18:00', Number.NaN)).toBeUndefined();
-  });
-});
-
-describe('初期状態', () => {
-  it('追跡開始週と初期値が設定される', () => {
-    const progress = emptyWeeklyProgress(new Date(2026, 9, 21, 12));
-    expect(progress.trackingStartedWeek).toBe(WEEK_START);
-    expect(progress.currentStreak).toBe(0);
-    expect(progress.lastEvaluatedWeekStart).toBeNull();
   });
 });

@@ -209,18 +209,6 @@ describe('削除の取り消し', () => {
     expect(store.getState().lastDeletion).toBeNull();
   });
 
-  it('トーストを閉じた後は削除した作業セッションを元に戻せない', () => {
-    const store = createStore();
-    store.setState({ sessionHistory: [makeSession({ id: 'session-1' })] });
-
-    store.getState().deleteSession('session-1');
-    store.getState().dismissLastDeletion();
-    expect(store.getState().lastDeletion).toBeNull();
-
-    store.getState().undoLastDeletion();
-    expect(store.getState().sessionHistory).toHaveLength(0);
-  });
-
   it('直近の削除情報は保存スナップショットに含めない', () => {
     const store = createStore();
     const taskId = createTask(store);

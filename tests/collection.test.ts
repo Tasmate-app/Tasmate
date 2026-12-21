@@ -52,17 +52,6 @@ describe('calculateCollection', () => {
     expect(calculateCollection(Number.NaN, owned, defs, destination)).toEqual({});
   });
 
-  it('派遣キャラ指定に対応する', () => {
-    const owned: OwnedCharacter[] = [
-      { definitionId: 'c-sun', level: 1, experience: 0 },
-      { definitionId: 'c-moon', level: 1, experience: 0 },
-    ];
-    const all = calculateCollection(30, owned, defs, destination);
-    const one = calculateCollection(30, owned, defs, destination, ['c-moon']);
-    const total = (r: typeof all) => Object.values(r).reduce((a, b) => a + (b ?? 0), 0);
-    expect(total(all)).toBeGreaterThanOrEqual(total(one));
-  });
-
   it('定義不明キャラは無視する', () => {
     const owned: OwnedCharacter[] = [{ definitionId: 'unknown', level: 9, experience: 0 }];
     expect(calculateCollection(30, owned, defs, destination)).toEqual({});

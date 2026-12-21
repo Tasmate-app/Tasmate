@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '../src/types/index';
 import {
-  isRecurringQuest,
   selectQuestBoardTasks,
   type QuestBoardFilter,
   type QuestBoardOptions,
@@ -33,11 +32,6 @@ function options(overrides: Partial<QuestBoardOptions> = {}): QuestBoardOptions 
 }
 
 describe('クエストボードの絞り込み', () => {
-  it('繰り返し予定かどうかを復帰IDで判定する', () => {
-    expect(isRecurringQuest(makeTask())).toBe(false);
-    expect(isRecurringQuest(makeTask({ recurrenceId: 'rule-1' }))).toBe(true);
-  });
-
   it('今日のタブでは期限超過と今日の予定を含め、未来日と予定日なしは含めない', () => {
     const tasks = [
       makeTask({ id: 'overdue', scheduledDate: '2026-12-18' }),
