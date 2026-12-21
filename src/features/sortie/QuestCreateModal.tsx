@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
+import { toDateKey } from '../../domain/weekly';
 import { useAppStore } from '../../stores/appStore';
 import type { TimerMode } from '../../types/index';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
@@ -16,10 +17,17 @@ interface QuestCreateModalProps {
   open: boolean;
   onClose: () => void;
   onCreated?: () => void;
+  /** 予定日の初期値。未指定なら今日 */
+  initialDate?: string;
 }
 
 /** クエスト（タスク）作成モーダル。一覧とは独立したパネルで表示する */
-export function QuestCreateModal({ open, onClose, onCreated }: QuestCreateModalProps) {
+export function QuestCreateModal({
+  open,
+  onClose,
+  onCreated,
+  initialDate,
+}: QuestCreateModalProps) {
   const createTask = useAppStore((s) => s.createTask);
   const categories = useAppStore((s) => s.categories);
   const [title, setTitle] = useState('');
@@ -29,15 +37,19 @@ export function QuestCreateModal({ open, onClose, onCreated }: QuestCreateModalP
   );
   const [estimatedMinutes, setEstimatedMinutes] = useState(25);
   const [timerMode, setTimerMode] = useState<TimerMode>('estimate');
+  const [scheduledDate, setScheduledDate] = useState(
+    () => initialDate ?? toDateKey(new Date()),
+  );
 
   useEffect(() => {
     if (!open) return;
+    setScheduledDate(initialDate ?? toDateKey(new Date()));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, onClose, initialDate]);
 
   if (!open) return null;
 
@@ -52,6 +64,7 @@ export function QuestCreateModal({ open, onClose, onCreated }: QuestCreateModalP
       subCategoryId: selection.subCategoryId === '' ? undefined : selection.subCategoryId,
       estimatedMinutes: timerMode === 'stopwatch' ? 0 : estimatedMinutes,
       timerMode: timerMode === 'stopwatch' ? 'stopwatch' : undefined,
+      scheduledDate: scheduledDate === '' ? undefined : scheduledDate,
     });
     setTitle('');
     setDescription('');
@@ -99,6 +112,14 @@ export function QuestCreateModal({ open, onClose, onCreated }: QuestCreateModalP
             />
           </Field>
           <CategorySelectFields idPrefix="quest" value={selection} onChange={setSelection} />
+          <Field label="予定日" htmlFor="quest-date">
+            <TextInput
+              id="quest-date"
+              type="date"
+              value={scheduledDate}
+              onChange={(e) => setScheduledDate(e.target.value)}
+            />
+          </Field>
           <SegmentedControl
             label="計測方式"
             options={TIMER_MODE_OPTIONS}

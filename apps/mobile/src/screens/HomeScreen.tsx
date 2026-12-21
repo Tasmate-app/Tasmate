@@ -15,19 +15,16 @@ import { useMobileAppStore } from '../stores/appStore';
 import { ActiveRestPanel } from '../features/sortie/ActiveRestPanel';
 import { ActiveSortiePanel } from '../features/sortie/ActiveSortiePanel';
 import { InterruptedQuestPanel } from '../features/sortie/InterruptedQuestPanel';
+import { QuestBoardPanel } from '../features/sortie/QuestBoardPanel';
 import { RewardResultPanel } from '../features/sortie/RewardResultPanel';
 import { SortieSetupModal } from '../features/sortie/SortieSetupModal';
 import { StopwatchStartModal } from '../features/sortie/StopwatchStartModal';
 import { TaskEditorModal } from '../features/sortie/TaskEditorModal';
 import { useNow } from '../hooks/useNow';
-import { categoryColor, taskScheduleLabel, taskTimeLabel } from '../lib/taskMeta';
+import { taskScheduleLabel, taskTimeLabel } from '../lib/taskMeta';
 import {
-  Badge,
-  EmptyState,
   GameButton,
-  Panel,
   ProgressBar,
-  QuestCard,
   ScreenBackground,
   ScreenHeader,
   screenContent,
@@ -253,61 +250,12 @@ export function HomeScreen() {
                 </View>
               )}
 
-              <Panel
-                title="クエストボード"
-                eyebrow="QUEST BOARD"
-                subtitle="未完了のクエストを選んで出撃準備へ。集中した時間が報酬になります。"
-                tone="primary"
-                right={
-                  <GameButton
-                    label="＋ 追加"
-                    size="sm"
-                    variant="ghost"
-                    onPress={() => openNewTask(todayKey)}
-                  />
-                }
-              >
-                <View style={styles.boardHead}>
-                  <View style={styles.boardCount}>
-                    <Text style={styles.boardCountValue}>{plannedTasks.length}</Text>
-                    <Text style={styles.boardCountUnit}>件のクエスト</Text>
-                  </View>
-                  <Badge label="出撃可能" tone="primary" />
-                </View>
-                {plannedTasks.length === 0 ? (
-                  <EmptyState message="開始できるクエストがありません。新しいクエストを作成してください。" />
-                ) : (
-                  <View style={styles.questList}>
-                    {plannedTasks.map((task) => {
-                      const dateKey = taskScheduledDateKey(task);
-                      const isToday = dateKey === todayKey;
-                      const overdue = dateKey !== undefined && dateKey < todayKey;
-                      return (
-                        <QuestCard
-                          key={task.id}
-                          title={task.title}
-                          category={task.category}
-                          categoryColor={categoryColor(task.category)}
-                          schedule={taskScheduleLabel(task)}
-                          time={taskTimeLabel(task)}
-                          estimatedMinutes={task.estimatedMinutes}
-                          timerMode={task.timerMode}
-                          description={task.description}
-                          badges={[
-                            ...(isToday ? [{ label: '今日', tone: 'primary' as const }] : []),
-                            ...(overdue
-                              ? [{ label: '期限超過', tone: 'warning' as const }]
-                              : []),
-                          ]}
-                          onPress={() => openEditTask(task)}
-                          onStart={() => setSetupTaskId(task.id)}
-                        />
-                      );
-                    })}
-                  </View>
-                )}
-              </Panel>
-
+              <QuestBoardPanel
+                todayKey={todayKey}
+                onEditTask={openEditTask}
+                onStartTask={(task) => setSetupTaskId(task.id)}
+                onCreateTask={openNewTask}
+              />
             </>
           )}
         </ScrollView>
@@ -672,37 +620,5 @@ const styles = StyleSheet.create({
   },
   nextMissionAction: {
     minWidth: 86,
-  },
-  boardHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  boardCount: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 3,
-    backgroundColor: colors.primaryPale,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  boardCountValue: {
-    color: colors.primaryDark,
-    fontSize: fontSize.lg,
-    fontWeight: '900',
-    fontVariant: ['tabular-nums'],
-  },
-  boardCountUnit: {
-    color: colors.textMuted,
-    fontSize: 9,
-    fontWeight: '800',
-  },
-  questList: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
   },
 });
