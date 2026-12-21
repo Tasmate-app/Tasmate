@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CharacterEmblem } from '../../components/game/CharacterEmblem';
 import { Button } from '../../components/ui/Button';
 import { Field, TextInput } from '../../components/ui/Field';
 import { CHARACTER_DEFINITIONS } from '../../data/seed';
@@ -87,9 +88,7 @@ export function RestPrompt({ rewardId }: RestPromptProps) {
   return (
     <section className="rest-prompt" aria-label="休憩の提案">
       <div className="rest-prompt__speech">
-        <span className="rest-prompt__avatar" aria-hidden="true">
-          {character.name.slice(0, 1)}
-        </span>
+        <CharacterEmblem attribute={character.attribute} size={44} />
         <div>
           <p className="rest-prompt__title">{character.name}からの提案</p>
           <p className="rest-prompt__message">

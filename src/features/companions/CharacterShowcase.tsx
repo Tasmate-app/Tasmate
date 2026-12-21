@@ -1,5 +1,6 @@
 import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import type { CharacterDefinition, OwnedCharacter } from '../../types/index';
+import { CharacterPortrait } from './CharacterPortrait';
 import { attributeClass, attributeGlyph } from './characterVisual';
 
 interface CharacterShowcaseProps {
@@ -17,13 +18,10 @@ export function CharacterShowcase({ definition, owned }: CharacterShowcaseProps)
     );
   }
 
-  const initial = definition.name !== '' ? definition.name.slice(0, 1) : '？';
-
   return (
     <section className={`companion-showcase ${attributeClass(definition.attribute)}`} aria-label={`${definition.name}の表示`}>
       <div className="companion-showcase__figure" aria-hidden="true">
-        <span className="companion-showcase__glyph">{attributeGlyph(definition.attribute)}</span>
-        <span className="companion-showcase__initial">{initial}</span>
+        <CharacterPortrait attribute={definition.attribute} size={200} level={owned.level} selected />
       </div>
       <div className="companion-showcase__caption">
         <p className="companion-showcase__attr">

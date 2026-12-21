@@ -1788,21 +1788,6 @@ h3 {
   background: var(--attr);
 }
 
-.party-slot__avatar {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  font-weight: 900;
-  color: #fff;
-  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 45%), transparent 60%), var(--attr);
-  text-shadow: 0 1px 3px rgb(15 23 42 / 35%);
-}
-
 .party-slot__body {
   display: flex;
   flex-direction: column;
@@ -1897,30 +1882,6 @@ h3 {
   border-color: var(--color-primary);
   background: linear-gradient(150deg, var(--color-primary-pale), var(--color-surface));
   box-shadow: 0 0 0 2px var(--color-primary-soft), var(--shadow-card);
-}
-
-.party-card__avatar {
-  position: relative;
-  flex: none;
-  width: 54px;
-  height: 54px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  font-weight: 900;
-  color: #fff;
-  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 45%), transparent 60%), var(--attr);
-  text-shadow: 0 1px 4px rgb(15 23 42 / 35%);
-}
-
-.party-card__glyph {
-  position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-size: 0.75rem;
-  filter: drop-shadow(0 1px 2px rgb(15 23 42 / 35%));
 }
 
 .party-card__body {
@@ -2063,20 +2024,6 @@ h3 {
   box-shadow: 0 0 0 2px var(--color-primary-soft), var(--shadow-card);
 }
 
-.companion-thumb__avatar {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: #fff;
-  background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / 40%), transparent 60%), var(--attr);
-}
-
 .companion-thumb__info {
   display: flex;
   flex-direction: column;
@@ -2114,31 +2061,9 @@ h3 {
 }
 
 .companion-showcase__figure {
-  position: relative;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 85%), transparent 55%), var(--attr);
-  box-shadow: var(--shadow-floating), 0 0 0 6px rgb(255 255 255 / 70%);
-}
-
-.companion-showcase__glyph {
-  position: absolute;
-  top: 12px;
-  right: 18px;
-  font-size: 1.6rem;
-  filter: drop-shadow(0 1px 2px rgb(15 23 42 / 30%));
-}
-
-.companion-showcase__initial {
-  font-size: 4.5rem;
-  font-weight: 900;
-  color: #fff;
-  text-shadow: 0 2px 8px rgb(15 23 42 / 35%);
-  line-height: 1;
 }
 
 .companion-showcase__caption {
@@ -3405,21 +3330,6 @@ h3 {
   margin-bottom: var(--space-sm);
 }
 
-.rest-prompt__avatar {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: #fff;
-  background: linear-gradient(150deg, var(--color-sky), var(--color-primary));
-  box-shadow: var(--shadow-glow);
-}
-
 .rest-prompt__title {
   margin: 0 0 2px;
   font-weight: 900;
@@ -3492,12 +3402,6 @@ h3 {
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-floating);
   animation: modal-pop 240ms var(--ease-pop) both;
-}
-
-.support-toast__avatar {
-  width: 40px;
-  height: 40px;
-  font-size: 1.05rem;
 }
 
 .support-toast__body {
@@ -3600,6 +3504,307 @@ h3 {
 
 .undo-toast__close:hover {
   background: var(--color-surface-alt);
+}
+
+/* ------------------------------------------------------------------ */
+/* キャラクターアイコン・ポートレート                                  */
+/* ------------------------------------------------------------------ */
+
+.character-emblem {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--emblem-size);
+  height: var(--emblem-size);
+  padding: var(--emblem-ring);
+  border: 2px solid var(--emblem-color);
+  border-radius: 50%;
+  background: var(--emblem-soft);
+}
+
+.character-emblem.is-selected {
+  border-width: 3px;
+  box-shadow: var(--shadow-card);
+}
+
+.character-emblem__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--emblem-inner-border);
+  border-radius: 50%;
+  background: var(--emblem-surface);
+}
+
+.character-emblem__glyph {
+  color: var(--emblem-color);
+  font-size: calc(var(--emblem-size) * 0.4);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.character-emblem__spark {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emblem-color);
+  opacity: 0.75;
+}
+
+.character-emblem__level {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border: 1px solid var(--emblem-color);
+  border-radius: var(--radius-pill);
+  background: var(--emblem-surface);
+  color: var(--emblem-deep);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.character-portrait {
+  position: relative;
+  flex: none;
+  width: var(--portrait-size);
+  height: calc(var(--portrait-size) * 1.08);
+}
+
+.character-portrait.is-selected {
+  filter: drop-shadow(0 10px 14px rgb(13 74 112 / 18%));
+}
+
+.character-portrait__halo,
+.character-portrait__halo-inner,
+.character-portrait__floor,
+.character-portrait__hair-back,
+.character-portrait__head,
+.character-portrait__fringe,
+.character-portrait__side-hair,
+.character-portrait__spark,
+.character-portrait__level {
+  position: absolute;
+}
+
+.character-portrait__halo {
+  left: calc(var(--portrait-size) * 0.15);
+  top: calc(var(--portrait-size) * 0.04);
+  width: calc(var(--portrait-size) * 0.7);
+  height: calc(var(--portrait-size) * 0.7);
+  border: 2px solid var(--portrait-halo-border);
+  border-radius: 50%;
+  background: var(--portrait-halo-bg);
+}
+
+.character-portrait__halo-inner {
+  left: calc(var(--portrait-size) * 0.235);
+  top: calc(var(--portrait-size) * 0.125);
+  width: calc(var(--portrait-size) * 0.53);
+  height: calc(var(--portrait-size) * 0.53);
+  border: 1px solid var(--portrait-halo-inner-border);
+  border-radius: 50%;
+}
+
+.character-portrait__floor {
+  left: calc(var(--portrait-size) * 0.22);
+  bottom: calc(var(--portrait-size) * 0.015);
+  width: calc(var(--portrait-size) * 0.56);
+  height: calc(var(--portrait-size) * 0.11);
+  border-radius: 50%;
+  background: var(--portrait-floor);
+}
+
+.character-portrait__body {
+  position: absolute;
+  left: calc(var(--portrait-size) * 0.24);
+  top: calc(var(--portrait-size) * 0.47);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--portrait-size) * 0.52);
+  height: calc(var(--portrait-size) * 0.43);
+  border: 2px solid var(--portrait-body-border);
+  border-radius: calc(var(--portrait-size) * 0.26) calc(var(--portrait-size) * 0.26)
+    calc(var(--portrait-size) * 0.12) calc(var(--portrait-size) * 0.12);
+  background: var(--portrait-soft);
+  overflow: hidden;
+}
+
+.character-portrait__collar {
+  position: absolute;
+  top: 0;
+  width: calc(var(--portrait-size) * 0.2);
+  height: calc(var(--portrait-size) * 0.1);
+  border: 1px solid var(--portrait-collar-border);
+  border-radius: 0 0 calc(var(--portrait-size) * 0.08) calc(var(--portrait-size) * 0.08);
+  background: var(--portrait-surface);
+}
+
+.character-portrait__body-line {
+  position: absolute;
+  top: calc(var(--portrait-size) * 0.16);
+  width: calc(var(--portrait-size) * 0.1);
+  height: calc(var(--portrait-size) * 0.26);
+  border-radius: calc(var(--portrait-size) * 0.05);
+  background: var(--portrait-body-line);
+}
+
+.character-portrait__hair-back {
+  left: calc(var(--portrait-size) * 0.315);
+  top: calc(var(--portrait-size) * 0.17);
+  width: calc(var(--portrait-size) * 0.37);
+  height: calc(var(--portrait-size) * 0.37);
+  border-radius: 50%;
+  background: var(--portrait-color);
+}
+
+.character-portrait__head {
+  left: calc(var(--portrait-size) * 0.33);
+  top: calc(var(--portrait-size) * 0.25);
+  width: calc(var(--portrait-size) * 0.34);
+  height: calc(var(--portrait-size) * 0.33);
+  border: 2px solid var(--portrait-head-border);
+  border-radius: 50%;
+  background: #ffe4d2;
+}
+
+.character-portrait__eye,
+.character-portrait__blush,
+.character-portrait__mouth {
+  position: absolute;
+  border-radius: var(--radius-pill);
+}
+
+.character-portrait__eye {
+  top: calc(var(--portrait-size) * 0.15);
+  width: max(2px, calc(var(--portrait-size) * 0.028));
+  height: max(2px, calc(var(--portrait-size) * 0.055));
+  background: #243b5a;
+}
+
+.character-portrait__eye--left {
+  left: calc(var(--portrait-size) * 0.085);
+}
+
+.character-portrait__eye--right {
+  right: calc(var(--portrait-size) * 0.085);
+}
+
+.character-portrait__blush {
+  top: calc(var(--portrait-size) * 0.205);
+  width: max(2px, calc(var(--portrait-size) * 0.045));
+  height: max(2px, calc(var(--portrait-size) * 0.022));
+  background: rgb(255 127 180 / 45%);
+}
+
+.character-portrait__blush--left {
+  left: calc(var(--portrait-size) * 0.055);
+}
+
+.character-portrait__blush--right {
+  right: calc(var(--portrait-size) * 0.055);
+}
+
+.character-portrait__mouth {
+  left: calc(var(--portrait-size) * 0.155);
+  top: calc(var(--portrait-size) * 0.235);
+  width: max(2px, calc(var(--portrait-size) * 0.04));
+  height: max(2px, calc(var(--portrait-size) * 0.013));
+  background: #d4768c;
+}
+
+.character-portrait__fringe {
+  left: calc(var(--portrait-size) * 0.31);
+  top: calc(var(--portrait-size) * 0.205);
+  width: calc(var(--portrait-size) * 0.38);
+  height: calc(var(--portrait-size) * 0.16);
+  border-radius: calc(var(--portrait-size) * 0.19) calc(var(--portrait-size) * 0.19)
+    calc(var(--portrait-size) * 0.06) calc(var(--portrait-size) * 0.06);
+  background: var(--portrait-color);
+}
+
+.character-portrait__side-hair {
+  top: calc(var(--portrait-size) * 0.285);
+  width: calc(var(--portrait-size) * 0.06);
+  height: calc(var(--portrait-size) * 0.22);
+  border-radius: calc(var(--portrait-size) * 0.03);
+  background: var(--portrait-color);
+}
+
+.character-portrait__side-hair--left {
+  left: calc(var(--portrait-size) * 0.295);
+}
+
+.character-portrait__side-hair--right {
+  right: calc(var(--portrait-size) * 0.295);
+}
+
+.character-portrait__crest {
+  position: absolute;
+  right: calc(var(--portrait-size) * 0.14);
+  top: calc(var(--portrait-size) * 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--portrait-size) * 0.16);
+  height: calc(var(--portrait-size) * 0.16);
+  border: 1px solid var(--portrait-crest-border);
+  border-radius: 50%;
+  background: var(--portrait-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.character-portrait__crest-glyph {
+  color: var(--portrait-deep);
+  font-size: calc(var(--portrait-size) * 0.075);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.character-portrait__spark {
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.character-portrait__spark--left {
+  left: calc(var(--portrait-size) * 0.13);
+  top: calc(var(--portrait-size) * 0.31);
+  width: max(2px, calc(var(--portrait-size) * 0.035));
+  height: max(2px, calc(var(--portrait-size) * 0.035));
+  background: var(--portrait-color);
+}
+
+.character-portrait__spark--right {
+  right: calc(var(--portrait-size) * 0.12);
+  top: calc(var(--portrait-size) * 0.16);
+  width: max(2px, calc(var(--portrait-size) * 0.045));
+  height: max(2px, calc(var(--portrait-size) * 0.045));
+  background: var(--portrait-gold);
+}
+
+.character-portrait__level {
+  left: calc(var(--portrait-size) * 0.36);
+  bottom: 0;
+  padding: 1px 8px;
+  border: 1px solid var(--portrait-color);
+  border-radius: var(--radius-pill);
+  background: var(--portrait-surface);
+  color: var(--portrait-deep);
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------ */

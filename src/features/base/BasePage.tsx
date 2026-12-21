@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CharacterEmblem } from '../../components/game/CharacterEmblem';
 import { RoomScene } from '../../game3d/RoomScene';
 import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import { formatFacilityProduction } from '../../domain/facility';
@@ -7,7 +8,7 @@ import { CHARACTER_DEFINITIONS, FACILITY_DEFINITIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
 import { CharacterPanel } from '../house/CharacterPanel';
 import { FacilityPanel } from '../house/FacilityPanel';
-import { attributeClass, attributeGlyph } from '../companions/characterVisual';
+import { attributeGlyph } from '../companions/characterVisual';
 
 /** 拠点（3Dシェアハウスと住人・施設の閲覧） */
 export function BasePage() {
@@ -80,12 +81,7 @@ export function BasePage() {
           {selectedCharacter !== null && selectedCharacterDef !== null && (
             <section className="ctx-panel" aria-label={`${selectedCharacterDef.name}の操作`}>
               <div className="ctx-panel__head">
-                <span
-                  className={`unit-avatar ${attributeClass(selectedCharacterDef.attribute)}`}
-                  aria-hidden="true"
-                >
-                  {selectedCharacterDef.name.slice(0, 1)}
-                </span>
+                <CharacterEmblem attribute={selectedCharacterDef.attribute} size={44} />
                 <div>
                   <p className="ctx-panel__title">
                     {selectedCharacterDef.name}{' '}

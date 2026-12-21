@@ -1,10 +1,11 @@
 import { planLevelUp } from '@tasmate/core';
+import { CharacterEmblem } from '../../components/game/CharacterEmblem';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import { CHARACTER_DEFINITIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
-import { attributeClass, attributeGlyph } from '../companions/characterVisual';
+import { attributeGlyph } from '../companions/characterVisual';
 
 /** 仲間一覧・レベルアップ（ホームの簡易操作用） */
 export function CharacterPanel() {
@@ -25,15 +26,9 @@ export function CharacterPanel() {
           const atMaxLevel = c.level >= levelPlan.maxLevel;
           const canLevelUp = levelPlan.canLevelUp;
           const expPercent = need > 0 ? Math.min(100, Math.round((c.experience / need) * 100)) : 0;
-          const initial = def?.name !== undefined && def.name !== '' ? def.name.slice(0, 1) : '？';
           return (
             <li key={c.definitionId} className="list-item unit-row">
-              <span
-                className={`unit-avatar ${attributeClass(def?.attribute ?? 'none')}`}
-                aria-hidden="true"
-              >
-                {initial}
-              </span>
+              <CharacterEmblem attribute={def?.attribute ?? 'none'} size={44} />
               <div className="unit-body">
                 <div className="list-item__title">
                   {def?.name ?? c.definitionId}{' '}
