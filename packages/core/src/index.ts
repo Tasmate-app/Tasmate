@@ -12,6 +12,7 @@ export * from './categories';
 export { inferCategoryCrystalType } from '@tasmate/task-evaluation';
 export * from './analytics';
 export * from './weekly';
+export * from './questBoard';
 export * from './notifications';
 export * from './recurrence';
 export * from './seed';
