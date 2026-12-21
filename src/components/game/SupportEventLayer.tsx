@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
+import { CharacterEmblem } from '../../components/game/CharacterEmblem';
 import { CHARACTER_DEFINITIONS } from '../../data/seed';
 import { isRestDue } from '../../domain/rest';
-import { attributeClass } from '../../features/companions/characterVisual';
 import { useNow } from '../../hooks/useNow';
 import { useAppStore } from '../../stores/appStore';
 
@@ -52,12 +52,7 @@ export function SupportEventLayer() {
 
   return (
     <aside className="support-toast" role="status" aria-live="polite" aria-label="キャラクターからの応援">
-      <span
-        className={`support-toast__avatar unit-avatar ${attributeClass(character.attribute)}`}
-        aria-hidden="true"
-      >
-        {character.name.slice(0, 1)}
-      </span>
+      <CharacterEmblem attribute={character.attribute} size={40} />
       <div className="support-toast__body">
         <p className="support-toast__title">
           {character.name} / {kindLabel}

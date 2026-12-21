@@ -1,3 +1,4 @@
+import { CharacterEmblem } from '../../components/game/CharacterEmblem';
 import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import { CHARACTER_DEFINITIONS } from '../../data/seed';
 import type { OwnedCharacter } from '../../types/index';
@@ -16,18 +17,16 @@ export function CharacterSelector({ characters, selectedId, onSelect }: Characte
       {characters.map((c) => {
         const def = CHARACTER_DEFINITIONS.find((d) => d.id === c.definitionId);
         const selected = c.definitionId === selectedId;
-        const initial = def?.name !== undefined && def.name !== '' ? def.name.slice(0, 1) : '？';
+        const attribute = def?.attribute ?? 'none';
         return (
           <button
             key={c.definitionId}
             type="button"
             aria-pressed={selected}
             onClick={() => onSelect(c.definitionId)}
-            className={`companion-thumb${selected ? ' is-selected' : ''} ${attributeClass(def?.attribute ?? 'none')}`}
+            className={`companion-thumb${selected ? ' is-selected' : ''} ${attributeClass(attribute)}`}
           >
-            <span className="companion-thumb__avatar" aria-hidden="true">
-              {initial}
-            </span>
+            <CharacterEmblem attribute={attribute} size={44} selected={selected} />
             <span className="companion-thumb__info">
               <span className="companion-thumb__name">{def?.name ?? c.definitionId}</span>
               <span className="companion-thumb__meta">

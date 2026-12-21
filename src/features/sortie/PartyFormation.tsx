@@ -2,7 +2,8 @@ import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import { characterEfficiency } from '../../domain/collection';
 import { CHARACTER_DEFINITIONS } from '../../data/seed';
 import type { Destination, OwnedCharacter } from '../../types/index';
-import { attributeClass, attributeGlyph } from '../companions/characterVisual';
+import { CharacterEmblem } from '../../components/game/CharacterEmblem';
+import { attributeClass } from '../companions/characterVisual';
 
 interface PartyFormationProps {
   characters: OwnedCharacter[];
@@ -65,21 +66,19 @@ export function PartyFormation({
           selected.map((owned, index) => {
             const definition = CHARACTER_DEFINITIONS.find((d) => d.id === owned.definitionId);
             const name = definition?.name ?? owned.definitionId;
-            const initial = name !== '' ? name.slice(0, 1) : '？';
+            const attribute = definition?.attribute ?? 'none';
             return (
               <button
                 key={owned.definitionId}
                 type="button"
-                className={`party-slot ${attributeClass(definition?.attribute ?? 'none')}`}
+                className={`party-slot ${attributeClass(attribute)}`}
                 onClick={() => onToggle(owned.definitionId)}
                 aria-label={`${name}を編成から外す`}
               >
                 <span className="party-slot__index" aria-hidden="true">
                   {index + 1}
                 </span>
-                <span className="party-slot__avatar" aria-hidden="true">
-                  {initial}
-                </span>
+                <CharacterEmblem attribute={attribute} size={40} />
                 <span className="party-slot__body">
                   <span className="party-slot__name">{name}</span>
                   <span className="party-slot__meta">
@@ -110,7 +109,6 @@ export function PartyFormation({
             const definition = CHARACTER_DEFINITIONS.find((d) => d.id === owned.definitionId);
             const attribute = definition?.attribute ?? 'none';
             const name = definition?.name ?? owned.definitionId;
-            const initial = name !== '' ? name.slice(0, 1) : '？';
             const isSelected = selectedIds.includes(owned.definitionId);
             const hasAffinity = destination.recommendedAttributes.includes(attribute);
             return (
@@ -122,10 +120,7 @@ export function PartyFormation({
                 className={`party-card ${attributeClass(attribute)}${isSelected ? ' is-selected' : ''}`}
                 onClick={() => onToggle(owned.definitionId)}
               >
-                <span className="party-card__avatar" aria-hidden="true">
-                  {initial}
-                  <span className="party-card__glyph">{attributeGlyph(attribute)}</span>
-                </span>
+                <CharacterEmblem attribute={attribute} size={54} selected={isSelected} />
                 <span className="party-card__body">
                   <span className="party-card__name">{name}</span>
                   <span className="party-card__meta">
