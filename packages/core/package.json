@@ -18,6 +18,7 @@
     "./categories": "./src/categories.ts",
     "./analytics": "./src/analytics.ts",
     "./weekly": "./src/weekly.ts",
+    "./questBoard": "./src/questBoard.ts",
     "./recurrence": "./src/recurrence.ts",
     "./seed": "./src/seed.ts",
     "./rewardService": "./src/rewardService.ts",

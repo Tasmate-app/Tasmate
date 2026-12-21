@@ -1,4 +1,5 @@
 import type { Task, TaskStatus } from '@tasmate/types';
+import { taskScheduledDateKey } from '@tasmate/core';
 import { colors } from '../theme/tokens';
 
 export const CATEGORY_OPTIONS = ['勉強', '作業', '運動', '家事', 'その他'] as const;
@@ -35,8 +36,6 @@ export function taskTimeLabel(task: Task): string {
 }
 
 export function taskScheduleLabel(task: Task): string {
-  if (task.scheduledDate !== undefined) {
-    return task.scheduledDate.replaceAll('-', '/');
-  }
-  return '日付未設定';
+  const dateKey = taskScheduledDateKey(task);
+  return dateKey === undefined ? '日付未設定' : dateKey.replaceAll('-', '/');
 }
