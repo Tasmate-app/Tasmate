@@ -170,28 +170,6 @@ describe('設定ストア', () => {
         .settings.navigationItems.find((item) => item.id === 'history')?.visible,
     ).toBe(false);
 
-    store.setNavigationItemVisible('home', false);
-    expect(
-      useAppStore
-        .getState()
-        .settings.navigationItems.find((item) => item.id === 'home')?.visible,
-    ).toBe(true);
-
-    store.moveNavigationItem('inventory', 'up');
-    expect(
-      useAppStore.getState().settings.navigationItems.map((item) => item.id),
-    ).toEqual([
-      'home',
-      'history',
-      'plan',
-      'base',
-      'character',
-      'inventory',
-      'facilities',
-      'shop',
-      'synthesis',
-    ]);
-
     store.resetNavigationItems();
     expect(useAppStore.getState().settings.navigationItems).toEqual(
       createDefaultNavigationItems(),

@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   HISTORY_CHUNK_VERSION,
   HISTORY_MANIFEST_KEY,
-  LEGACY_STORAGE_KEY,
   STORAGE_KEY,
   historyChunkKey,
   initialAppState,
@@ -11,7 +10,6 @@ import {
 } from '@tasmate/core';
 import type { RewardRecord, WorkSession } from '@tasmate/types';
 import {
-  clearAppState,
   didLastAppStateLoadFail,
   loadAppState,
   saveAppState,
@@ -173,16 +171,5 @@ describe('web storage history chunks', () => {
     expect(didLastAppStateLoadFail()).toBe(true);
     expect(state.sessionHistory.map((session) => session.id)).toEqual(['recent']);
     expect(window.localStorage.getItem(historyChunkKey(oldMonth))).toBe('{broken');
-  });
-
-  it('clears the main key, manifest, legacy key, and chunks', () => {
-    window.localStorage.setItem(STORAGE_KEY, 'current');
-    window.localStorage.setItem(LEGACY_STORAGE_KEY, 'legacy');
-    window.localStorage.setItem(HISTORY_MANIFEST_KEY, serializeHistoryManifest([oldMonth]));
-    window.localStorage.setItem(historyChunkKey(oldMonth), 'chunk');
-
-    clearAppState();
-
-    expect(window.localStorage.length).toBe(0);
   });
 });

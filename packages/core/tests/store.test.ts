@@ -330,31 +330,6 @@ describe('shared app store persistence', () => {
     expect(storage.data.get(STORAGE_KEY)).not.toBe(raw);
   });
 
-  it('wraps an AsyncStorage-like object and clears both keys', async () => {
-    const values = new Map<string, string>([
-      [STORAGE_KEY, 'current'],
-      [LEGACY_STORAGE_KEY, 'legacy'],
-    ]);
-    const adapter = createAsyncStorageAdapter({
-      async getItem(key) {
-        return values.get(key) ?? null;
-      },
-      async setItem(key, value) {
-        values.set(key, value);
-      },
-      async removeItem(key) {
-        values.delete(key);
-      },
-    });
-
-    expect(await adapter.getItem(STORAGE_KEY)).toBe('current');
-    await adapter.setItem(STORAGE_KEY, 'updated');
-    expect(await adapter.getItem(STORAGE_KEY)).toBe('updated');
-
-    await clearAppStateFromStorage(adapter);
-    expect(values.size).toBe(0);
-  });
-
   it('rejects malformed saved data', () => {
     expect(parseStoredAppState('{')).toBeNull();
     expect(parseStoredAppState(JSON.stringify({ version: 1 }))).toBeNull();

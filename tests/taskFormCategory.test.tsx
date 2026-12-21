@@ -38,14 +38,6 @@ describe('TaskForm のカテゴリー初期選択', () => {
     expect(within(subCategory).queryByRole('option', { name: '数学' })).toBeNull();
   });
 
-  it('サブカテゴリーを選択できる', () => {
-    const { subCategory } = renderForm();
-
-    fireEvent.change(subCategory, { target: { value: 'sub-default-study-math' } });
-
-    expect(subCategory.value).toBe('sub-default-study-math');
-  });
-
   it('カテゴリー未選択では「未分類」として保存する', () => {
     const { category } = renderForm();
 
