@@ -101,7 +101,9 @@ export function QuestBoard({ view, onChangeView }: QuestBoardProps) {
           <Button variant="secondary" onClick={() => setModalOpen(true)}>
             新しいクエストを作成
           </Button>
-          <Button onClick={() => setStopwatchOpen(true)}>ストップウォッチで開始</Button>
+          <Button variant="secondary" onClick={() => setStopwatchOpen(true)}>
+            ストップウォッチで開始
+          </Button>
         </div>
 
         <div className="quest-board__weeknav">
@@ -119,7 +121,9 @@ export function QuestBoard({ view, onChangeView }: QuestBoardProps) {
           >
             ›
           </Button>
-          <Button onClick={() => changeWeek(weekStartKey(new Date()))}>今週</Button>
+          <Button variant="secondary" onClick={() => changeWeek(weekStartKey(new Date()))}>
+            今週
+          </Button>
           <span className="quest-board__range">{formatWeekRange(view.weekStart)}</span>
         </div>
 

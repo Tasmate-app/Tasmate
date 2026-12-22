@@ -1501,8 +1501,8 @@ h3 {
 
 .home-overview {
   display: grid;
-  gap: var(--space-lg);
-  padding: var(--space-lg) var(--space-xl);
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -1511,76 +1511,44 @@ h3 {
 
 .home-overview__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
+}
+
+.home-overview__heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
 .home-overview__head h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .home-overview__range {
-  margin: var(--space-xxs) 0 0;
+  margin: 0;
   font-size: 0.82rem;
   color: var(--color-text-muted);
 }
 
-.home-week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-xs);
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.home-overview__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
-.home-week__day {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-xxs);
-  padding: var(--space-sm) var(--space-xxs);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-muted);
-  text-align: center;
-}
-
-.home-week__label {
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
-}
-
-.home-week__day strong {
-  font-size: 1rem;
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.home-week__count {
-  font-size: 0.68rem;
-  color: var(--color-text-subtle);
-  font-variant-numeric: tabular-nums;
-}
-
-.home-week__day.is-today {
-  background: var(--color-surface-alt);
-  box-shadow: inset 0 0 0 1px var(--color-border-strong);
-}
-
-.home-week__day.is-today .home-week__label {
-  color: var(--color-text);
-  font-weight: 700;
-}
-
-.home-week__day.is-done .home-week__count {
-  color: var(--color-success);
+.home-overview__link {
+  font-size: 0.82rem;
+  font-weight: 800;
 }
 
 .home-overview__progress {
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
 }
 
 .home-overview__numbers {
@@ -1602,7 +1570,7 @@ h3 {
 }
 
 .home-overview__rate {
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1610,36 +1578,6 @@ h3 {
   margin: 0;
   font-size: 0.84rem;
   color: var(--color-text-muted);
-}
-
-.next-quest {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(120deg, var(--color-surface) 0%, var(--color-surface-muted) 100%);
-}
-
-.next-quest__body {
-  min-width: 0;
-}
-
-.next-quest__label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--color-text-muted);
-}
-
-.next-quest h2 {
-  margin: var(--space-xs) 0 var(--space-xxs);
-  font-size: 1.1rem;
 }
 
 .quest-board__weeknav {
@@ -3968,7 +3906,7 @@ h3 {
 
   .home-overview {
     padding: var(--space-md) var(--space-lg);
-    gap: var(--space-md);
+    gap: var(--space-sm);
   }
 
   .game-hud {
