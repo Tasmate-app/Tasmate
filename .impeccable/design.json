@@ -1,0 +1,934 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T02:39:37.668Z",
+  "title": "Design System: Tasmate",
+  "extensions": {
+    "colorMeta": {
+      "sky-current": {
+        "role": "primary",
+        "displayName": "Sky Current",
+        "canonical": "#1aa3df",
+        "tonalRamp": [
+          "#001337",
+          "#002f5f",
+          "#004e85",
+          "#006ea7",
+          "#0090ca",
+          "#49b1e7",
+          "#85d3ff",
+          "#baf4ff"
+        ]
+      },
+      "harbor-blue": {
+        "role": "primary",
+        "displayName": "Harbor Blue",
+        "canonical": "#0b76a8",
+        "tonalRamp": [
+          "#001332",
+          "#002f58",
+          "#004d7c",
+          "#006d9e",
+          "#318ec1",
+          "#62afde",
+          "#94d0f8",
+          "#c4f2ff"
+        ]
+      },
+      "deep-harbor": {
+        "role": "primary",
+        "displayName": "Deep Harbor",
+        "canonical": "#064e70",
+        "tonalRamp": [
+          "#001429",
+          "#002f4c",
+          "#044d6f",
+          "#2e6c8f",
+          "#4f8cb1",
+          "#77adcf",
+          "#a3ceeb",
+          "#cff1ff"
+        ]
+      },
+      "sky-mist": {
+        "role": "primary",
+        "displayName": "Sky Mist",
+        "canonical": "#c9efff",
+        "tonalRamp": [
+          "#00141d",
+          "#112f3a",
+          "#2b4c59",
+          "#486b78",
+          "#678b99",
+          "#8babb9",
+          "#b2cdd8",
+          "#dbeff8"
+        ]
+      },
+      "pale-sky": {
+        "role": "primary",
+        "displayName": "Pale Sky",
+        "canonical": "#e8f9ff",
+        "tonalRamp": [
+          "#0a1316",
+          "#212d31",
+          "#3c4a4e",
+          "#59686d",
+          "#78878d",
+          "#9aa8ad",
+          "#becace",
+          "#e4edf0"
+        ]
+      },
+      "mint-breeze": {
+        "role": "secondary",
+        "displayName": "Mint Breeze",
+        "canonical": "#25c6b3",
+        "tonalRamp": [
+          "#001c15",
+          "#003b30",
+          "#005b4d",
+          "#007b6b",
+          "#009c8b",
+          "#3bbcab",
+          "#7fdccd",
+          "#b7fbef"
+        ]
+      },
+      "mint-mist": {
+        "role": "secondary",
+        "displayName": "Mint Mist",
+        "canonical": "#d6fbf3",
+        "tonalRamp": [
+          "#021612",
+          "#14312c",
+          "#2e4e48",
+          "#4c6d66",
+          "#6b8d86",
+          "#8eada7",
+          "#b5cec9",
+          "#dcf0ec"
+        ]
+      },
+      "twilight-violet": {
+        "role": "tertiary",
+        "displayName": "Twilight Violet",
+        "canonical": "#8b7cff",
+        "tonalRamp": [
+          "#15004a",
+          "#2c0079",
+          "#4526a4",
+          "#604ac9",
+          "#7d6dee",
+          "#9d93ff",
+          "#bfbbff",
+          "#e4e2ff"
+        ]
+      },
+      "violet-mist": {
+        "role": "tertiary",
+        "displayName": "Violet Mist",
+        "canonical": "#ece8ff",
+        "tonalRamp": [
+          "#12101b",
+          "#2b2838",
+          "#474456",
+          "#656275",
+          "#858196",
+          "#a6a3b6",
+          "#c8c5d5",
+          "#ebe9f6"
+        ]
+      },
+      "sunlit-gold": {
+        "role": "tertiary",
+        "displayName": "Sunlit Gold",
+        "canonical": "#ffc247",
+        "tonalRamp": [
+          "#280400",
+          "#4b1c00",
+          "#6e3800",
+          "#8f5700",
+          "#b27800",
+          "#d09c2d",
+          "#ecc173",
+          "#ffe6ac"
+        ]
+      },
+      "sunlit-cream": {
+        "role": "tertiary",
+        "displayName": "Sunlit Cream",
+        "canonical": "#fff4d2",
+        "tonalRamp": [
+          "#171101",
+          "#322a11",
+          "#504629",
+          "#6e6447",
+          "#8e8465",
+          "#aea589",
+          "#cfc8b0",
+          "#f1ebd9"
+        ]
+      },
+      "sunset-orange": {
+        "role": "tertiary",
+        "displayName": "Sunset Orange",
+        "canonical": "#ff9b5a",
+        "tonalRamp": [
+          "#310000",
+          "#580400",
+          "#7e2500",
+          "#a24600",
+          "#c66720",
+          "#e48d54",
+          "#feb588",
+          "#ffddbb"
+        ]
+      },
+      "blossom-pink": {
+        "role": "tertiary",
+        "displayName": "Blossom Pink",
+        "canonical": "#ff7fb4",
+        "tonalRamp": [
+          "#330014",
+          "#5c002e",
+          "#83004a",
+          "#a82f68",
+          "#cd5288",
+          "#ec7ba9",
+          "#ffa7cb",
+          "#ffd3ed"
+        ]
+      },
+      "cloud-wash": {
+        "role": "neutral",
+        "displayName": "Cloud Wash",
+        "canonical": "#e7f5ff",
+        "tonalRamp": [
+          "#0c1317",
+          "#232c33",
+          "#3d4951",
+          "#5b676f",
+          "#7a868f",
+          "#9ca7b0",
+          "#c0c9d0",
+          "#e5ecf2"
+        ]
+      },
+      "sky-wash": {
+        "role": "neutral",
+        "displayName": "Sky Wash",
+        "canonical": "#cfeaff",
+        "tonalRamp": [
+          "#05131e",
+          "#1a2d3c",
+          "#334a5b",
+          "#50687a",
+          "#6f889b",
+          "#92a9bb",
+          "#b8cbd9",
+          "#dfedf9"
+        ]
+      },
+      "cloud-white": {
+        "role": "neutral",
+        "displayName": "Cloud White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#121212",
+          "#2b2b2b",
+          "#474747",
+          "#656565",
+          "#848484",
+          "#a5a5a5",
+          "#c8c8c8",
+          "#ebebeb"
+        ]
+      },
+      "foam-white": {
+        "role": "neutral",
+        "displayName": "Foam White",
+        "canonical": "#f0faff",
+        "tonalRamp": [
+          "#0d1215",
+          "#252c30",
+          "#40484c",
+          "#5e666b",
+          "#7d868b",
+          "#9fa7ab",
+          "#c2c9cc",
+          "#e7ecef"
+        ]
+      },
+      "ice-blue": {
+        "role": "neutral",
+        "displayName": "Ice Blue",
+        "canonical": "#ddf3ff",
+        "tonalRamp": [
+          "#081319",
+          "#1e2d36",
+          "#384a54",
+          "#556872",
+          "#748893",
+          "#96a9b3",
+          "#bbcad3",
+          "#e1edf4"
+        ]
+      },
+      "midnight-ink": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#14294d",
+        "tonalRamp": [
+          "#041028",
+          "#172a4b",
+          "#30476d",
+          "#4d658e",
+          "#6c85b0",
+          "#8fa7ce",
+          "#b5c9ea",
+          "#dcecff"
+        ]
+      },
+      "slate-blue": {
+        "role": "neutral",
+        "displayName": "Slate Blue",
+        "canonical": "#587195",
+        "tonalRamp": [
+          "#041126",
+          "#172b48",
+          "#304869",
+          "#4d6689",
+          "#6c86ab",
+          "#8fa7ca",
+          "#b5c9e6",
+          "#ddedff"
+        ]
+      },
+      "mist-blue": {
+        "role": "neutral",
+        "displayName": "Mist Blue",
+        "canonical": "#8aa1bd",
+        "tonalRamp": [
+          "#061221",
+          "#1b2c41",
+          "#344861",
+          "#516781",
+          "#7087a2",
+          "#93a8c1",
+          "#b8cadf",
+          "#dfedfd"
+        ]
+      },
+      "pale-aqua": {
+        "role": "neutral",
+        "displayName": "Pale Aqua",
+        "canonical": "#c6e9fa",
+        "tonalRamp": [
+          "#02141d",
+          "#132f3b",
+          "#2d4c5a",
+          "#4b6a79",
+          "#6a8a99",
+          "#8dabb9",
+          "#b4ccd8",
+          "#dceff8"
+        ]
+      },
+      "aqua-line": {
+        "role": "neutral",
+        "displayName": "Aqua Line",
+        "canonical": "#8ed8f4",
+        "tonalRamp": [
+          "#001625",
+          "#003246",
+          "#005068",
+          "#206f88",
+          "#458fa9",
+          "#70b0c8",
+          "#9ed1e5",
+          "#ccf3ff"
+        ]
+      },
+      "leaf-green": {
+        "role": "neutral",
+        "displayName": "Leaf Green",
+        "canonical": "#12a878",
+        "tonalRamp": [
+          "#001d04",
+          "#003c18",
+          "#005b32",
+          "#007c4f",
+          "#009d6e",
+          "#4fbd91",
+          "#89dcb7",
+          "#befcde"
+        ]
+      },
+      "mint-cream": {
+        "role": "neutral",
+        "displayName": "Mint Cream",
+        "canonical": "#d9f8ec",
+        "tonalRamp": [
+          "#051510",
+          "#193029",
+          "#334d44",
+          "#506c62",
+          "#6f8c81",
+          "#92aca2",
+          "#b8cec5",
+          "#dff0e9"
+        ]
+      },
+      "amber-ink": {
+        "role": "neutral",
+        "displayName": "Amber Ink",
+        "canonical": "#c47a0a",
+        "tonalRamp": [
+          "#2c0000",
+          "#511400",
+          "#753100",
+          "#975100",
+          "#ba7100",
+          "#d99546",
+          "#f4bb80",
+          "#ffe2b5"
+        ]
+      },
+      "honey-cream": {
+        "role": "neutral",
+        "displayName": "Honey Cream",
+        "canonical": "#fff1d3",
+        "tonalRamp": [
+          "#181002",
+          "#332a14",
+          "#51452c",
+          "#706349",
+          "#908368",
+          "#b0a48b",
+          "#d1c7b2",
+          "#f2eada"
+        ]
+      },
+      "coral-rose": {
+        "role": "neutral",
+        "displayName": "Coral Rose",
+        "canonical": "#e04669",
+        "tonalRamp": [
+          "#3a0003",
+          "#670014",
+          "#91002c",
+          "#b71749",
+          "#de4467",
+          "#fc728a",
+          "#ffa1b1",
+          "#ffcfda"
+        ]
+      },
+      "rose-cream": {
+        "role": "neutral",
+        "displayName": "Rose Cream",
+        "canonical": "#ffe4ea",
+        "tonalRamp": [
+          "#1a0d11",
+          "#37252a",
+          "#564045",
+          "#755e63",
+          "#957d83",
+          "#b59fa4",
+          "#d5c2c6",
+          "#f6e7ea"
+        ]
+      },
+      "harbor-shadow": {
+        "role": "neutral",
+        "displayName": "Harbor Shadow",
+        "canonical": "#0d4a70",
+        "tonalRamp": [
+          "#00132b",
+          "#002e4e",
+          "#0f4b71",
+          "#336a92",
+          "#538bb4",
+          "#7aacd2",
+          "#a5cdee",
+          "#d1f0ff"
+        ]
+      },
+      "glass-white": {
+        "role": "neutral",
+        "displayName": "Glass White",
+        "canonical": "rgba(255, 255, 255, 0.84)",
+        "tonalRamp": [
+          "#121212",
+          "#2b2b2b",
+          "#474747",
+          "#656565",
+          "#848484",
+          "#a5a5a5",
+          "#c8c8c8",
+          "#ebebeb"
+        ]
+      },
+      "glass-white-strong": {
+        "role": "neutral",
+        "displayName": "Glass White Strong",
+        "canonical": "rgba(255, 255, 255, 0.94)",
+        "tonalRamp": [
+          "#121212",
+          "#2b2b2b",
+          "#474747",
+          "#656565",
+          "#848484",
+          "#a5a5a5",
+          "#c8c8c8",
+          "#ebebeb"
+        ]
+      },
+      "harbor-veil": {
+        "role": "neutral",
+        "displayName": "Harbor Veil",
+        "canonical": "rgba(9, 38, 64, 0.45)",
+        "tonalRamp": [
+          "#021224",
+          "#132d45",
+          "#2c4966",
+          "#4a6886",
+          "#6988a7",
+          "#8ca9c6",
+          "#b3cbe3",
+          "#dbeeff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "画面最上位の見出し。主に Web の画面タイトル。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "モーダルや大きなセクションの見出し。"
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "カード・パネルの見出し。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "説明文と主要な本文。"
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "補助説明、リスト項目、フォームの入力値。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "ボタン、タブ、フォームラベル。"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "バッジ、メタ情報、注釈。"
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "ライセンス本文やコード表示のみ。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft",
+        "value": "0 4px 12px rgba(13, 74, 112, 0.07)",
+        "purpose": "小さなカード、二次ボタン、控えめな浮き。"
+      },
+      {
+        "name": "card",
+        "value": "0 10px 24px rgba(13, 74, 112, 0.10)",
+        "purpose": "標準カード、パネル、HUD。"
+      },
+      {
+        "name": "floating",
+        "value": "0 16px 34px rgba(13, 74, 112, 0.18)",
+        "purpose": "モーダル、ドロワー、前面のシート。"
+      },
+      {
+        "name": "glow",
+        "value": "0 8px 20px rgba(26, 163, 223, 0.30)",
+        "purpose": "主要ボタン、ブランドマーク。"
+      },
+      {
+        "name": "gold",
+        "value": "0 8px 20px rgba(255, 194, 71, 0.30)",
+        "purpose": "ご褒美、通貨、達成の強調。"
+      },
+      {
+        "name": "accent",
+        "value": "0 8px 20px rgba(139, 124, 255, 0.28)",
+        "purpose": "星屑、特別なアクセント。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "fast",
+        "value": "140ms",
+        "purpose": "ホバー、押下、フォーカスなどの即時フィードバック。"
+      },
+      {
+        "name": "base",
+        "value": "240ms",
+        "purpose": "ドロワーやモーダルの標準的な出入り。"
+      },
+      {
+        "name": "slow",
+        "value": "380ms",
+        "purpose": "大きな面の変化や結果表示。"
+      },
+      {
+        "name": "ease-pop",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "ボタンの浮き沈みや小さな弾み。"
+      },
+      {
+        "name": "ease-smooth",
+        "value": "ease-out",
+        "purpose": "色・背景・境界線の滑らかな変化。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "480px"
+      },
+      {
+        "name": "drawer",
+        "value": "768px"
+      },
+      {
+        "name": "wide",
+        "value": "1024px"
+      },
+      {
+        "name": "max-content",
+        "value": "1200px"
+      }
+    ],
+    "controls": {
+      "minTouch": "44px",
+      "fieldHeight": "48px",
+      "iconButton": "40px",
+      "hudHeight": "56px",
+      "sidebarWidth": "248px",
+      "navItemHeight": "48px",
+      "nativeMaxContent": "720px"
+    },
+    "ambientDecor": [
+      {
+        "name": "decoration-sky",
+        "value": "rgba(114, 215, 255, 0.36)",
+        "purpose": "背景右上の空色の光。"
+      },
+      {
+        "name": "decoration-mint",
+        "value": "rgba(167, 243, 208, 0.24)",
+        "purpose": "背景左のミントの光。"
+      },
+      {
+        "name": "decoration-lilac",
+        "value": "rgba(196, 181, 253, 0.22)",
+        "purpose": "背景右下の紫の光。"
+      },
+      {
+        "name": "decoration-gold",
+        "value": "rgba(255, 213, 128, 0.22)",
+        "purpose": "背景左下の金の光。"
+      },
+      {
+        "name": "highlight",
+        "value": "rgba(255, 255, 255, 0.58)",
+        "purpose": "ガラス面と主要ボタンの細いハイライト。"
+      }
+    ],
+    "palettes": {
+      "attribute": {
+        "sun": {
+          "color": "#f0a222",
+          "soft": "#fff4d8",
+          "deep": "#9b6100",
+          "glyph": "☀",
+          "label": "太陽"
+        },
+        "moon": {
+          "color": "#8272f5",
+          "soft": "#ece9ff",
+          "deep": "#4b3bc0",
+          "glyph": "☾",
+          "label": "月"
+        },
+        "star": {
+          "color": "#f5659d",
+          "soft": "#ffe7f1",
+          "deep": "#b32461",
+          "glyph": "★",
+          "label": "星"
+        },
+        "none": {
+          "color": "#94a3b8",
+          "soft": "#eef2f7",
+          "deep": "#5b6b8c",
+          "glyph": "◇",
+          "label": "無"
+        }
+      },
+      "rarity": {
+        "N": {
+          "color": "#64748b",
+          "soft": "#eef2f7",
+          "label": "ノーマル"
+        },
+        "R": {
+          "color": "#0284c7",
+          "soft": "#e0f2fe",
+          "label": "レア"
+        },
+        "SR": {
+          "color": "#7c3aed",
+          "soft": "#ede9fe",
+          "label": "スーパーレア"
+        },
+        "SSR": {
+          "color": "#d97706",
+          "soft": "#fef3c7",
+          "label": "スペシャル"
+        },
+        "UR": {
+          "color": "#e11d48",
+          "soft": "#ffe4e6",
+          "label": "ウルトラレア"
+        }
+      },
+      "taskStatus": {
+        "planned": {
+          "color": "#587195",
+          "soft": "#eef4fa",
+          "label": "予定"
+        },
+        "active": {
+          "color": "#12a878",
+          "soft": "#d9f8ec",
+          "label": "進行中"
+        },
+        "interrupted": {
+          "color": "#c47a0a",
+          "soft": "#fff1d3",
+          "label": "中断中"
+        },
+        "completed": {
+          "color": "#1aa3df",
+          "soft": "#e8f9ff",
+          "label": "完了"
+        },
+        "cancelled": {
+          "color": "#e04669",
+          "soft": "#ffe4ea",
+          "label": "中止"
+        },
+        "failed": {
+          "color": "#b4233f",
+          "soft": "#fde2e7",
+          "label": "失敗"
+        }
+      },
+      "category": [
+        "#0891b2",
+        "#4f46e5",
+        "#0f9f6e",
+        "#d97706",
+        "#7c3aed",
+        "#c026d3",
+        "#0284c7",
+        "#64748b"
+      ],
+      "resource": {
+        "currency": {
+          "color": "#8a5600",
+          "soft": "#fff4d2",
+          "glyph": "◈",
+          "label": "通貨"
+        },
+        "stardust": {
+          "color": "#8b7cff",
+          "soft": "#ece8ff",
+          "glyph": "✦",
+          "label": "星屑"
+        },
+        "shard_sun": {
+          "color": "#f0a222",
+          "soft": "#fff4d2",
+          "glyph": "☀",
+          "label": "太陽"
+        },
+        "shard_moon": {
+          "color": "#8272f5",
+          "soft": "#ece8ff",
+          "glyph": "☾",
+          "label": "月"
+        },
+        "shard_star": {
+          "color": "#f5659d",
+          "soft": "#ffe6f1",
+          "glyph": "★",
+          "label": "星"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主要アクション。Web は Harbor Blue を既定とし、ホバーで Sky Current に明るくなる。",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">クエストを開始</button>",
+      "css": ".ds-btn-primary {\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: 44px;\n  padding: 9px 18px;\n  border: 1px solid var(--color-primary-deep, #064e70);\n  border-radius: var(--radius-md, 14px);\n  background: var(--color-primary-dark, #0b76a8);\n  color: var(--color-white, #ffffff);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n  font-size: 14px;\n  font-weight: 700;\n  letter-spacing: 0.01em;\n  box-shadow: var(--shadow-soft, 0 4px 12px rgba(13, 74, 112, 0.07));\n  cursor: pointer;\n  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease-out, background 140ms ease-out;\n}\n.ds-btn-primary:hover {\n  transform: translateY(-1px);\n  background: var(--color-primary, #1aa3df);\n  box-shadow: var(--shadow-card, 0 10px 24px rgba(13, 74, 112, 0.10));\n}\n.ds-btn-primary:focus-visible {\n  outline: 2px solid var(--color-primary, #1aa3df);\n  outline-offset: 2px;\n}\n.ds-btn-primary:active {\n  transform: translateY(1px);\n  box-shadow: var(--shadow-soft, 0 4px 12px rgba(13, 74, 112, 0.07));\n}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "副次アクション。白い面と Aqua Line の縁で、主要ボタンより静かに見せる。",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">あとで</button>",
+      "css": ".ds-btn-secondary {\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: 44px;\n  padding: 9px 18px;\n  border: 1px solid var(--color-border-strong, #8ed8f4);\n  border-radius: var(--radius-md, 14px);\n  background: var(--color-surface, #ffffff);\n  color: var(--color-primary-dark, #0b76a8);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n  font-size: 14px;\n  font-weight: 700;\n  letter-spacing: 0.01em;\n  box-shadow: var(--shadow-soft, 0 4px 12px rgba(13, 74, 112, 0.07));\n  cursor: pointer;\n  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 140ms ease-out, background 140ms ease-out, border-color 140ms ease-out;\n}\n.ds-btn-secondary:hover {\n  transform: translateY(-1px);\n  background: var(--color-primary-soft, #c9efff);\n  border-color: var(--color-primary, #1aa3df);\n  box-shadow: var(--shadow-card, 0 10px 24px rgba(13, 74, 112, 0.10));\n}\n.ds-btn-secondary:focus-visible {\n  outline: 2px solid var(--color-primary, #1aa3df);\n  outline-offset: 2px;\n}\n.ds-btn-secondary:active {\n  transform: translateY(1px);\n  box-shadow: var(--shadow-soft, 0 4px 12px rgba(13, 74, 112, 0.07));\n}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "破壊的・中止の操作。Rose Cream の面と Coral Rose の文字で、影を持たない。",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">クエストを中止</button>",
+      "css": ".ds-btn-danger {\n  appearance: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: 44px;\n  padding: 9px 18px;\n  border: 1px solid #f2a9ba;\n  border-radius: var(--radius-md, 14px);\n  background: var(--color-danger-soft, #ffe4ea);\n  color: var(--color-danger, #e04669);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n  font-size: 14px;\n  font-weight: 700;\n  letter-spacing: 0.01em;\n  box-shadow: none;\n  cursor: pointer;\n  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 140ms ease-out;\n}\n.ds-btn-danger:hover {\n  transform: translateY(-1px);\n  border-color: var(--color-danger, #e04669);\n}\n.ds-btn-danger:focus-visible {\n  outline: 2px solid var(--color-primary, #1aa3df);\n  outline-offset: 2px;\n}\n.ds-btn-danger:active {\n  transform: translateY(1px);\n}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "ラベル付きの入力欄。Foam White の面、Aqua Line の縁、フォーカスで白い面と Sky Current のリング。",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">クエスト名</span><input class=\"ds-input\" type=\"text\" placeholder=\"例: 数学の過去問を1章解く\" /></label>",
+      "css": ".ds-field {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  max-width: 360px;\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n}\n.ds-field-label {\n  color: var(--color-text, #14294d);\n  font-size: 12.8px;\n  font-weight: 900;\n  letter-spacing: 0.02em;\n}\n.ds-input {\n  box-sizing: border-box;\n  width: 100%;\n  min-height: 44px;\n  padding: 9px 12px;\n  border: 1px solid var(--color-border-strong, #8ed8f4);\n  border-radius: var(--radius-md, 14px);\n  background: var(--color-surface-muted, #f0faff);\n  color: var(--color-text, #14294d);\n  font: inherit;\n  font-size: 14.4px;\n  transition: border-color 140ms ease-out, background 140ms ease-out;\n}\n.ds-input::placeholder {\n  color: var(--color-text-subtle, #8aa1bd);\n}\n.ds-input:focus {\n  outline: none;\n  border-color: var(--color-primary, #1aa3df);\n  background: var(--color-surface, #ffffff);\n  box-shadow: 0 0 0 3px rgba(26, 163, 223, 0.14);\n}"
+    },
+    {
+      "name": "Card / Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "情報の紙面。Cloud White の面、Pale Aqua の縁、Card の淡い紺の影。",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-card-title\">今日のクエスト</h2><p class=\"ds-card-body\">現実の作業を記録すると、キャラクターと拠点に小さな変化が生まれる。</p></section>",
+      "css": ".ds-card {\n  position: relative;\n  overflow: hidden;\n  box-sizing: border-box;\n  max-width: 420px;\n  padding: var(--space-xl, 24px);\n  border: 1px solid var(--color-border, #c6e9fa);\n  border-radius: var(--radius-lg, 20px);\n  background: var(--color-surface, #ffffff);\n  box-shadow: var(--shadow-card, 0 10px 24px rgba(13, 74, 112, 0.10));\n  color: var(--color-text, #14294d);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n}\n.ds-card-title {\n  margin: 0 0 12px;\n  font-size: 17.28px;\n  font-weight: 700;\n  letter-spacing: -0.01em;\n  line-height: 1.3;\n}\n.ds-card-body {\n  margin: 0;\n  color: var(--color-text-muted, #587195);\n  font-size: 14px;\n  line-height: 1.6;\n}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "状態表示のピル。Sky Mist の面、Aqua Line の縁、Harbor Blue の太字ラベル。",
+      "html": "<span class=\"ds-badge ds-badge-primary\"><span class=\"ds-badge-dot\" aria-hidden=\"true\"></span>進行中</span>",
+      "css": ".ds-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  align-self: flex-start;\n  padding: 3px 9px;\n  border: 1px solid var(--color-border, #c6e9fa);\n  border-radius: var(--radius-pill, 999px);\n  background: var(--color-surface-alt, #ddf3ff);\n  color: var(--color-text-muted, #587195);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n  font-size: 11.2px;\n  font-weight: 900;\n  line-height: 1.4;\n}\n.ds-badge-dot {\n  width: 5px;\n  height: 5px;\n  border-radius: 50%;\n  background: currentColor;\n  opacity: 0.85;\n}\n.ds-badge-primary {\n  background: var(--color-primary-soft, #c9efff);\n  border-color: var(--color-border-strong, #8ed8f4);\n  color: var(--color-primary-dark, #0b76a8);\n}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-control",
+      "description": "排他選択の切り替え。Foam White の外枠に、Sky Mist の選択中ボタンを並べる。",
+      "html": "<div class=\"ds-segmented\" role=\"group\" aria-label=\"表示切替\"><button class=\"ds-segmented-button ds-segmented-button--active\" type=\"button\" aria-pressed=\"true\">今日</button><button class=\"ds-segmented-button\" type=\"button\" aria-pressed=\"false\">週間</button><button class=\"ds-segmented-button\" type=\"button\" aria-pressed=\"false\">月間</button></div>",
+      "css": ".ds-segmented {\n  display: inline-flex;\n  gap: 4px;\n  padding: 4px;\n  border: 1px solid var(--color-border, #c6e9fa);\n  border-radius: var(--radius-lg, 20px);\n  background: var(--color-surface-muted, #f0faff);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n}\n.ds-segmented-button {\n  appearance: none;\n  padding: 5px 14px;\n  border: 1px solid transparent;\n  border-radius: var(--radius-md, 14px);\n  background: transparent;\n  color: var(--color-text-muted, #587195);\n  font-family: inherit;\n  font-size: 12.48px;\n  font-weight: 900;\n  cursor: pointer;\n  transition: background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;\n}\n.ds-segmented-button:hover {\n  color: var(--color-primary-dark, #0b76a8);\n}\n.ds-segmented-button:focus-visible {\n  outline: 2px solid var(--color-primary, #1aa3df);\n  outline-offset: 2px;\n}\n.ds-segmented-button.ds-segmented-button--active {\n  background: var(--color-primary-soft, #c9efff);\n  border-color: var(--color-border-strong, #8ed8f4);\n  color: var(--color-primary-dark, #0b76a8);\n}"
+    },
+    {
+      "name": "Navigation Item",
+      "kind": "nav",
+      "description": "サイドバーの遷移項目。選択中は左端の 3px バーと Sky Current のアイコン枠で示す。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"メインナビゲーション\">\n  <a class=\"ds-nav-item\" href=\"#\">\n    <span class=\"ds-nav-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg></span>\n    <span class=\"ds-nav-text\"><span class=\"ds-nav-label\">履歴</span><span class=\"ds-nav-hint\">作業ログ</span></span>\n  </a>\n  <a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\">\n    <span class=\"ds-nav-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M9.5 21v-6h5v6\"/></svg></span>\n    <span class=\"ds-nav-text\"><span class=\"ds-nav-label\">ホーム</span><span class=\"ds-nav-hint\">クエスト</span></span>\n  </a>\n</nav>",
+      "css": ".ds-nav {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  box-sizing: border-box;\n  width: 248px;\n  padding: 8px;\n  border-radius: var(--radius-lg, 20px);\n  background: var(--color-surface-glass-strong, rgba(255, 255, 255, 0.94));\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n}\n.ds-nav-item {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 48px;\n  padding: 7px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--radius-md, 14px);\n  color: var(--color-text-muted, #587195);\n  text-decoration: none;\n  transition: background 140ms ease-out, color 140ms ease-out;\n}\n.ds-nav-item:hover {\n  background: var(--color-surface-muted, #f0faff);\n  color: var(--color-primary-dark, #0b76a8);\n}\n.ds-nav-item:focus-visible {\n  outline: 2px solid var(--color-primary, #1aa3df);\n  outline-offset: 2px;\n}\n.ds-nav-item[aria-current=\"page\"] {\n  background: var(--color-primary-soft, #c9efff);\n  border-color: var(--color-border-strong, #8ed8f4);\n  color: var(--color-primary-dark, #0b76a8);\n}\n.ds-nav-item[aria-current=\"page\"]::before {\n  content: '';\n  position: absolute;\n  left: -2px;\n  top: 10px;\n  bottom: 10px;\n  width: 3px;\n  border-radius: 3px;\n  background: var(--color-primary, #1aa3df);\n}\n.ds-nav-icon {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  border: 1px solid var(--color-border, #c6e9fa);\n  border-radius: var(--radius-sm, 10px);\n  background: var(--color-surface-muted, #f0faff);\n  color: var(--color-nav-inactive, #8aa0bb);\n}\n.ds-nav-item[aria-current=\"page\"] .ds-nav-icon {\n  background: var(--color-primary, #1aa3df);\n  border-color: var(--color-primary-dark, #0b76a8);\n  color: var(--color-white, #ffffff);\n}\n.ds-nav-text {\n  display: flex;\n  flex-direction: column;\n  gap: 1px;\n  min-width: 0;\n}\n.ds-nav-label {\n  font-size: 14.4px;\n  font-weight: 700;\n  line-height: 1.3;\n  white-space: nowrap;\n}\n.ds-nav-hint {\n  overflow: hidden;\n  color: var(--color-text-subtle, #8aa1bd);\n  font-size: 10.88px;\n  line-height: 1.3;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}"
+    },
+    {
+      "name": "Quest Card",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "クエストの署名カード。カテゴリ色のレール、宝石アイコン、メタチップ、下部の操作列を持つ。",
+      "html": "<article class=\"ds-quest-card\">\n  <span class=\"ds-quest-rail\" aria-hidden=\"true\"></span>\n  <div class=\"ds-quest-main\">\n    <span class=\"ds-quest-gem\" aria-hidden=\"true\"><span class=\"ds-quest-gem-inner\">◈</span></span>\n    <div class=\"ds-quest-body\">\n      <div class=\"ds-quest-title-row\">\n        <h3 class=\"ds-quest-title\">数学の過去問を1章解く</h3>\n        <span class=\"ds-quest-badge\">進行中</span>\n      </div>\n      <p class=\"ds-quest-schedule\">今日 19:00</p>\n      <div class=\"ds-quest-meta-row\">\n        <span class=\"ds-quest-meta\"><span class=\"ds-quest-meta-glyph\">◷</span>25分</span>\n        <span class=\"ds-quest-meta\"><span class=\"ds-quest-meta-glyph\">◎</span>学習</span>\n      </div>\n      <p class=\"ds-quest-description\">苦手な確率分野を中心に解く。</p>\n    </div>\n  </div>\n  <div class=\"ds-quest-actions\">\n    <button class=\"ds-quest-edit\" type=\"button\">編集</button>\n    <button class=\"ds-quest-start\" type=\"button\">出撃準備 →</button>\n  </div>\n</article>",
+      "css": ".ds-quest-card {\n  position: relative;\n  overflow: hidden;\n  box-sizing: border-box;\n  max-width: 420px;\n  border: 1px solid rgba(8, 145, 178, 0.24);\n  border-radius: var(--radius-lg, 20px);\n  background: var(--color-surface, #ffffff);\n  box-shadow: var(--shadow-soft, 0 4px 12px rgba(13, 74, 112, 0.07));\n  color: var(--color-text, #14294d);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n}\n.ds-quest-rail {\n  position: absolute;\n  left: 0;\n  top: 0;\n  bottom: 0;\n  width: 4px;\n  background: #0891b2;\n}\n.ds-quest-main {\n  display: flex;\n  gap: 8px;\n  padding: 12px 12px 8px;\n}\n.ds-quest-gem {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 48px;\n  height: 48px;\n  border-radius: var(--radius-md, 14px);\n  background: rgba(8, 145, 178, 0.12);\n}\n.ds-quest-gem-inner {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 36px;\n  height: 36px;\n  border: 1px solid rgba(8, 145, 178, 0.34);\n  border-radius: var(--radius-sm, 10px);\n  background: var(--color-surface, #ffffff);\n  color: #0891b2;\n  font-size: 20px;\n  font-weight: 900;\n  line-height: 1;\n}\n.ds-quest-body {\n  flex: 1;\n  min-width: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.ds-quest-title-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px;\n}\n.ds-quest-title {\n  margin: 0;\n  font-size: 14px;\n  font-weight: 900;\n  line-height: 19px;\n}\n.ds-quest-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 3px 9px;\n  border: 1px solid var(--color-border-strong, #8ed8f4);\n  border-radius: var(--radius-pill, 999px);\n  background: var(--color-primary-soft, #c9efff);\n  color: var(--color-primary-dark, #0b76a8);\n  font-size: 11.2px;\n  font-weight: 900;\n  line-height: 1.4;\n}\n.ds-quest-schedule {\n  margin: 0;\n  color: var(--color-text-subtle, #8aa1bd);\n  font-size: 10px;\n  font-weight: 700;\n}\n.ds-quest-meta-row {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n.ds-quest-meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  padding: 2px 7px;\n  border: 1px solid var(--color-border, #c6e9fa);\n  border-radius: var(--radius-pill, 999px);\n  background: var(--color-surface-muted, #f0faff);\n  color: var(--color-text-muted, #587195);\n  font-size: 10px;\n  font-weight: 800;\n}\n.ds-quest-meta-glyph {\n  color: var(--color-primary, #1aa3df);\n  font-size: 9px;\n  font-weight: 900;\n}\n.ds-quest-description {\n  margin: 1px 0 0;\n  color: var(--color-text-muted, #587195);\n  font-size: 11px;\n  line-height: 16px;\n}\n.ds-quest-actions {\n  display: flex;\n  gap: 4px;\n  padding: 8px;\n  border-top: 1px solid var(--color-border, #c6e9fa);\n  background: var(--color-surface-muted, #f0faff);\n}\n.ds-quest-edit,\n.ds-quest-start {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 38px;\n  padding: 6px 12px;\n  border-radius: var(--radius-sm, 10px);\n  font-family: inherit;\n  font-size: 12px;\n  font-weight: 900;\n  letter-spacing: 0.2px;\n  cursor: pointer;\n  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 140ms ease-out, background 140ms ease-out;\n}\n.ds-quest-edit {\n  flex: 0.8;\n  border: 1px solid var(--color-border, #c6e9fa);\n  background: var(--color-primary-pale, #e8f9ff);\n  color: var(--color-primary-dark, #0b76a8);\n}\n.ds-quest-edit:hover {\n  background: var(--color-primary-soft, #c9efff);\n}\n.ds-quest-start {\n  flex: 1.6;\n  border: 1px solid var(--color-primary-dark, #0b76a8);\n  border-bottom-width: 3px;\n  background: var(--color-primary, #1aa3df);\n  color: var(--color-white, #ffffff);\n  box-shadow: var(--shadow-glow, 0 8px 20px rgba(26, 163, 223, 0.30));\n}\n.ds-quest-start:hover {\n  background: var(--color-primary-dark, #0b76a8);\n}\n.ds-quest-edit:focus-visible,\n.ds-quest-start:focus-visible {\n  outline: 2px solid var(--color-primary, #1aa3df);\n  outline-offset: 2px;\n}\n.ds-quest-edit:active,\n.ds-quest-start:active {\n  transform: scale(0.97);\n  opacity: 0.86;\n}"
+    },
+    {
+      "name": "HUD Resource Chip",
+      "kind": "custom",
+      "refersTo": "badge",
+      "description": "HUD の通貨・素材表示。Sunlit Cream の面と Sunlit Gold の縁で、桁揃えの数値を横に置く。",
+      "html": "<div class=\"ds-resource\" aria-label=\"通貨 1280\"><span class=\"ds-resource-glyph\" aria-hidden=\"true\">◈</span><strong class=\"ds-resource-value\">1,280</strong></div>",
+      "css": ".ds-resource {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 3px 9px 3px 3px;\n  border: 1px solid var(--color-gold, #ffc247);\n  border-radius: var(--radius-pill, 999px);\n  background: var(--color-gold-soft, #fff4d2);\n  color: var(--color-text-muted, #587195);\n  font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', system-ui, sans-serif;\n  font-size: 12.48px;\n  white-space: nowrap;\n}\n.ds-resource-glyph {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 18px;\n  height: 18px;\n  border-radius: 6px;\n  background: rgba(138, 86, 0, 0.14);\n  color: #8a5600;\n  font-size: 9.6px;\n  font-weight: 700;\n}\n.ds-resource-value {\n  color: #8a5600;\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Skylit Study Commons",
+    "overview": "Tasmate の画面は、空の光が差し込む勉強広場であり、仲間と暮らすシェアハウスのような場所である。現実の勉強やタスクを「クエスト」として扱うが、業務管理の無機質さは持ち込まない。空色の光、白い紙面、丸みのある道具、結晶や星屑の小さなきらめきが、毎日の作業に「始めるきっかけ」と「帰ってくる場所」を与える。\n\n情報密度は中程度。タスク名・時間・状態は一目で読めることを優先し、装飾は背景の淡い光とカードの縁に限定する。画面の主役は常にクエストとタイマーであり、ゲーム要素はそれらを応援する位置に留まる。\n\n避ける印象は、灰色の管理画面や重い枠線が並ぶ無機質な業務システム感。休息・中断・再挑戦を責めず、明るくやわらかな冒険心で次の一歩を支える。",
+    "keyCharacteristics": [
+      "空色の光と白い面を基調にした、明るく風通しのよい画面",
+      "丸みのある角と、淡い紺の影による「柔らかく浮かぶ」奥行き",
+      "主要アクションとご褒美だけが放つ、選択的なグロー",
+      "ツヤと押し込みで手触りを伝える、タクタイルでポップな操作部品",
+      "勉強管理の明快さを守りながら、結晶・星屑・シェアハウスの世界観を添える"
+    ],
+    "rules": [
+      {
+        "name": "The Skylight Rule",
+        "body": "空色は画面の主役ではなく、光の差す方向を示すために使う。主要アクション、選択中、フォーカスのいずれかに限定し、装飾のためだけに面を青く塗らない。",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper-First Rule",
+        "body": "情報を読む面は Cloud White と Foam White を基本とする。背景の Cloud Wash と淡い装飾は、紙面を引き立てるために背後へ下げる。",
+        "section": "colors"
+      },
+      {
+        "name": "The Heavy-Label Rule",
+        "body": "操作と状態のラベルは本文より明確に重くする。ボタン・バッジ・フォームラベルは 600〜900、本文は 400 を基本とし、中間の曖昧な強さを増やさない。",
+        "section": "typography"
+      },
+      {
+        "name": "The 44px Floor Rule",
+        "body": "押せるものは Web・Native ともに 44px 以上のタッチ領域を確保する。見た目のアイコンが 40px でも、当たり判定は 44px を下回らない。",
+        "section": "layout"
+      },
+      {
+        "name": "The Calm Column Rule",
+        "body": "本文領域を広げるより、1 カラムあたりの情報量を絞る。デスクトップでも 2 カラムは 1024px 以上に限り、タスク名・残り時間・主要操作の視線移動を短く保つ。",
+        "section": "layout"
+      },
+      {
+        "name": "The Glass-Only Rule",
+        "body": "半透明のぼかしとガラス面は、HUD・常設サイドバー・モーダルシートの 3 箇所だけに使う。通常のカードをガラス化して、情報の紙面を曇らせない。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Reward Glow Rule",
+        "body": "グローは主要アクションとご褒美に限定する。すべてのカードやバッジに光を足すと、どこが大切なのかが失われる。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Soft-Corner Rule",
+        "body": "角丸はトークンの 6 段階から選び、画面ごとに新しい半径を発明しない。ピル形状はバッジ・チップ・リソース表示に限定し、カードやモーダルには使わない。",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do 色・余白・角丸・文字・影は `@tasmate/design-tokens` の共有トークンから選び、Web と Native で同じ意味に使う。",
+      "Do 情報の面は Cloud White と Foam White、文字は Midnight Ink を基本にし、空色は光の方向を示すために使う。",
+      "Do 主要アクションとご褒美だけにグローを使い、通常のカードには淡い Soft か Card の影に留める。",
+      "Do 押せるものは 44px 以上のタッチ領域を確保し、フォーカスを 2px の Sky Current アウトラインで示す。",
+      "Do ボタン・バッジ・ラベルは 600〜900 の太字、本文は 400 で強弱をつけ、数字は等幅数字で揃える。",
+      "Do モーションを減らす設定（`prefers-reduced-motion` や OS のアニメーション無効化）では、移動・拡大を止めて即時またはクロスフェードに切り替える。"
+    ],
+    "donts": [
+      "Don't 灰色の管理画面、密な表、重い枠線、ゲーム性のないダッシュボードのような無機質な業務システム感を持ち込まない。",
+      "Don't HUD・常設サイドバー・モーダルシート以外の面に、半透明のぼかしやガラス表現を使わない。",
+      "Don't 画面コードに生の HEX 値や場当たりの余白・角丸を増やさない。既存トークンにない値が必要なら、共有トークンへ追加してから使う。",
+      "Don't 黒に近い重い影、金属的なベベル、暗く重厚なファンタジー風の装飾を使わない。",
+      "Don't 彩度の高い色を広い背景に塗らない。Sky Current・Twilight Violet・Sunlit Gold はアクセントと状態表示に限定する。",
+      "Don't ゲームの装飾やアニメーションのために、タスク名・残り時間・開始操作の読みやすさを損なわない。"
+    ]
+  }
+}
