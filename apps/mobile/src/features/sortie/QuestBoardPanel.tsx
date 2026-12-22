@@ -97,7 +97,7 @@ export function QuestBoardPanel({
     <Panel
       title="クエストボード"
       eyebrow="QUEST BOARD"
-      subtitle="未完了のクエストを日付ごとに選んで出撃準備へ。集中した時間が報酬になります。"
+      subtitle="日付ごとに選んで出撃準備へ。"
       tone="primary"
       right={
         <GameButton

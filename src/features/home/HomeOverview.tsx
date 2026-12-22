@@ -1,43 +1,21 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  addDaysToKey,
   formatPercent,
   formatWeekRange,
-  parseDateKey,
   requiredCompletedTasks,
   summarizeWeek,
-  toDateKey,
-  WEEKDAY_LABELS,
-  weekdayNumber,
   weekStartKey,
 } from '../../domain/weekly';
 import { useAppStore } from '../../stores/appStore';
 
-/** ホーム冒頭で今週の進み具合と曜日ごとの予定密度を示す */
+/** ホーム下部で今週の進み具合をコンパクトな要約として示し、詳細は計画画面へ導く */
 export function HomeOverview() {
   const tasks = useAppStore((s) => s.tasks);
   const progress = useAppStore((s) => s.weeklyProgress);
 
   const weekStart = weekStartKey(new Date());
-  const todayKey = toDateKey(new Date());
   const summary = useMemo(() => summarizeWeek(tasks, weekStart), [tasks, weekStart]);
-
-  const days = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, index) => {
-        const dateKey = addDaysToKey(weekStart, index);
-        const dayTasks = tasks.filter(
-          (task) => task.archivedAt === undefined && task.scheduledDate === dateKey,
-        );
-        return {
-          key: dateKey,
-          date: parseDateKey(dateKey),
-          scheduled: dayTasks.length,
-          completed: dayTasks.filter((task) => task.status === 'completed').length,
-        };
-      }),
-    [tasks, weekStart],
-  );
 
   const required = requiredCompletedTasks(summary.eligibleTaskCount);
   const remaining = Math.max(0, required - summary.completedTaskCount);
@@ -46,34 +24,17 @@ export function HomeOverview() {
   return (
     <section className="home-overview" aria-label="今週の進捗">
       <div className="home-overview__head">
-        <div>
+        <div className="home-overview__heading">
           <h2>今週の進捗</h2>
           <p className="home-overview__range">{formatWeekRange(weekStart)}</p>
         </div>
-        <span className="status-chip">連続 {progress.currentStreak}週</span>
+        <div className="home-overview__meta">
+          <span className="status-chip">連続 {progress.currentStreak}週</span>
+          <Link className="home-overview__link" to="/plan">
+            計画を見る
+          </Link>
+        </div>
       </div>
-
-      <ol className="home-week" aria-label="曜日ごとの予定">
-        {days.map((day) => {
-          const weekday = WEEKDAY_LABELS[weekdayNumber(day.date) - 1];
-          const isToday = day.key === todayKey;
-          return (
-            <li
-              key={day.key}
-              className={`home-week__day${isToday ? ' is-today' : ''}${
-                day.completed > 0 ? ' is-done' : ''
-              }`}
-              aria-current={isToday ? 'date' : undefined}
-            >
-              <span className="home-week__label">{weekday}</span>
-              <strong>{day.date.getDate()}</strong>
-              <span className="home-week__count">
-                {day.scheduled === 0 ? '—' : `${day.completed}/${day.scheduled}`}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
 
       <div className="home-overview__progress">
         <div className="home-overview__numbers">
@@ -88,7 +49,7 @@ export function HomeOverview() {
           </p>
           <strong className="home-overview__rate">{formatPercent(summary.completionRate)}</strong>
         </div>
-        <div className="progress-bar progress-bar--large" aria-hidden="true">
+        <div className="progress-bar" aria-hidden="true">
           <span style={{ width: `${rate}%` }} />
         </div>
         <p className="home-overview__note">
