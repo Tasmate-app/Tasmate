@@ -84,7 +84,13 @@ const styles = StyleSheet.create({
 });
 
 const sizeStyles = StyleSheet.create({
-  sm: { minHeight: 38, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.sm },
+  sm: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.sm,
+  },
   md: { minHeight: 46, paddingHorizontal: 16, paddingVertical: 10 },
   lg: { minHeight: 54, paddingHorizontal: 20, paddingVertical: 14, borderRadius: radius.lg },
 });
