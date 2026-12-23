@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { Task } from '@tasmate/types';
 import {
   WEEKDAY_LABELS,
@@ -52,9 +52,18 @@ export function QuestBoardPanel({
   onCreateTask,
 }: QuestBoardPanelProps) {
   const tasks = useMobileAppStore((s) => s.tasks);
+  const { width: windowWidth } = useWindowDimensions();
   const [view, setView] = useState<BoardView>(() => createBoardView(todayKey));
 
   const days = useMemo(() => getWeekDates(view.weekStart), [view.weekStart]);
+  const compactDays = windowWidth <= 420;
+  const dayRows = useMemo(
+    () =>
+      compactDays
+        ? [days.slice(0, 4), days.slice(4)].filter((row) => row.length > 0)
+        : [days],
+    [compactDays, days],
+  );
   const board = useMemo(
     () =>
       selectQuestBoardTasks(tasks, view.filter, {
@@ -135,36 +144,42 @@ export function QuestBoardPanel({
       </View>
 
       <View style={styles.dayStrip}>
-        {days.map((day) => {
-          const dateKey = toDateKey(day);
-          const selected = view.filter.kind === 'day' && view.filter.dateKey === dateKey;
-          const isToday = dateKey === todayKey;
-          return (
-            <Pressable
-              key={dateKey}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${formatShortDateLabel(dateKey)} ${counts.days[dateKey] ?? 0}件`}
-              onPress={() => setView((prev) => ({ ...prev, filter: { kind: 'day', dateKey } }))}
-              style={({ pressed }) => [
-                styles.dayChip,
-                selected ? styles.dayChipSelected : null,
-                isToday ? styles.dayChipToday : null,
-                pressed ? styles.pressed : null,
-              ]}
-            >
-              <Text style={[styles.dayWeekday, selected ? styles.dayTextSelected : null]}>
-                {WEEKDAY_LABELS[weekdayNumber(day) - 1]}
-              </Text>
-              <Text style={[styles.dayNumber, selected ? styles.dayTextSelected : null]}>
-                {day.getDate()}
-              </Text>
-              <Text style={[styles.dayCount, selected ? styles.dayTextSelected : null]}>
-                {counts.days[dateKey] ?? 0}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {dayRows.map((row, rowIndex) => (
+          <View key={rowIndex} style={styles.dayStripRow}>
+            {row.map((day) => {
+              const dateKey = toDateKey(day);
+              const selected = view.filter.kind === 'day' && view.filter.dateKey === dateKey;
+              const isToday = dateKey === todayKey;
+              return (
+                <Pressable
+                  key={dateKey}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={`${formatShortDateLabel(dateKey)} ${counts.days[dateKey] ?? 0}件`}
+                  onPress={() =>
+                    setView((prev) => ({ ...prev, filter: { kind: 'day', dateKey } }))
+                  }
+                  style={({ pressed }) => [
+                    styles.dayChip,
+                    selected ? styles.dayChipSelected : null,
+                    isToday ? styles.dayChipToday : null,
+                    pressed ? styles.pressed : null,
+                  ]}
+                >
+                  <Text style={[styles.dayWeekday, selected ? styles.dayTextSelected : null]}>
+                    {WEEKDAY_LABELS[weekdayNumber(day) - 1]}
+                  </Text>
+                  <Text style={[styles.dayNumber, selected ? styles.dayTextSelected : null]}>
+                    {day.getDate()}
+                  </Text>
+                  <Text style={[styles.dayCount, selected ? styles.dayTextSelected : null]}>
+                    {counts.days[dateKey] ?? 0}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
       </View>
 
       <View style={styles.filterRow}>
@@ -277,12 +292,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   dayStrip: {
+    gap: 4,
+  },
+  dayStripRow: {
     flexDirection: 'row',
     gap: 4,
   },
   dayChip: {
     flex: 1,
+    minWidth: 44,
+    minHeight: 44,
     alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -325,13 +346,15 @@ const styles = StyleSheet.create({
   unscheduled: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 5,
   },
   unscheduledSelected: {
     backgroundColor: colors.primarySoft,
@@ -349,6 +372,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minWidth: 44,
+    minHeight: 44,
     paddingVertical: 4,
   },
   toggleTrack: {
