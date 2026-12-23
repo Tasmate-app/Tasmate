@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
   },
   brandSub: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: 8,
       fontWeight: fontWeight.bold,
 
@@ -429,8 +429,8 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(colors.borderStrong, 0.55),
   },
   iconWrapActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primaryDark,
+    backgroundColor: colors.primaryDark,
+    borderColor: colors.primaryDeep,
     ...shadows.glow,
   },
   glyph: {
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
 
   },
   glyphActive: {
-    color: colors.white,
+    color: colors.onPrimary,
   },
   labelWrap: {
     flex: 1,
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
   },
   dishActive: {
-    color: colors.primary,
+    color: colors.primaryDark,
   },
   chevron: {
     color: colors.textSubtle,
@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
 
   },
   chevronActive: {
-    color: colors.primary,
+    color: colors.primaryDark,
   },
   footer: {
     gap: spacing.sm,

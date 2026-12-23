@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   brandSub: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: 7,
     fontWeight: fontWeight.bold,
     letterSpacing: 1.4,

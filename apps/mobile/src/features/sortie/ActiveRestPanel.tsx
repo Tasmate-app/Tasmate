@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(colors.accent, 0.32),
   },
   timer: {
-    color: colors.accent,
+    color: colors.accentInk,
     fontSize: 38,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],

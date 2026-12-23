@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   error: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     fontWeight: '700',
     lineHeight: 20,

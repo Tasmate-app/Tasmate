@@ -97,8 +97,8 @@ const sizeLabelStyles = StyleSheet.create({
 
 const variantStyles = StyleSheet.create({
   primary: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primaryDark,
+    backgroundColor: colors.primaryDark,
+    borderColor: colors.primaryDeep,
     borderBottomWidth: 3,
     ...shadows.glow,
   },
@@ -118,8 +118,8 @@ const variantStyles = StyleSheet.create({
     borderBottomWidth: 2,
   },
   success: {
-    backgroundColor: colors.success,
-    borderColor: '#0b7f57',
+    backgroundColor: colors.successInk,
+    borderColor: '#075a40',
     borderBottomWidth: 3,
     ...shadows.card,
   },
@@ -132,10 +132,10 @@ const variantStyles = StyleSheet.create({
 });
 
 const variantLabelStyles = StyleSheet.create({
-  primary: { color: colors.white },
+  primary: { color: colors.onPrimary },
   secondary: { color: colors.text },
   ghost: { color: colors.primaryDark },
-  danger: { color: colors.danger },
+  danger: { color: colors.dangerInk },
   success: { color: colors.white },
-  gold: { color: '#7a4b00' },
+  gold: { color: colors.goldInk },
 });

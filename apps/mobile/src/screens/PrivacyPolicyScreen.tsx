@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bulletDot: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: fontSize.sm,
     fontWeight: '900',
     lineHeight: 21,

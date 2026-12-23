@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   warningText: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     fontWeight: '800',
     lineHeight: 19,
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   dangerTitle: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.md,
     fontWeight: '900',
   },
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   messageText: {
-    color: colors.success,
+    color: colors.successInk,
     fontSize: fontSize.sm,
     fontWeight: '800',
     lineHeight: 19,
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   errorText: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     fontWeight: '800',
     lineHeight: 19,

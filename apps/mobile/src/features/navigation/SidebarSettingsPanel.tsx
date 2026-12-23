@@ -170,8 +170,8 @@ const styles = StyleSheet.create({
     borderColor: withAlpha(colors.borderStrong, 0.55),
   },
   glyphBoxVisible: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primaryDark,
+    backgroundColor: colors.primaryDark,
+    borderColor: colors.primaryDeep,
   },
   glyph: {
     color: colors.textSubtle,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
   },
   glyphVisible: {
-    color: colors.white,
+    color: colors.onPrimary,
   },
   textWrap: {
     flex: 1,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     borderColor: colors.gold,
   },
   pinnedText: {
-    color: colors.warning,
+    color: colors.goldInk,
     fontSize: fontSize.xs,
     fontWeight: fontWeight.bold,
   },

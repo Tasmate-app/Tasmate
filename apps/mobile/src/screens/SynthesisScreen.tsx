@@ -426,10 +426,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   feedbackTextSuccess: {
-    color: colors.success,
+    color: colors.successInk,
   },
   feedbackTextError: {
-    color: colors.danger,
+    color: colors.dangerInk,
   },
   selectedHead: {
     flexDirection: 'row',
@@ -505,10 +505,10 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   costStrongMissing: {
-    color: colors.danger,
+    color: colors.dangerInk,
   },
   costMissing: {
-    color: colors.danger,
+    color: colors.dangerInk,
   },
   stardustRecipe: {
     gap: spacing.sm,
