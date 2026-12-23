@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '-8deg' }],
   },
   gemText: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: fontSize.lg,
     fontWeight: '900',
   },

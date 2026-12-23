@@ -284,7 +284,6 @@ h3 {
 
 .game-res__label {
   font-weight: var(--font-weight-medium);
-  opacity: 0.9;
 }
 
 .game-res--highlight {
@@ -293,7 +292,7 @@ h3 {
 }
 
 .game-res--highlight strong {
-  color: #8a5600;
+  color: var(--color-gold-ink);
 }
 
 .game-res__status {
@@ -308,21 +307,21 @@ h3 {
 .game-res--session {
   border-color: #a9ecd1;
   background: var(--color-success-soft);
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .game-res--session strong {
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .game-res--session.is-paused {
   border-color: #f4d28b;
   background: var(--color-warning-soft);
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
 }
 
 .game-res--session.is-paused strong {
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
 }
 
 .game-res--rest {
@@ -508,9 +507,9 @@ h3 {
 }
 
 .game-nav-btn[aria-current='page'] .game-nav-btn__icon {
-  background: var(--color-primary);
-  border-color: var(--color-primary-dark);
-  color: var(--color-white);
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
 }
 
 .game-nav-btn__text {
@@ -757,7 +756,7 @@ h3 {
   letter-spacing: 0.01em;
   cursor: pointer;
   background: var(--color-primary-dark);
-  color: var(--color-white);
+  color: var(--color-on-primary);
   box-shadow: var(--shadow-soft);
   transition:
     transform var(--anim-fast) var(--ease-pop),
@@ -767,7 +766,7 @@ h3 {
 
 .btn:not(:disabled):hover {
   transform: translateY(-1px);
-  background: var(--color-primary);
+  background: var(--color-primary-deep);
   box-shadow: var(--shadow-card);
 }
 
@@ -797,12 +796,13 @@ h3 {
 
 .btn--danger {
   background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   border-color: #f2a9ba;
   box-shadow: none;
 }
 
 .btn--danger:not(:disabled):hover {
+  background: var(--color-danger-soft);
   border-color: var(--color-danger);
 }
 
@@ -915,7 +915,7 @@ h3 {
   border-radius: var(--radius-md);
   background: var(--color-danger-soft);
   border: 1px solid #f5b5c4;
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-size: 0.82rem;
   font-weight: 800;
 }
@@ -957,38 +957,38 @@ h3 {
 .badge--success {
   background: var(--color-success-soft);
   border-color: #a9ecd1;
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .badge--paused,
 .badge--warning {
   background: var(--color-warning-soft);
   border-color: #f4d28b;
-  color: var(--color-warning);
+  color: var(--color-warning-ink);
 }
 
 .badge--danger {
   background: var(--color-danger-soft);
   border-color: #f5b5c4;
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .badge--gold {
   background: var(--color-gold-soft);
   border-color: #f0d18c;
-  color: #9b6100;
+  color: var(--color-gold-ink);
 }
 
 .badge--accent {
   background: var(--color-accent-soft);
   border-color: #cfc7ff;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .badge--pink {
   background: var(--color-pink-soft);
   border-color: #ffc3da;
-  color: #c13d74;
+  color: var(--color-pink-ink);
 }
 
 .status-chip {
@@ -1017,14 +1017,14 @@ h3 {
 .status-chip--completed {
   background: var(--color-success-soft);
   border-color: #a9ecd1;
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .status-chip--missed,
 .status-chip--failed {
   background: var(--color-danger-soft);
   border-color: #f5b5c4;
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .status-chip--active {
@@ -1302,7 +1302,7 @@ h3 {
 .result-banner__title {
   margin: 0 0 var(--space-sm);
   font-weight: 900;
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .shop-feedback {
@@ -1310,7 +1310,7 @@ h3 {
   border: 1px solid #a9ecd1;
   border-radius: var(--radius-lg);
   background: var(--color-success-soft);
-  color: var(--color-success);
+  color: var(--color-success-ink);
   font-weight: 900;
   padding: var(--space-md) var(--space-lg);
   animation: modal-pop var(--anim-base) var(--ease-smooth);
@@ -1390,7 +1390,7 @@ h3 {
 .home-chip--working {
   border-color: #a9ecd1;
   background: var(--color-success-soft);
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .home-chip--button {
@@ -1649,13 +1649,13 @@ h3 {
 }
 
 .quest-board__day.is-selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary-dark);
-  color: var(--color-white);
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
 }
 
 .quest-board__day.is-selected .quest-board__day-count {
-  color: var(--color-white);
+  color: var(--color-on-primary);
 }
 
 @media (max-width: 420px) {
@@ -1775,7 +1775,7 @@ h3 {
   font-size: 0.62rem;
   font-weight: 900;
   letter-spacing: 0.16em;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 .party-formation__title {
@@ -2018,8 +2018,8 @@ h3 {
 
 .party-tag--selected {
   border-color: transparent;
-  background: var(--color-primary);
-  color: var(--color-white);
+  background: var(--color-primary-dark);
+  color: var(--color-on-primary);
 }
 
 .party-card__check {
@@ -2038,9 +2038,9 @@ h3 {
 }
 
 .party-card__check.is-on {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-white);
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
+  color: var(--color-on-primary);
 }
 
 @media (max-width: 480px) {
@@ -2485,7 +2485,7 @@ h3 {
 .icon-button:hover {
   background: var(--color-surface);
   border-color: var(--color-border);
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 .week-calendar__scroll {
@@ -2583,7 +2583,6 @@ h3 {
 }
 
 .week-task--completed {
-  opacity: 0.72;
   background: color-mix(in srgb, var(--cat) 8%, white);
 }
 
@@ -2596,12 +2595,10 @@ h3 {
 }
 
 .week-task--cancelled {
-  opacity: 0.5;
   filter: grayscale(0.6);
 }
 
 .week-task--failed {
-  opacity: 0.58;
   background: color-mix(in srgb, var(--status-failed) 10%, white);
 }
 
@@ -2645,7 +2642,7 @@ h3 {
   bottom: 2px;
   font-size: 0.5rem;
   font-weight: 900;
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .week-task__routine {
@@ -2773,9 +2770,9 @@ h3 {
 }
 
 .week-mobile__day.is-selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary-dark);
-  color: var(--color-white);
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
 }
 
 .week-mobile__list {
@@ -2880,9 +2877,9 @@ h3 {
 }
 
 .weekday-pill.is-selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary-dark);
-  color: var(--color-white);
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-deep);
+  color: var(--color-on-primary);
   box-shadow: var(--shadow-glow);
 }
 
@@ -2924,8 +2921,8 @@ h3 {
   gap: 2px;
   padding: 6px 12px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-sky), var(--color-primary));
-  color: var(--color-white);
+  background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary-deep));
+  color: var(--color-on-primary);
   box-shadow: var(--shadow-glow);
   white-space: nowrap;
 }
@@ -2933,7 +2930,6 @@ h3 {
 .weekly-multiplier span {
   font-size: 0.62rem;
   font-weight: 800;
-  opacity: 0.9;
 }
 
 .weekly-multiplier strong {
@@ -3032,7 +3028,7 @@ h3 {
 .weekly-current__rate {
   font-size: 1.35rem;
   font-weight: 900;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 .weekly-current__actions {
@@ -4568,7 +4564,7 @@ h3 {
 
 .history-day__today {
   font-size: 0.6rem;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 .history-day-summary {
@@ -4692,7 +4688,7 @@ h3 {
   border: 1px solid var(--color-danger-soft);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-size: 0.68rem;
   font-weight: 900;
   padding: 3px 8px;
@@ -4828,7 +4824,7 @@ h3 {
 }
 
 .category-action--danger {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   border-color: var(--color-danger-soft);
 }
 
@@ -4854,7 +4850,11 @@ h3 {
 }
 
 .category-sub.is-archived {
-  opacity: 0.62;
+  background: var(--color-surface-alt);
+}
+
+.category-sub.is-archived .category-sub__name {
+  color: var(--color-text-muted);
 }
 
 .category-sub__name {
@@ -4918,7 +4918,11 @@ h3 {
 }
 
 .nav-settings__row.is-hidden {
-  opacity: 0.55;
+  background: var(--color-surface-alt);
+}
+
+.nav-settings__row.is-hidden .nav-settings__label {
+  color: var(--color-text-muted);
 }
 
 .nav-settings__icon {
@@ -5031,7 +5035,7 @@ h3 {
   border: 1px solid var(--color-danger-soft);
   border-radius: var(--radius-lg);
   background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-size: 0.82rem;
   font-weight: 800;
 }
@@ -5117,13 +5121,13 @@ h3 {
 .settings-message {
   border: 1px solid var(--color-success-soft);
   background: var(--color-success-soft);
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .settings-error {
   border: 1px solid var(--color-danger-soft);
   background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .settings-reset-modal {
@@ -5315,7 +5319,7 @@ h3 {
 }
 
 .legal-section li::marker {
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 .legal-actions {
@@ -5374,13 +5378,13 @@ h3 {
 .synthesis-feedback--success {
   border-color: var(--color-success);
   background: var(--color-success-soft);
-  color: var(--color-success);
+  color: var(--color-success-ink);
 }
 
 .synthesis-feedback--error {
   border-color: var(--color-danger);
   background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
 }
 
 .synthesis-panel {
@@ -5519,7 +5523,7 @@ h3 {
 
 .synthesis-recipe__costs .is-missing,
 .synthesis-recipe__costs .is-missing strong {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-weight: 800;
 }
 
@@ -5611,7 +5615,7 @@ h3 {
 
 .synthesis-stardust__flow .is-missing,
 .synthesis-stardust__flow .is-missing strong {
-  color: var(--color-danger);
+  color: var(--color-danger-ink);
   font-weight: 800;
 }
 

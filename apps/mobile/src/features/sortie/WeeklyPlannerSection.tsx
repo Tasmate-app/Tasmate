@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   multiplierValue: {
-    color: colors.accent,
+    color: colors.accentInk,
     fontSize: fontSize.xl,
     fontWeight: '900',
   },
@@ -475,8 +475,8 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   dayChipSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.primaryDark,
+    borderColor: colors.primaryDeep,
   },
   dayChipToday: {
     borderColor: colors.accent,
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   dayTextSelected: {
-    color: colors.white,
+    color: colors.onPrimary,
   },
   selectedHead: {
     flexDirection: 'row',
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   editLabel: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: fontSize.xs,
     fontWeight: '900',
   },

@@ -96,6 +96,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   metaSelected: {
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 });
