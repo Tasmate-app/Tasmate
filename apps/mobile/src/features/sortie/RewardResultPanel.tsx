@@ -252,10 +252,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.success,
+    backgroundColor: colors.successInk,
   },
   bannerIconPaused: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.primaryDark,
   },
   bannerIconText: {
     color: colors.white,
@@ -266,13 +266,13 @@ const styles = StyleSheet.create({
     gap: 0,
   },
   bannerEyebrow: {
-    color: colors.success,
+    color: colors.successInk,
     fontSize: 8,
     fontWeight: '900',
     letterSpacing: 1.2,
   },
   bannerTitle: {
-    color: colors.success,
+    color: colors.successInk,
     fontSize: fontSize.lg,
     fontWeight: '900',
   },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   restTimer: {
-    color: colors.accent,
+    color: colors.accentInk,
     fontSize: 32,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],

@@ -291,8 +291,8 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   dayChipSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.primaryDark,
+    borderColor: colors.primaryDeep,
   },
   dayChipToday: {
     borderColor: colors.accent,
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   dayTextSelected: {
-    color: colors.white,
+    color: colors.onPrimary,
   },
   filterRow: {
     flexDirection: 'row',

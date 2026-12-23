@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   feedback: {
-    color: colors.success,
+    color: colors.successInk,
     fontSize: fontSize.sm,
     fontWeight: '800',
   },

@@ -102,7 +102,7 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
 
 const styles = StyleSheet.create({
   error: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     fontWeight: '700',
     lineHeight: 20,

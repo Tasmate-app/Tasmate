@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   checkOn: {
-    color: colors.primary,
+    color: colors.primaryDark,
   },
   pressed: {
     opacity: 0.8,

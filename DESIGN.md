@@ -3,10 +3,11 @@ name: Tasmate
 description: 現実の勉強とタスクをクエストに変える、空光の勉強広場デザインシステム
 colors:
   sky-current: "#1aa3df"
-  harbor-blue: "#0b76a8"
+  harbor-blue: "#0a6892"
   deep-harbor: "#064e70"
   sky-mist: "#c9efff"
   pale-sky: "#e8f9ff"
+  on-primary: "#ffffff"
   mint-breeze: "#25c6b3"
   mint-mist: "#d6fbf3"
   twilight-violet: "#8b7cff"
@@ -21,16 +22,22 @@ colors:
   foam-white: "#f0faff"
   ice-blue: "#ddf3ff"
   midnight-ink: "#14294d"
-  slate-blue: "#587195"
-  mist-blue: "#8aa1bd"
+  slate-blue: "#405a7c"
+  mist-blue: "#4c6688"
   pale-aqua: "#c6e9fa"
   aqua-line: "#8ed8f4"
   leaf-green: "#12a878"
   mint-cream: "#d9f8ec"
+  success-ink: "#0a6b4d"
   amber-ink: "#c47a0a"
   honey-cream: "#fff1d3"
+  warning-ink: "#8a5600"
   coral-rose: "#e04669"
   rose-cream: "#ffe4ea"
+  danger-ink: "#a32743"
+  accent-ink: "#5b49d6"
+  gold-ink: "#7a4b00"
+  pink-ink: "#a52f61"
   harbor-shadow: "#0d4a70"
   glass-white: "rgba(255, 255, 255, 0.84)"
   glass-white-strong: "rgba(255, 255, 255, 0.94)"
@@ -104,13 +111,13 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.harbor-blue}"
-    textColor: "{colors.cloud-white}"
+    textColor: "{colors.on-primary}"
     rounded: "{rounded.md}"
     padding: "9px 18px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.sky-current}"
-    textColor: "{colors.cloud-white}"
+    backgroundColor: "{colors.deep-harbor}"
+    textColor: "{colors.on-primary}"
     rounded: "{rounded.md}"
     padding: "9px 18px"
     height: "44px"
@@ -122,7 +129,7 @@ components:
     height: "44px"
   button-danger:
     backgroundColor: "{colors.rose-cream}"
-    textColor: "{colors.coral-rose}"
+    textColor: "{colors.danger-ink}"
     rounded: "{rounded.md}"
     padding: "9px 18px"
     height: "44px"
@@ -173,9 +180,10 @@ Tasmate の画面は、空の光が差し込む勉強広場であり、仲間と
 空と光を基調に、白い紙面と紺の文字で読みやすさを支えるパレット。彩度の高い色はアクセントと状態表示に限定する。
 
 ### Primary
-- **Sky Current** (`{colors.sky-current}`): ブランドと主要アクションの中心色。Native の主要ボタン、フォーカスリング、進行中の強調に使う。
-- **Harbor Blue** (`{colors.harbor-blue}`): Web の主要ボタンの既定色、リンク、選択中のナビゲーション文字。Sky Current より深く、白背景でのコントラストを保つ。
-- **Deep Harbor** (`{colors.deep-harbor}`): 主要ボタンの縁取りと、最も深い強調。面全体には使わない。
+- **Sky Current** (`{colors.sky-current}`): ブランドと装飾・フォーカス・グラデーションの中心色。`primary` トークンとして、または文字色・白文字を載せる面には使わない。
+- **Harbor Blue** (`{colors.harbor-blue}`): Web の主要ボタンの既定色、リンク、選択中のナビゲーション文字。Sky Current より深く、ソフト面・白背景のどちらでも文字コントラストを保つ。
+- **Deep Harbor** (`{colors.deep-harbor}`): 主要ボタンのホバー面・縁取りと、最も深い強調。通常の背景面全体には使わない。
+- **On Primary** (`{colors.on-primary}`): Harbor Blue の塗りに載せる文字・アイコン専用の白。
 - **Sky Mist** (`{colors.sky-mist}`): 選択中の面、チップの背景、ホバー時の淡い強調。
 - **Pale Sky** (`{colors.pale-sky}`): パネルの内側に置くごく淡い光。背景の代替として使う。
 
@@ -198,16 +206,17 @@ Tasmate の画面は、空の光が差し込む勉強広場であり、仲間と
 - **Foam White** (`{colors.foam-white}`): 入力欄の既定面、カード内の控えめな区画、ナビゲーションの非選択面。
 - **Ice Blue** (`{colors.ice-blue}`): 中立バッジと代替面。白と Foam White の次に使う。
 - **Midnight Ink** (`{colors.midnight-ink}`): 本文と見出しの基本文字色。純黒は使わない。
-- **Slate Blue** (`{colors.slate-blue}`): 補助文字、ラベル、非選択のナビゲーション。
-- **Mist Blue** (`{colors.mist-blue}`): プレースホルダー、注釈、最も弱い文字。重要情報には使わない。
+- **Slate Blue** (`{colors.slate-blue}`): 補助文字、ラベル、非選択のナビゲーション。ライト面の指定背景で 4.5:1 以上を保つ。
+- **Mist Blue** (`{colors.mist-blue}`): 注釈・メタ情報の最も弱い文字。4.5:1 以上を保つ範囲で使う。
 - **Pale Aqua** (`{colors.pale-aqua}`): カード・入力・区画の標準境界線。
 - **Aqua Line** (`{colors.aqua-line}`): 入力欄の境界線、選択状態の縁、より強い区切り。
-- **Leaf Green** (`{colors.leaf-green}`): 成功、完了、稼働中の文字とアイコン。
+- **Leaf Green** (`{colors.leaf-green}`): 成功・完了の面・線・ドット用。文字には **Success Ink** (`{colors.success-ink}`) を使う。
 - **Mint Cream** (`{colors.mint-cream}`): 成功状態の背景。
-- **Amber Ink** (`{colors.amber-ink}`): 一時停止、中断、注意の文字とアイコン。
+- **Amber Ink** (`{colors.amber-ink}`): 注意・中断の面・線・ドット用。文字には **Warning Ink** (`{colors.warning-ink}`) を使う。
 - **Honey Cream** (`{colors.honey-cream}`): 注意状態の背景。
-- **Coral Rose** (`{colors.coral-rose}`): 危険、失敗、中止の文字とアイコン。
-- **Rose Cream** (`{colors.rose-cream}`): 危険操作の背景。
+- **Coral Rose** (`{colors.coral-rose}`): 危険・失敗の面・線・ドット用。文字には **Danger Ink** (`{colors.danger-ink}`) を使う。
+- **Rose Cream** (`{colors.rose-cream}`): 危険操作の背景。文字は Danger Ink。
+- **Success Ink / Warning Ink / Danger Ink / Accent Ink / Gold Ink / Pink Ink**: それぞれの soft 背景や淡い面に置く文字・アイコン専用の濃色。4.5:1 以上をコントラストテストで固定する。
 - **Harbor Shadow** (`{colors.harbor-shadow}`): 影の基調色。黒ではなく紺の影を作る。
 - **Glass White** (`{colors.glass-white}`): 常設サイドバーの半透明面。
 - **Glass White Strong** (`{colors.glass-white-strong}`): HUD とモーダルシートの半透明面。
@@ -217,6 +226,10 @@ Tasmate の画面は、空の光が差し込む勉強広場であり、仲間と
 **The Skylight Rule.** 空色は画面の主役ではなく、光の差す方向を示すために使う。主要アクション、選択中、フォーカスのいずれかに限定し、装飾のためだけに面を青く塗らない。
 
 **The Paper-First Rule.** 情報を読む面は Cloud White と Foam White を基本とする。背景の Cloud Wash と淡い装飾は、紙面を引き立てるために背後へ下げる。
+
+**The Ink-on-Soft Rule.** `success` / `warning` / `danger` / `accent` / `gold` / `pink` の生の色は面・線・装飾専用とし、soft 背景に置く文字には対応する `*Ink` トークンを使う。文字のコントラストを下げる `opacity` も使わない。
+
+**The Filled-Action Rule.** 白文字を載せる塗り面は Harbor Blue（`primaryDark`）とし、文字は On Primary を使う。Sky Current（`primary`）は明るい装飾色であり、文字色や白文字の背景にしない。
 
 ## Typography
 
