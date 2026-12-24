@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TUTORIAL_STEPS } from '@tasmate/core';
 import { GameButton, ModalSheet } from '../../ui';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 interface TutorialSheetProps {
   visible: boolean;
@@ -114,13 +114,13 @@ const styles = StyleSheet.create({
   },
   stepNumber: {
     color: colors.primaryDark,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     letterSpacing: 1,
   },
   body: {
     color: colors.textMuted,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '700',
     lineHeight: 24,
   },
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   pointText: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     lineHeight: 21,
   },

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 interface ScreenHeaderProps {
   eyebrow: string;
@@ -59,25 +59,25 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: colors.primaryDark,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   eyebrow: {
     color: colors.primaryDark,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.6,
   },
   title: {
     color: colors.text,
-    fontSize: fontSize.xxl,
+    fontSize: typography.title.fontSize,
     fontWeight: '900',
     letterSpacing: 0.2,
     lineHeight: 32,
   },
   subtitle: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
     marginTop: 1,
   },

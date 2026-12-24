@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, spacing, withAlpha } from '../theme/tokens';
+import { colors, radius, spacing, withAlpha, typography } from '../theme/tokens';
 
 interface StatTileProps {
   label: string;
@@ -62,17 +62,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glyph: {
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   label: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     letterSpacing: 0.2,
   },
   value: {
-    fontSize: 17,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
     marginTop: 2,
     fontVariant: ['tabular-nums'],

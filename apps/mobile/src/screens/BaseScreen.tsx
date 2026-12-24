@@ -33,7 +33,7 @@ import {
 import {
   attributePalette,
   colors,
-  fontSize,
+  typography,
   radius,
   shadows,
   spacing,
@@ -538,18 +538,18 @@ const styles = StyleSheet.create({
   },
   baseChipGlyph: {
     color: colors.white,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   baseChipValue: {
     color: '#0b7f70',
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     lineHeight: 16,
   },
   baseChipLabel: {
     color: '#0b7f70',
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   roomFrame: {
@@ -580,13 +580,13 @@ const styles = StyleSheet.create({
   },
   roomEyebrow: {
     color: colors.primaryDark,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.3,
   },
   roomTitle: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   roomHint: {
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
   },
   roomHintText: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -641,24 +641,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   quickGlyph: {
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   quickLabel: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   quickValue: {
     color: colors.text,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     lineHeight: 18,
     fontVariant: ['tabular-nums'],
   },
   quickUnit: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   quickAction: {
@@ -676,7 +676,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     color: colors.textMuted,
-    fontSize: 20,
+    fontSize: typography.heading.fontSize,
     fontWeight: '800',
     marginTop: -2,
   },
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
   },
   characterDescription: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
   characterLevelRow: {
@@ -711,13 +711,13 @@ const styles = StyleSheet.create({
   },
   characterLevel: {
     color: colors.text,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   characterLevelMeta: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   stats: {
@@ -726,7 +726,7 @@ const styles = StyleSheet.create({
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
   actions: {
@@ -738,7 +738,7 @@ const styles = StyleSheet.create({
   },
   feedback: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   facilityHero: {
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
   },
   facilityIconLargeText: {
     color: colors.secondary,
-    fontSize: 32,
+    fontSize: typography.display.fontSize,
     fontWeight: '900',
   },
   facilityHeroBody: {
@@ -785,12 +785,12 @@ const styles = StyleSheet.create({
   },
   facilityDetailLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
   },
   facilityDetailValue: {
     flexShrink: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
     textAlign: 'right',
@@ -824,13 +824,13 @@ const styles = StyleSheet.create({
   },
   unitName: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     textAlign: 'center',
   },
   unitMeta: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     textAlign: 'center',
   },
@@ -850,7 +850,7 @@ const styles = StyleSheet.create({
   },
   facilityIconText: {
     color: colors.secondary,
-    fontSize: fontSize.xxl,
+    fontSize: typography.title.fontSize,
     fontWeight: '900',
   },
 });

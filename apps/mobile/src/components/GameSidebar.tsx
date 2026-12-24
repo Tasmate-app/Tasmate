@@ -19,7 +19,7 @@ import { useMobileAppStore } from '../stores/appStore';
 import {
   control,
   colors,
-  fontSize,
+  typography,
   fontWeight,
   radius,
   shadows,
@@ -332,14 +332,14 @@ const styles = StyleSheet.create({
   },
   brandWord: {
     color: colors.text,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
       fontWeight: fontWeight.bold,
 
     letterSpacing: 0.2,
   },
   brandSub: {
     color: colors.primaryDark,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
       fontWeight: fontWeight.bold,
 
     letterSpacing: 1.1,
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   closeGlyph: {
     color: colors.primaryDark,
-    fontSize: 20,
+    fontSize: typography.heading.fontSize,
     fontWeight: fontWeight.bold,
     lineHeight: 22,
     includeFontPadding: false,
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     color: colors.primaryDark,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
       fontWeight: fontWeight.bold,
 
     letterSpacing: 1.2,
@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   },
   glyph: {
     color: colors.navInactive,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
       fontWeight: fontWeight.bold,
 
   },
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textMuted,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
       fontWeight: fontWeight.bold,
 
   },
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   },
   dish: {
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
   },
   dishActive: {
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   },
   chevron: {
     color: colors.textSubtle,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
       fontWeight: fontWeight.bold,
 
   },
@@ -491,19 +491,19 @@ const styles = StyleSheet.create({
   },
   editGlyph: {
     color: colors.primaryDark,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
       fontWeight: fontWeight.bold,
 
   },
   editLabel: {
     color: colors.primaryDark,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
       fontWeight: fontWeight.bold,
 
   },
   footerNote: {
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
     lineHeight: 15,
     textAlign: 'center',

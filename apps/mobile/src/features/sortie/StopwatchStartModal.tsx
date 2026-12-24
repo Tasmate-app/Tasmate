@@ -4,7 +4,7 @@ import { DESTINATIONS, activeCategories } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { partyEfficiencyMap, partyTotalEfficiency } from '../../lib/party';
 import { FormField, GameButton, GameTextInput, ModalSheet } from '../../ui';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
 import { DestinationPicker } from './DestinationPicker';
 import { PartyPicker } from './PartyPicker';
@@ -165,18 +165,18 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   summaryValue: {
     color: colors.text,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     marginTop: 2,
   },
   error: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     lineHeight: 20,
   },

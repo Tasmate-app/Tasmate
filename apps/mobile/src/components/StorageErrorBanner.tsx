@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, spacing } from '../theme/tokens';
+import { colors, typography, spacing } from '../theme/tokens';
 
 export function StorageErrorBanner({ message }: { message: string }) {
   return (
@@ -22,12 +22,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.dangerInk,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   message: {
     color: colors.text,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
 });

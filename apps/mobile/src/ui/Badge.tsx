@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius } from '../theme/tokens';
+import { colors, typography, radius } from '../theme/tokens';
 
 export type BadgeTone =
   | 'neutral'
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   label: {
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
 });

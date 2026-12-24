@@ -19,7 +19,7 @@ import {
   StatTile,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, shadows, spacing, withAlpha } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 export function FacilitiesScreen() {
   const facilities = useMobileAppStore((s) => s.facilities);
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   iconText: {
     color: colors.white,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   cardBody: {
@@ -271,12 +271,12 @@ const styles = StyleSheet.create({
   },
   cardName: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   cardMeta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   detailRows: {
@@ -293,12 +293,12 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   detailValue: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
@@ -307,12 +307,12 @@ const styles = StyleSheet.create({
   },
   feedback: {
     color: colors.primaryDark,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
 });

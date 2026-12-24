@@ -16,7 +16,7 @@ import {
 import { useMobileAppStore } from '../../stores/appStore';
 import { FormField, GameButton, GameTextInput, ModalSheet, SegmentedControl } from '../../ui';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 const TIMER_MODE_OPTIONS = [
   { value: 'estimate', label: '予定時間' },
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 20,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   },
   error: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     lineHeight: 20,
   },

@@ -24,7 +24,7 @@ import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, EmptyState, GameButton, Panel, ProgressBar, StatTile } from '../../ui';
 import { useNow } from '../../hooks/useNow';
 import { categoryColor, STATUS_LABELS, taskTimeLabel } from '../../lib/taskMeta';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 interface WeeklyPlannerSectionProps {
   onEditTask: (task: Task) => void;
@@ -367,12 +367,12 @@ const styles = StyleSheet.create({
   },
   rankLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   rankName: {
     color: colors.text,
-    fontSize: fontSize.xxl,
+    fontSize: typography.title.fontSize,
     fontWeight: '900',
   },
   multiplier: {
@@ -384,12 +384,12 @@ const styles = StyleSheet.create({
   },
   multiplierLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   multiplierValue: {
     color: colors.accentInk,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
   },
   stats: {
@@ -405,17 +405,17 @@ const styles = StyleSheet.create({
   },
   rankNextLabel: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   rankNextValue: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
   restRow: {
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   },
   feedback: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   weekToolbar: {
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   },
   weekRangeText: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   weekSummary: {
@@ -452,12 +452,12 @@ const styles = StyleSheet.create({
   },
   weekSummaryText: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   weekRate: {
     color: colors.primaryDark,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   dayStrip: {
@@ -486,17 +486,17 @@ const styles = StyleSheet.create({
   },
   dayWeekday: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   dayNumber: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   dayCount: {
     color: colors.textSubtle,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   dayTextSelected: {
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
   },
   selectedDate: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   taskList: {
@@ -539,12 +539,12 @@ const styles = StyleSheet.create({
   },
   taskTitle: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   taskMeta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
   },
   history: {
     borderTopWidth: 1,
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   latestRow: {
@@ -571,7 +571,7 @@ const styles = StyleSheet.create({
   },
   latestTitle: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   ruleList: {
@@ -593,7 +593,7 @@ const styles = StyleSheet.create({
   },
   editLabel: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
 });

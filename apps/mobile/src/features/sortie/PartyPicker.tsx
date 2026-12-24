@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Destination, OwnedCharacter } from '@tasmate/types';
 import { CHARACTER_DEFINITIONS } from '@tasmate/core';
 import { partyEfficiencyMap } from '../../lib/party';
-import { attributePalette, colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { attributePalette, colors, typography, radius, spacing } from '../../theme/tokens';
 import { Badge, CharacterEmblem, ProgressBar } from '../../ui';
 
 interface PartyPickerProps {
@@ -86,13 +86,13 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     marginTop: spacing.xs,
   },
   hint: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
   partyList: {
@@ -123,16 +123,16 @@ const styles = StyleSheet.create({
   },
   characterName: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   characterMeta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
   },
   check: {
     color: colors.textSubtle,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
   },
   checkOn: {

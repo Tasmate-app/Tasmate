@@ -11,7 +11,7 @@ import {
 import { useMobileAppStore } from '../../stores/appStore';
 import { useNow } from '../../hooks/useNow';
 import { Badge, GameButton, Panel, ProgressBar } from '../../ui';
-import { colors, fontSize, radius, shadows, spacing } from '../../theme/tokens';
+import { colors, typography, radius, shadows, spacing } from '../../theme/tokens';
 
 interface RewardResultPanelProps {
   rewardId: string;
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   bannerIconText: {
     color: colors.white,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   bannerTitleBlock: {
@@ -267,13 +267,13 @@ const styles = StyleSheet.create({
   },
   bannerEyebrow: {
     color: colors.successInk,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.2,
   },
   bannerTitle: {
     color: colors.successInk,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   rewardRow: {
@@ -299,22 +299,22 @@ const styles = StyleSheet.create({
   },
   rewardLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   rewardValue: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   meta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
   multiplier: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   restBox: {
@@ -332,12 +332,12 @@ const styles = StyleSheet.create({
   },
   restTitle: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   restTimer: {
     color: colors.accentInk,
-    fontSize: 32,
+    fontSize: typography.display.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },

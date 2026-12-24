@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 export function EmptyState({ message }: { message: string }) {
   return (
@@ -47,12 +47,12 @@ const styles = StyleSheet.create({
   },
   gemText: {
     color: colors.primaryDark,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   text: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 20,
     textAlign: 'center',
   },

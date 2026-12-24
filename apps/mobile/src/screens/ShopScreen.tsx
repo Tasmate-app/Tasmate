@@ -15,7 +15,7 @@ import {
   StatTile,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, shadows, spacing, withAlpha } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 export function ShopScreen() {
   const facilities = useMobileAppStore((s) => s.facilities);
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   },
   feedback: {
     color: colors.primaryDark,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   list: {
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   },
   iconText: {
     color: colors.secondary,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   cardBody: {
@@ -172,17 +172,17 @@ const styles = StyleSheet.create({
   cardName: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   cardMeta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
 });

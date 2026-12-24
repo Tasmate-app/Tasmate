@@ -21,7 +21,7 @@ import {
 import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, EmptyState, GameButton, Panel, QuestCard } from '../../ui';
 import { categoryColor, taskScheduleLabel, taskTimeLabel } from '../../lib/taskMeta';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 interface BoardView {
   filter: QuestBoardFilter;
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     minWidth: 120,
     textAlign: 'right',
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   dayStrip: {
@@ -320,17 +320,17 @@ const styles = StyleSheet.create({
   },
   dayWeekday: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   dayNumber: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   dayCount: {
     color: colors.textSubtle,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   dayTextSelected: {
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   },
   unscheduledLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   unscheduledLabelSelected: {
@@ -401,12 +401,12 @@ const styles = StyleSheet.create({
   },
   toggleLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   hiddenNote: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     backgroundColor: colors.primaryPale,
     borderRadius: radius.md,
@@ -432,13 +432,13 @@ const styles = StyleSheet.create({
   },
   boardCountValue: {
     color: colors.primaryDark,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   boardCountUnit: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   questList: {

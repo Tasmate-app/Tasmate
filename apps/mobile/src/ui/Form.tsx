@@ -6,7 +6,7 @@ import {
   View,
   type TextInputProps,
 } from 'react-native';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 export function FormField({
   label,
@@ -63,13 +63,13 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 0.2,
   },
   hint: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
   input: {
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surfaceMuted,
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },

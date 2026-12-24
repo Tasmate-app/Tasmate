@@ -24,7 +24,7 @@ import {
   ScreenHeader,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 interface CategoryMetadataFieldsProps {
   crystalType: CrystalType | '';
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     lineHeight: 17,
   },
@@ -525,7 +525,7 @@ const styles = StyleSheet.create({
   },
   subName: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     flexShrink: 1,
   },
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
 });

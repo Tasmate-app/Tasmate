@@ -32,7 +32,7 @@ import {
   StatTile,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 interface GranularityOption {
   value: HistoryGranularity;
@@ -536,12 +536,12 @@ const styles = StyleSheet.create({
   },
   chartLabel: {
     color: colors.textMuted,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   chartValue: {
     color: colors.textSubtle,
-    fontSize: 7,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   breakdown: {
@@ -559,18 +559,18 @@ const styles = StyleSheet.create({
   breakdownName: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   breakdownValue: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   breakdownMeta: {
     color: colors.textSubtle,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   daySummary: {
@@ -582,24 +582,24 @@ const styles = StyleSheet.create({
   },
   daySummaryDate: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   daySummaryValue: {
     color: colors.primaryDark,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   daySectionTitle: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     marginTop: spacing.sm,
   },
   emptyNote: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
   entries: {
@@ -625,17 +625,17 @@ const styles = StyleSheet.create({
   },
   entryTitle: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   entryMeta: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   entryDuration: {
     color: colors.primaryDark,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
     marginTop: 2,

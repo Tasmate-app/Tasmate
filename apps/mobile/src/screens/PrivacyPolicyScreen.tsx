@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PRIVACY_POLICY } from '@tasmate/core';
 import { GameButton, Panel, ScreenBackground, ScreenHeader, screenContent } from '../ui';
-import { colors, fontSize, spacing } from '../theme/tokens';
+import { colors, typography, spacing } from '../theme/tokens';
 
 /** プライバシーポリシー画面。設定画面から遷移して全文を表示する */
 export function PrivacyPolicyScreen() {
@@ -84,13 +84,13 @@ const styles = StyleSheet.create({
   },
   heading: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     lineHeight: 22,
   },
   paragraph: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 21,
   },
   bullets: {
@@ -103,14 +103,14 @@ const styles = StyleSheet.create({
   },
   bulletDot: {
     color: colors.primaryDark,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     lineHeight: 21,
   },
   bulletText: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 21,
   },
 });

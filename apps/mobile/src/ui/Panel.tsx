@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, shadows, spacing } from '../theme/tokens';
+import { colors, radius, shadows, spacing, typography } from '../theme/tokens';
 
 export type PanelTone = 'default' | 'primary' | 'secondary' | 'accent' | 'gold' | 'success' | 'danger';
 
@@ -112,19 +112,19 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   eyebrow: {
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.5,
   },
   title: {
     color: colors.text,
-    fontSize: 18,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
     lineHeight: 23,
   },
   subtitle: {
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: typography.caption.fontSize,
     lineHeight: 16,
   },
   body: {
