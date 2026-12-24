@@ -23,6 +23,7 @@ import {
 } from '@tasmate/core';
 import { Card } from '../../components/ui/Card';
 import { SelectInput } from '../../components/ui/Field';
+import { useConfirm } from '../../hooks/useConfirm';
 import { useAppStore } from '../../stores/appStore';
 import { HistoryBreakdownList, type HistoryBreakdownItem } from './HistoryBreakdownList';
 import { HistoryEntryList } from './HistoryEntryList';
@@ -69,6 +70,7 @@ export function HistoryPage() {
   const categories = useAppStore((s) => s.categories);
   const subCategories = useAppStore((s) => s.subCategories);
   const deleteSession = useAppStore((s) => s.deleteSession);
+  const { confirm, confirmDialog } = useConfirm();
 
   const [granularity, setGranularity] = useState<HistoryGranularity>('day');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -76,14 +78,15 @@ export function HistoryPage() {
   const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()));
   const [editingTask, setEditingTask] = useState<Task | undefined>();
 
-  const handleDeleteSession = (sessionId: string, taskTitle: string) => {
-    if (
-      !window.confirm(
-        `「${taskTitle}」の作業セッションを削除しますか？\n削除直後は「元に戻す」から復元できます。`,
-      )
-    ) {
-      return;
-    }
+  const handleDeleteSession = async (sessionId: string, taskTitle: string) => {
+    const ok = await confirm({
+      title: '作業セッションを削除',
+      message: `「${taskTitle}」の作業セッションを削除しますか？\n削除直後は「元に戻す」から復元できます。`,
+      confirmLabel: '削除する',
+      cancelLabel: 'キャンセル',
+      tone: 'danger',
+    });
+    if (!ok) return;
     deleteSession(sessionId);
   };
 
@@ -378,6 +381,7 @@ export function HistoryPage() {
         task={editingTask}
         onClose={() => setEditingTask(undefined)}
       />
+      {confirmDialog}
     </div>
   );
 }

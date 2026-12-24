@@ -118,7 +118,9 @@
 
 中断・再開では1回の再開を新しい `WorkSession` として記録する。報酬・作業時間の集計対象は各セグメントの実作業時間のみで、`carriedSeconds` は表示用の累計時間として扱う。
 
-履歴からの削除は `sessionHistory` から対象を取り除き、作業時間の集計から除外する。確定済みの報酬・タスク状態・週次評価・`appliedRewardSessionIds` は変更しない。削除直後は `lastDeletion` に復元情報を保持し、取り消しトーストから元の位置へ戻せる。`lastDeletion` は保存対象に含めない。
+出撃の取り消し（`cancelSession`）は進行中セッションを終了扱いにせず、`sessionHistory`・報酬・`appliedRewardSessionIds` に追加しない。対象タスクが進行中なら予定に戻す。
+
+履歴からの削除は `sessionHistory` から対象を取り除き、作業時間の集計から除外する。確認ダイアログでキャンセルした場合は何も変更しない。確定済みの報酬・タスク状態・週次評価・`appliedRewardSessionIds` は変更しない。削除直後は `lastDeletion` に復元情報を保持し、取り消しトーストから元の位置へ戻せる。`lastDeletion` は保存対象に含めない。
 
 完了クエストのタイトル・説明・カテゴリー・サブカテゴリーを更新した場合、対象タスクの `sessionHistory` のスナップショット（`taskTitleSnapshot`、`categoryIdSnapshot`、`categoryNameSnapshot`、`subCategoryIdSnapshot`、`subCategoryNameSnapshot`）も同じ値へ更新する。同期は変更された項目だけを対象とし、カテゴリーマスタの改名・削除ではスナップショットを変更しない。報酬記録の `inputSummary` や `taskRewards` は確定時点の記録として維持する。
 

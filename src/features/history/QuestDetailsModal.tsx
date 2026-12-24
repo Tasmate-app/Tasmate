@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Modal } from '../../components/ui/Modal';
 import { useAppStore } from '../../stores/appStore';
 import type { Task } from '../../types/index';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
@@ -44,15 +45,6 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     setError('');
   }, [open, task, categories, subCategories]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open || task === undefined) return null;
 
   const onSubmit = (event: FormEvent) => {
@@ -77,15 +69,8 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="presentation">
-      <section
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="クエスト情報を編集"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <h2>クエスト情報を編集</h2>
+    <Modal open onClose={onClose} ariaLabel="クエスト情報を編集">
+      <h2>クエスト情報を編集</h2>
         <p className="list-item__meta">
           完了したクエストのタイトルと分類を修正できます。日付・時刻・計測方式は変更されません。
         </p>
@@ -97,7 +82,6 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
               onChange={(event) => setTitle(event.target.value)}
               maxLength={100}
               required
-              autoFocus
             />
           </Field>
           <Field label="内容・メモ" htmlFor="quest-details-description">
@@ -123,7 +107,6 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
             </Button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }

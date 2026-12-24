@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
+import { useConfirm } from '../../hooks/useConfirm';
 import {
   addMinutesToTime,
   isValidTime,
@@ -38,6 +40,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
   const failQuest = useAppStore((s) => s.failQuest);
   const createRecurrenceRule = useAppStore((s) => s.createRecurrenceRule);
   const categories = useAppStore((s) => s.categories);
+  const { confirm, confirmDialog } = useConfirm();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -95,15 +98,6 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     }
     setError('');
   }, [open, task, initialDate, categories]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -237,24 +231,27 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     onClose();
   };
 
-  const onFail = () => {
+  const onFail = async () => {
     if (task === undefined) return;
-    const ok = window.confirm(
-      `「${task.title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
-    );
+    const ok = await confirm({
+      title: 'クエストを失敗にする',
+      message: `「${task.title}」を失敗にします。再開できなくなります。確定済みの報酬と作業履歴は保持されます。`,
+      confirmLabel: '失敗にする',
+      cancelLabel: '戻る',
+      tone: 'danger',
+    });
     if (!ok) return;
     failQuest(task.id);
     onClose();
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="presentation">
-      <section
-        className="modal calendar-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={isEdit ? '予定を編集' : '予定を追加'}
-        onClick={(event) => event.stopPropagation()}
+    <>
+      <Modal
+        open
+        onClose={onClose}
+        className="calendar-modal"
+        ariaLabel={isEdit ? '予定を編集' : '予定を追加'}
       >
         <h2>{isEdit ? '予定を編集' : '予定を追加'}</h2>
         {task?.recurrenceId !== undefined && (
@@ -271,7 +268,6 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
               placeholder="例：英語の長文読解"
               maxLength={100}
               required
-              autoFocus
             />
           </Field>
           <Field label="内容・メモ" htmlFor="calendar-desc">
@@ -457,7 +453,8 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
             )}
           </div>
         </form>
-      </section>
-    </div>
+      </Modal>
+      {confirmDialog}
+    </>
   );
 }

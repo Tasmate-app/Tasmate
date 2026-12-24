@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
+import { Modal } from '../../components/ui/Modal';
 import { DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { useAppStore } from '../../stores/appStore';
@@ -41,15 +42,6 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
     setError('');
   }, [open, characters, categories]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open) return null;
 
   const toggleCharacter = (id: string) => {
@@ -86,15 +78,8 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="presentation">
-      <section
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="ストップウォッチで開始"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2>ストップウォッチで開始</h2>
+    <Modal open onClose={onClose} ariaLabel="ストップウォッチで開始">
+      <h2>ストップウォッチで開始</h2>
         <p className="list-item__meta">
           予定時間を決めず、今から経過時間を計測します。終了時に報酬を確定します。
         </p>
@@ -107,7 +92,6 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
               placeholder="例：数学の問題集 p.40-50"
               maxLength={100}
               required
-              autoFocus
             />
           </Field>
           <Field label="内容・メモ" htmlFor="stopwatch-desc">
@@ -157,7 +141,6 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
             </Button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { Task, WorkSession } from '@tasmate/types';
 import { formatShortDateLabel, initialAppState, toDateKey } from '@tasmate/core';
@@ -92,6 +93,7 @@ function dayBreakdownCard(): HTMLElement {
 beforeEach(() => {
   useAppStore.setState({
     ...initialAppState(),
+    lastDeletion: null,
     tasks: [
       makeCompletedTask({
         id: 'task-inside',
@@ -155,34 +157,59 @@ describe('HistoryPage のカテゴリー別期間', () => {
 });
 
 describe('HistoryPage の作業セッション削除', () => {
-  it('確認後に作業セッションを履歴から削除できる', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('確認後に作業セッションを履歴から削除できる', async () => {
     renderHistoryPage();
 
     fireEvent.click(
       screen.getByRole('button', { name: '今日の作業の作業セッションを削除' }),
     );
 
-    expect(window.confirm).toHaveBeenCalled();
-    expect(useAppStore.getState().sessionHistory.some((session) => session.id === 'inside')).toBe(
-      false,
-    );
+    const dialog = screen.getByRole('dialog', { name: '作業セッションを削除' });
+    expect(within(dialog).getByText(/削除直後は「元に戻す」から復元できます/)).not.toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: '削除する' }));
+
+    await waitFor(() => {
+      expect(useAppStore.getState().sessionHistory.some((session) => session.id === 'inside')).toBe(
+        false,
+      );
+    });
     expect(useAppStore.getState().lastDeletion).toMatchObject({ kind: 'session' });
     expect(screen.queryAllByText('今日の作業')).toHaveLength(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('確認をキャンセルした場合は削除しない', () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('確認をキャンセルした場合は削除しない', async () => {
     renderHistoryPage();
 
     fireEvent.click(
       screen.getByRole('button', { name: '今日の作業の作業セッションを削除' }),
     );
 
+    const dialog = screen.getByRole('dialog', { name: '作業セッションを削除' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'キャンセル' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(useAppStore.getState().sessionHistory.some((session) => session.id === 'inside')).toBe(
       true,
     );
+    expect(useAppStore.getState().lastDeletion).toBeNull();
     expect(screen.queryAllByText('今日の作業').length).toBeGreaterThan(0);
+  });
+
+  it('Escapeで確認を閉じた場合は削除しない', () => {
+    renderHistoryPage();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '今日の作業の作業セッションを削除' }),
+    );
+    expect(screen.getByRole('dialog', { name: '作業セッションを削除' })).not.toBeNull();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(useAppStore.getState().sessionHistory.some((session) => session.id === 'inside')).toBe(
+      true,
+    );
   });
 });
 

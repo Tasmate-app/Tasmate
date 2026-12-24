@@ -59,6 +59,7 @@ export function ActiveSortiePanel({
   };
 
   const confirmCancel = () => {
+    // Web の確認ダイアログと同じ文言・ボタン順に揃える
     Alert.alert('出撃を取り消す', '作業記録と報酬は保存されません。取り消しますか？', [
       { text: '続ける', style: 'cancel' },
       { text: '取り消す', style: 'destructive', onPress: () => cancelSession() },
@@ -133,7 +134,7 @@ export function ActiveSortiePanel({
           style={styles.action}
         />
         <GameButton
-          label="記録せず取消"
+          label="取り消し（記録なし）"
           variant="danger"
           onPress={confirmCancel}
           style={styles.action}

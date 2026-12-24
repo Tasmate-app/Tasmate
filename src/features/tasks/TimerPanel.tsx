@@ -6,6 +6,7 @@ import { Field, SelectInput } from '../../components/ui/Field';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { MATERIAL_NAMES } from '../../domain/constants';
 import { formatElapsed } from '../../domain/session';
+import { useConfirm } from '../../hooks/useConfirm';
 import { useNow } from '../../hooks/useNow';
 import { CHARACTER_DEFINITIONS, DESTINATIONS } from '../../data/seed';
 import { sessionTotalElapsedSeconds, useAppStore } from '../../stores/appStore';
@@ -22,6 +23,7 @@ export function TimerPanel() {
   const finishSession = useAppStore((s) => s.finishSession);
   const interruptSession = useAppStore((s) => s.interruptSession);
   const cancelSession = useAppStore((s) => s.cancelSession);
+  const { confirm, confirmDialog } = useConfirm();
 
   const [taskId, setTaskId] = useState('');
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
@@ -64,6 +66,17 @@ export function TimerPanel() {
   const handleInterrupt = () => {
     const rewardId = interruptSession();
     setLastRewardId(rewardId);
+  };
+
+  const handleCancel = async () => {
+    const ok = await confirm({
+      title: '出撃を取り消す',
+      message: '作業記録と報酬は保存されません。取り消しますか？',
+      confirmLabel: '取り消す',
+      cancelLabel: '続ける',
+      tone: 'danger',
+    });
+    if (ok) cancelSession();
   };
 
   if (activeSession === null) {
@@ -161,42 +174,49 @@ export function TimerPanel() {
   const remaining = Math.max(0, estimatedTotal - elapsed);
 
   return (
-    <Card title="作業中">
-      <p className="list-item__title">{task?.title ?? '(削除されたタスク)'}</p>
-      <p className="list-item__meta">
-        派遣先：{destination?.name} / 開始：
-        {new Date(activeSession.startedAt).toLocaleTimeString('ja-JP')}
-      </p>
-      <DestinationMaterialHint destination={destination} />
-      <p>
-        {activeSession.state === 'running' ? (
-          <Badge tone="running">作業中</Badge>
-        ) : (
-          <Badge tone="paused">一時停止中</Badge>
+    <>
+      <Card title="作業中">
+        <p className="list-item__title">{task?.title ?? '(削除されたタスク)'}</p>
+        <p className="list-item__meta">
+          派遣先：{destination?.name} / 開始：
+          {new Date(activeSession.startedAt).toLocaleTimeString('ja-JP')}
+        </p>
+        <DestinationMaterialHint destination={destination} />
+        <p>
+          {activeSession.state === 'running' ? (
+            <Badge tone="running">作業中</Badge>
+          ) : (
+            <Badge tone="paused">一時停止中</Badge>
+          )}
+        </p>
+        <p className="timer-display" aria-live="polite">
+          {formatElapsed(elapsed)}
+        </p>
+        {activeSession.timerMode !== 'stopwatch' && (
+          <p className="list-item__meta">残り {formatElapsed(remaining)}</p>
         )}
-      </p>
-      <p className="timer-display" aria-live="polite">
-        {formatElapsed(elapsed)}
-      </p>
-      {activeSession.timerMode !== 'stopwatch' && (
-        <p className="list-item__meta">残り {formatElapsed(remaining)}</p>
-      )}
-      <div className="btn-row">
-        {activeSession.state === 'running' ? (
-          <Button variant="secondary" onClick={pauseSession}>
-            一時停止
-          </Button>
-        ) : (
-          <Button onClick={resumeSession}>再開</Button>
-        )}
-        <Button onClick={handleFinish}>完了</Button>
-        <Button variant="secondary" onClick={handleInterrupt}>
-          中断
-        </Button>
-        <Button variant="danger" onClick={cancelSession}>
-          取り消し（記録なし）
-        </Button>
-      </div>
-    </Card>
+        <div className="sortie-actions">
+          <div className="btn-row">
+            {activeSession.state === 'running' ? (
+              <Button variant="secondary" onClick={pauseSession}>
+                一時停止
+              </Button>
+            ) : (
+              <Button onClick={resumeSession}>再開</Button>
+            )}
+            <Button onClick={handleFinish}>完了</Button>
+          </div>
+          <div className="btn-row">
+            <Button variant="secondary" onClick={handleInterrupt}>
+              中断
+            </Button>
+            <Button variant="danger" onClick={handleCancel}>
+              取り消し（記録なし）
+            </Button>
+          </div>
+        </div>
+      </Card>
+      {confirmDialog}
+    </>
   );
 }
