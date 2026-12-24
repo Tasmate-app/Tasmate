@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { colors, typography, radius, shadows } from '../theme/tokens';
 
 type GameButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'gold';
@@ -24,6 +25,7 @@ export function GameButton({
   accessibilityLabel,
 }: GameButtonProps) {
   const hasGloss = variant === 'primary' || variant === 'success' || variant === 'gold';
+  const reduceMotion = useReducedMotion();
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,6 +38,7 @@ export function GameButton({
         sizeStyles[size],
         variantStyles[variant],
         pressed && !disabled ? styles.pressed : null,
+        pressed && !disabled && !reduceMotion ? styles.pressedScale : null,
         disabled ? styles.disabled : null,
         style,
       ]}
@@ -71,6 +74,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.86,
+  },
+  pressedScale: {
     transform: [{ scale: 0.97 }],
   },
   disabled: {

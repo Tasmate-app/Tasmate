@@ -16,6 +16,7 @@ import { visibleNavigationItems } from '@tasmate/core';
 import brandIcon from '../../assets/icon.png';
 import { MOBILE_NAV_META, type MobileNavItemMeta } from '../features/navigation/navItems';
 import { useMobileAppStore } from '../stores/appStore';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import {
   control,
   colors,
@@ -41,6 +42,7 @@ interface SidebarContentProps {
   pathname: string;
   items: MobileNavItemMeta[];
   showClose: boolean;
+  reduceMotion: boolean;
   onNavigate: (href: MobileNavItemMeta['href']) => void;
   onEdit: () => void;
   onClose?: () => void;
@@ -50,6 +52,7 @@ function SidebarContent({
   pathname,
   items,
   showClose,
+  reduceMotion,
   onNavigate,
   onEdit,
   onClose,
@@ -74,7 +77,10 @@ function SidebarContent({
             hitSlop={8}
             android_ripple={{ color: colors.primarySoft, borderless: true }}
             onPress={onClose}
-            style={({ pressed }) => [styles.closeButton, pressed ? styles.pressed : null]}
+            style={({ pressed }) => [
+              styles.closeButton,
+              pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
+            ]}
           >
             <Text style={styles.closeGlyph}>×</Text>
           </Pressable>
@@ -104,7 +110,7 @@ function SidebarContent({
               style={({ pressed }) => [
                 styles.item,
                 active ? styles.itemActive : null,
-                pressed ? styles.pressed : null,
+                pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
               ]}
             >
               {active && <View style={styles.activeBar} />}
@@ -139,7 +145,10 @@ function SidebarContent({
           accessibilityLabel="サイドバーの表示項目を編集"
           android_ripple={{ color: colors.primarySoft }}
           onPress={onEdit}
-          style={({ pressed }) => [styles.editButton, pressed ? styles.pressed : null]}
+          style={({ pressed }) => [
+            styles.editButton,
+            pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
+          ]}
         >
           <Text style={styles.editGlyph}>✎</Text>
           <Text style={styles.editLabel}>表示を編集</Text>
@@ -158,6 +167,7 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
   const router = useRouter();
   const pathname = usePathname();
   const navigationItems = useMobileAppStore((s) => s.settings.navigationItems);
+  const reduceMotion = useReducedMotion();
 
   const progress = useRef(new Animated.Value(open ? 1 : 0)).current;
   const items = useMemo(
@@ -170,10 +180,10 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
     if (docked) return;
     Animated.timing(progress, {
       toValue: open ? 1 : 0,
-      duration: open ? 240 : 180,
+      duration: reduceMotion ? 0 : open ? 240 : 180,
       useNativeDriver: true,
     }).start();
-  }, [docked, open, progress]);
+  }, [docked, open, progress, reduceMotion]);
 
   useEffect(() => {
     if (docked || !open) return undefined;
@@ -209,6 +219,7 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
           pathname={pathname}
           items={items}
           showClose={false}
+          reduceMotion={reduceMotion}
           onNavigate={handleNavigate}
           onEdit={handleEdit}
         />
@@ -263,6 +274,7 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
           pathname={pathname}
           items={items}
           showClose
+          reduceMotion={reduceMotion}
           onNavigate={handleNavigate}
           onEdit={handleEdit}
           onClose={onClose}
@@ -416,6 +428,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.76,
+  },
+  pressedScale: {
     transform: [{ scale: 0.985 }],
   },
   iconWrap: {

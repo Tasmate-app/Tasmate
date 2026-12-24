@@ -18,6 +18,7 @@ import {
 } from '@tasmate/core';
 import { RoomScene } from '../game3d/RoomScene';
 import { useMobileAppStore } from '../stores/appStore';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import {
   Badge,
   CharacterEmblem,
@@ -41,6 +42,7 @@ import {
 } from '../theme/tokens';
 
 export function BaseScreen() {
+  const reduceMotion = useReducedMotion();
   const router = useRouter();
   const characters = useMobileAppStore((s) => s.characters);
   const facilities = useMobileAppStore((s) => s.facilities);
@@ -185,7 +187,10 @@ export function BaseScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="選択を解除"
                 onPress={clearSelection}
-                style={({ pressed }) => [styles.closeButton, pressed ? styles.pressed : null]}
+                style={({ pressed }) => [
+                  styles.closeButton,
+                  pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
+                ]}
               >
                 <Text style={styles.closeText}>×</Text>
               </Pressable>
@@ -304,7 +309,10 @@ export function BaseScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="選択を解除"
                 onPress={clearSelection}
-                style={({ pressed }) => [styles.closeButton, pressed ? styles.pressed : null]}
+                style={({ pressed }) => [
+                  styles.closeButton,
+                  pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
+                ]}
               >
                 <Text style={styles.closeText}>×</Text>
               </Pressable>
@@ -383,7 +391,7 @@ export function BaseScreen() {
                         : withAlpha(palette.color, 0.22),
                       backgroundColor: selected ? palette.soft : colors.surfaceMuted,
                     },
-                    pressed ? styles.pressed : null,
+                    pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
                   ]}
                 >
                   <CharacterEmblem
@@ -440,7 +448,7 @@ export function BaseScreen() {
                     styles.unitCard,
                     styles.facilityCard,
                     selected ? styles.unitCardSelected : null,
-                    pressed ? styles.pressed : null,
+                    pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
                   ]}
                 >
                   <View
@@ -820,6 +828,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  pressedScale: {
     transform: [{ scale: 0.98 }],
   },
   unitName: {
