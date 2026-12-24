@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { addMinutesToTime, isValidTime, isValidTimeRange, WEEKDAY_LABELS } from '../../domain/weekly';
 import { useAppStore } from '../../stores/appStore';
@@ -67,14 +68,6 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     setIsRoutine(rule.isRoutine === true);
     setError('');
   }, [rule, categories]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
 
   if (rule === undefined) return null;
 
@@ -184,15 +177,8 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="presentation">
-      <section
-        className="modal calendar-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="繰り返し設定を編集"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <h2>繰り返し設定</h2>
+    <Modal open onClose={onClose} className="calendar-modal" ariaLabel="繰り返し設定を編集">
+      <h2>繰り返し設定</h2>
         <p className="list-item__meta">
           変更は今後の予定に適用されます。過去の完了記録と確定済みの週次判定は変更しません。
         </p>
@@ -356,7 +342,6 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
             </Button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }

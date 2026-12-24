@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { toDateKey } from '../../domain/weekly';
 import { useAppStore } from '../../stores/appStore';
@@ -44,12 +45,7 @@ export function QuestCreateModal({
   useEffect(() => {
     if (!open) return;
     setScheduledDate(initialDate ?? toDateKey(new Date()));
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose, initialDate]);
+  }, [open, initialDate]);
 
   if (!open) return null;
 
@@ -76,19 +72,8 @@ export function QuestCreateModal({
   };
 
   return (
-    <div
-      className="modal-overlay"
-      onClick={onClose}
-      role="presentation"
-    >
-      <section
-        className="modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="新しいクエストを作成"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2>新しいクエスト</h2>
+    <Modal open onClose={onClose} ariaLabel="新しいクエストを作成">
+      <h2>新しいクエスト</h2>
         <p className="list-item__meta">現実で取り組む内容をクエストとして登録します。</p>
         <form onSubmit={onSubmit}>
           <Field label="クエスト名（必須）" htmlFor="quest-title">
@@ -99,7 +84,6 @@ export function QuestCreateModal({
               placeholder="例：数学の問題集 p.40-50"
               maxLength={100}
               required
-              autoFocus
             />
           </Field>
           <Field label="内容・メモ" htmlFor="quest-desc">
@@ -151,7 +135,6 @@ export function QuestCreateModal({
             </Button>
           </div>
         </form>
-      </section>
-    </div>
+    </Modal>
   );
 }

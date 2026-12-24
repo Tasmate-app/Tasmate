@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TUTORIAL_STEPS } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
+import { Modal } from '../../components/ui/Modal';
 
 interface TutorialModalProps {
   open: boolean;
@@ -9,36 +10,10 @@ interface TutorialModalProps {
 
 export function TutorialModal({ open, onClose }: TutorialModalProps) {
   const [stepIndex, setStepIndex] = useState(0);
-  const dialogRef = useRef<HTMLElement>(null);
-  const onCloseRef = useRef(onClose);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setStepIndex(0);
-    dialogRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current();
-    };
-    window.addEventListener('keydown', onKey);
-
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previousOverflow;
-      previousFocusRef.current?.focus();
-    };
+    if (open) setStepIndex(0);
   }, [open]);
-
-  if (!open) return null;
 
   const step = TUTORIAL_STEPS[stepIndex] ?? TUTORIAL_STEPS[0];
   const lastIndex = TUTORIAL_STEPS.length - 1;
@@ -54,18 +29,14 @@ export function TutorialModal({ open, onClose }: TutorialModalProps) {
   };
 
   return (
-    <div className="modal-overlay" role="presentation" onClick={onClose}>
-      <section
-        ref={dialogRef}
-        className="modal tutorial-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="tutorial-title"
-        aria-describedby="tutorial-body"
-        tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="tutorial-modal__head">
+    <Modal
+      open={open}
+      onClose={onClose}
+      className="tutorial-modal"
+      ariaLabelledBy="tutorial-title"
+      ariaDescribedBy="tutorial-body"
+    >
+      <div className="tutorial-modal__head">
           <div>
             <p className="eyebrow">TUTORIAL / {step.eyebrow}</p>
             <p className="tutorial-modal__count">
@@ -119,7 +90,6 @@ export function TutorialModal({ open, onClose }: TutorialModalProps) {
             <Button onClick={handleNext}>{isLast ? 'はじめる' : '次へ'}</Button>
           </div>
         </div>
-      </section>
-    </div>
+    </Modal>
   );
 }

@@ -8,6 +8,7 @@ import packageInfo from '../../../package.json';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Field, TextInput } from '../../components/ui/Field';
+import { Modal } from '../../components/ui/Modal';
 import { downloadTextFile, readTextFile } from '../../services/backupFile';
 import { useAppStore } from '../../stores/appStore';
 import { TutorialModal } from '../tutorial/TutorialModal';
@@ -49,17 +50,10 @@ export function SettingsPage() {
     document.getElementById('navigation')?.scrollIntoView({ block: 'start' });
   }, [hash]);
 
-  useEffect(() => {
-    if (!resetOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setResetOpen(false);
-        setResetConfirmText('');
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [resetOpen]);
+  const closeReset = () => {
+    setResetOpen(false);
+    setResetConfirmText('');
+  };
 
   const clearFeedback = () => {
     setMessage('');
@@ -252,56 +246,38 @@ export function SettingsPage() {
         </Card>
       </div>
 
-      {resetOpen && (
-        <div
-          className="modal-overlay"
-          role="presentation"
-          onClick={() => {
-            setResetOpen(false);
-            setResetConfirmText('');
-          }}
-        >
-          <section
-            className="modal settings-reset-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label="すべてのデータをリセット"
-            onClick={(event) => event.stopPropagation()}
+      <Modal
+        open={resetOpen}
+        onClose={closeReset}
+        className="settings-reset-modal"
+        ariaLabel="すべてのデータをリセット"
+      >
+        <h2>すべてのデータをリセット</h2>
+        <p className="settings-note">
+          この操作は取り消せません。実行するには確認のため「リセット」と入力してください。
+        </p>
+        <Field label="確認入力" htmlFor="settings-reset-confirm">
+          <TextInput
+            id="settings-reset-confirm"
+            value={resetConfirmText}
+            onChange={(event) => setResetConfirmText(event.target.value)}
+            placeholder="リセット"
+            autoComplete="off"
+          />
+        </Field>
+        <div className="btn-row">
+          <Button
+            variant="danger"
+            onClick={handleReset}
+            disabled={resetConfirmText !== 'リセット'}
           >
-            <h2>すべてのデータをリセット</h2>
-            <p className="settings-note">
-              この操作は取り消せません。実行するには確認のため「リセット」と入力してください。
-            </p>
-            <Field label="確認入力" htmlFor="settings-reset-confirm">
-              <TextInput
-                id="settings-reset-confirm"
-                value={resetConfirmText}
-                onChange={(event) => setResetConfirmText(event.target.value)}
-                placeholder="リセット"
-                autoComplete="off"
-              />
-            </Field>
-            <div className="btn-row">
-              <Button
-                variant="danger"
-                onClick={handleReset}
-                disabled={resetConfirmText !== 'リセット'}
-              >
-                リセットする
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setResetOpen(false);
-                  setResetConfirmText('');
-                }}
-              >
-                キャンセル
-              </Button>
-            </div>
-          </section>
+            リセットする
+          </Button>
+          <Button variant="secondary" onClick={closeReset}>
+            キャンセル
+          </Button>
         </div>
-      )}
+      </Modal>
 
       <TutorialModal
         open={tutorialOpen}
