@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   subtitle: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: fontSize.xs,
     fontWeight: '800',
     letterSpacing: 2.4,
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   error: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     lineHeight: 20,
     marginTop: spacing.md,

@@ -37,12 +37,24 @@ export function QuestCard({
   onStart,
 }: QuestCardProps) {
   const stopwatch = timerMode === 'stopwatch';
+  const durationLabel = stopwatch ? '予定時間なし' : `${estimatedMinutes}分`;
+  const cardLabel = [
+    title,
+    `予定 ${schedule}`,
+    time,
+    durationLabel,
+    `カテゴリ ${category}`,
+    ...badges.map((badge) => badge.label),
+    ...(description !== undefined && description !== '' ? [`説明 ${description}`] : []),
+    '編集',
+  ].join('、');
+  const startLabel = `${title}の${stopwatch ? '計測を開始' : '出撃準備'}`;
   return (
     <View style={[styles.card, { borderColor: withAlpha(categoryColor, 0.24) }]}>
       <View pointerEvents="none" style={[styles.rail, { backgroundColor: categoryColor }]} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title}を編集`}
+        accessibilityLabel={cardLabel}
         onPress={onPress}
         style={({ pressed }) => [styles.main, pressed ? styles.pressed : null]}
       >
@@ -86,14 +98,8 @@ export function QuestCard({
       </Pressable>
       <View style={styles.actions}>
         <GameButton
-          label="編集"
-          size="sm"
-          variant="ghost"
-          onPress={onPress}
-          style={styles.edit}
-        />
-        <GameButton
           label={stopwatch ? '計測開始 →' : '出撃準備 →'}
+          accessibilityLabel={startLabel}
           size="sm"
           onPress={onStart}
           style={styles.start}
@@ -189,7 +195,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   metaGlyph: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: 9,
     fontWeight: '900',
   },
@@ -213,10 +219,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
   },
-  edit: {
-    flex: 0.8,
-  },
   start: {
-    flex: 1.6,
+    flex: 1,
   },
 });

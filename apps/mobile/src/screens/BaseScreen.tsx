@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     ...shadows.soft,
   },
   roomEyebrow: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: 8,
     fontWeight: '900',
     letterSpacing: 1.3,

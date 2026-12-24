@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gold,
   },
   streakIconText: {
-    color: colors.white,
+    color: colors.goldInk,
     fontSize: fontSize.sm,
     fontWeight: '900',
   },

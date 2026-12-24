@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   title: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.xs,
     fontWeight: '900',
   },

@@ -444,10 +444,10 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   statusOk: {
-    color: colors.success,
+    color: colors.successInk,
   },
   statusNg: {
-    color: colors.danger,
+    color: colors.dangerInk,
   },
   toggle: {
     minWidth: 52,
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   warningText: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     fontWeight: '800',
     lineHeight: 19,
@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   errorText: {
-    color: colors.danger,
+    color: colors.dangerInk,
     fontSize: fontSize.sm,
     fontWeight: '800',
     lineHeight: 19,

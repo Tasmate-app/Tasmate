@@ -22,14 +22,14 @@ interface BadgeProps {
 const TONES: Record<BadgeTone, { background: string; color: string; border: string }> = {
   neutral: { background: colors.surfaceAlt, color: colors.textMuted, border: colors.border },
   primary: { background: colors.primarySoft, color: colors.primaryDark, border: colors.borderStrong },
-  running: { background: colors.successSoft, color: colors.success, border: '#a9ecd1' },
-  paused: { background: colors.warningSoft, color: colors.warning, border: '#f4d28b' },
-  success: { background: colors.successSoft, color: colors.success, border: '#a9ecd1' },
-  warning: { background: colors.warningSoft, color: colors.warning, border: '#f4d28b' },
-  danger: { background: colors.dangerSoft, color: colors.danger, border: '#f5b5c4' },
-  gold: { background: colors.goldSoft, color: '#9b6100', border: '#f0d18c' },
-  accent: { background: colors.accentSoft, color: colors.accent, border: '#cfc7ff' },
-  pink: { background: colors.pinkSoft, color: '#c13d74', border: '#ffc3da' },
+  running: { background: colors.successSoft, color: colors.successInk, border: '#a9ecd1' },
+  paused: { background: colors.warningSoft, color: colors.warningInk, border: '#f4d28b' },
+  success: { background: colors.successSoft, color: colors.successInk, border: '#a9ecd1' },
+  warning: { background: colors.warningSoft, color: colors.warningInk, border: '#f4d28b' },
+  danger: { background: colors.dangerSoft, color: colors.dangerInk, border: '#f5b5c4' },
+  gold: { background: colors.goldSoft, color: colors.goldInk, border: '#f0d18c' },
+  accent: { background: colors.accentSoft, color: colors.accentInk, border: '#cfc7ff' },
+  pink: { background: colors.pinkSoft, color: colors.pinkInk, border: '#ffc3da' },
 };
 
 export function Badge({ label, tone = 'neutral', dot = true }: BadgeProps) {
