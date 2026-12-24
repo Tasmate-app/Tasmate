@@ -56,3 +56,50 @@ test('広い画面ではサイドバーがHUDを含む全高を占める', async
   expect(sidebar.height).toBeGreaterThan(720);
   expect(sidebar.x + sidebar.width).toBeLessThanOrEqual(hud.x + 1);
 });
+
+const RESPONSIVE_VIEWPORTS = [
+  { width: 320, height: 800 },
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+] as const;
+
+for (const viewport of RESPONSIVE_VIEWPORTS) {
+  test(`${viewport.width}px でホームの文字が12px以上かつ横に溢れない`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'ホーム', level: 1 })).toBeVisible();
+
+    const smallText = await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const offenders: string[] = [];
+      let node = walker.nextNode();
+      while (node !== null) {
+        const text = node.textContent?.trim() ?? '';
+        const parent = node.parentElement;
+        if (text !== '' && parent !== null) {
+          const size = Number.parseFloat(window.getComputedStyle(parent).fontSize);
+          if (size < 12) {
+            offenders.push(`${parent.tagName.toLowerCase()} ${size}px: ${text.slice(0, 24)}`);
+          }
+        }
+        node = walker.nextNode();
+      }
+      return offenders;
+    });
+    expect(smallText).toEqual([]);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    if (viewport.width >= 768) {
+      const sidebar = await page.locator('.game-sidebar').boundingBox();
+      const footer = await page.locator('.game-sidebar__footer').boundingBox();
+      expect(sidebar).not.toBeNull();
+      expect(footer).not.toBeNull();
+      if (sidebar === null || footer === null) return;
+      expect(footer.y + footer.height).toBeLessThanOrEqual(sidebar.y + sidebar.height + 1);
+    }
+  });
+}
