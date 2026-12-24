@@ -16,6 +16,7 @@ import {
   planLevelUp,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import {
   Badge,
   CharacterEmblem,
@@ -42,6 +43,7 @@ import {
 type CharacterTab = 'status' | 'growth' | 'history';
 
 export function CharacterScreen() {
+  const reduceMotion = useReducedMotion();
   const characters = useMobileAppStore((s) => s.characters);
   const inventory = useMobileAppStore((s) => s.inventory);
   const itemInventory = useMobileAppStore((s) => s.itemInventory);
@@ -131,7 +133,7 @@ export function CharacterScreen() {
                         backgroundColor: characterPalette.soft,
                       }
                     : null,
-                  pressed ? styles.pressed : null,
+                  pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
                 ]}
               >
                 <CharacterEmblem
@@ -530,6 +532,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  pressedScale: {
     transform: [{ scale: 0.98 }],
   },
   selectorName: {

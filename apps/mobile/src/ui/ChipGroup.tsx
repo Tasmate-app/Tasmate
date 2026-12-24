@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { colors, typography, radius, spacing } from '../theme/tokens';
 
 export interface ChipOption {
@@ -23,6 +24,7 @@ export function ChipGroup({
   multi = false,
   accessibilityLabel,
 }: ChipGroupProps) {
+  const reduceMotion = useReducedMotion();
   return (
     <View style={styles.wrap} accessibilityLabel={accessibilityLabel}>
       {options.map((option) => {
@@ -40,7 +42,7 @@ export function ChipGroup({
               option.color !== undefined && isSelected
                 ? { borderColor: option.color }
                 : null,
-              pressed ? styles.chipPressed : null,
+              pressed ? [styles.chipPressed, reduceMotion ? null : styles.chipPressedScale] : null,
             ]}
           >
             {option.color !== undefined && (
@@ -84,6 +86,8 @@ const styles = StyleSheet.create({
   },
   chipPressed: {
     opacity: 0.75,
+  },
+  chipPressedScale: {
     transform: [{ scale: 0.98 }],
   },
   dot: {

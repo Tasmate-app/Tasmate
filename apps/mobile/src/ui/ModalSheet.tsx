@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { colors, control, typography, radius, shadows, spacing } from '../theme/tokens';
 
 interface ModalSheetProps {
@@ -30,11 +31,12 @@ export function ModalSheet({
   children,
 }: ModalSheetProps) {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={reduceMotion ? 'none' : 'slide'}
       statusBarTranslucent
       onRequestClose={onClose}
     >
