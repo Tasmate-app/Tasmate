@@ -7,6 +7,7 @@ import { formatElapsed } from '../../domain/session';
 import { useNow } from '../../hooks/useNow';
 import { CHARACTER_DEFINITIONS, DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
+import { useConfirm } from '../../hooks/useConfirm';
 import { sessionTotalElapsedSeconds, useAppStore } from '../../stores/appStore';
 
 interface ActiveSortieProps {
@@ -23,6 +24,7 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
   const finishSession = useAppStore((s) => s.finishSession);
   const interruptSession = useAppStore((s) => s.interruptSession);
   const cancelSession = useAppStore((s) => s.cancelSession);
+  const { confirm, confirmDialog } = useConfirm();
 
   const now = useNow(500, activeSession !== null && activeSession.state === 'running');
   const elapsed = useMemo(
@@ -53,9 +55,21 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
     onFinished(rewardId);
   };
 
+  const handleCancel = async () => {
+    const ok = await confirm({
+      title: '出撃を取り消す',
+      message: '作業記録と報酬は保存されません。取り消しますか？',
+      confirmLabel: '取り消す',
+      cancelLabel: '続ける',
+      tone: 'danger',
+    });
+    if (ok) cancelSession();
+  };
+
   return (
-    <div className="sortie-grid">
-      <Card title="作業中">
+    <>
+      <div className="sortie-grid">
+        <Card title="作業中">
         <p className="list-item__title">{task?.title ?? '(削除されたタスク)'}</p>
         <p className="list-item__meta">
           派遣先：{destination?.name} / 開始：
@@ -77,21 +91,25 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
         {!stopwatch && (
           <p className="list-item__meta">残り {formatElapsed(remaining)}</p>
         )}
-        <div className="btn-row">
-          {activeSession.state === 'running' ? (
-            <Button variant="secondary" onClick={pauseSession}>
-              一時停止
+        <div className="sortie-actions">
+          <div className="btn-row">
+            {activeSession.state === 'running' ? (
+              <Button variant="secondary" onClick={pauseSession}>
+                一時停止
+              </Button>
+            ) : (
+              <Button onClick={resumeSession}>再開</Button>
+            )}
+            <Button onClick={handleFinish}>完了</Button>
+          </div>
+          <div className="btn-row">
+            <Button variant="secondary" onClick={handleInterrupt}>
+              中断
             </Button>
-          ) : (
-            <Button onClick={resumeSession}>再開</Button>
-          )}
-          <Button onClick={handleFinish}>完了</Button>
-          <Button variant="secondary" onClick={handleInterrupt}>
-            中断
-          </Button>
-          <Button variant="danger" onClick={cancelSession}>
-            取り消し（記録なし）
-          </Button>
+            <Button variant="danger" onClick={handleCancel}>
+              取り消し（記録なし）
+            </Button>
+          </div>
         </div>
       </Card>
 
@@ -143,7 +161,9 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
             <DestinationMaterialHint destination={destination} />
           </>
         )}
-      </Card>
-    </div>
+        </Card>
+      </div>
+      {confirmDialog}
+    </>
   );
 }
