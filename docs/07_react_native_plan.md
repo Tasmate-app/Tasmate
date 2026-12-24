@@ -462,3 +462,10 @@ Web / Native とも次の9タブで統一する。
 - 署名は`apps/mobile/plugins/withAndroidReleaseSigning.js`が`android/app/build.gradle`へrelease署名設定を追加する。秘密情報は`TASMATE_UPLOAD_*`環境変数から読み、リポジトリへコミットしない。
 - ローカルの`npm run apk:release -w tasmate-mobile`は`scripts/build-android-release.mjs`を経由し、リポジトリ直下の`.env`と`.env.local`から`TASMATE_UPLOAD_*`を読み込む。未設定時はdebug署名へフォールバックせず停止する。
 - `apps/mobile/android/`は引き続き生成物でありコミットしない。手順の詳細はREADMEのCI/CDを参照する。
+
+## 15. モーションとアクセシビリティ（2026-12-24）
+
+- Nativeは`apps/mobile/src/hooks/useReducedMotion.ts`で`AccessibilityInfo`のReduce Motion設定を取得し、`reduceMotionChanged`を購読してアプリ起動中の変更にも反映する。
+- Reduce Motion有効時、`ModalSheet`はスライドせず即時表示し、`GameSidebar`のドロワーはduration 0で即時開閉する。
+- 押下フィードバックは`GameButton`・`GameSidebar`・`ChipGroup`・`CharacterScreen`・`BaseScreen`で拡縮を止め、opacityのみを残す。Reduce Motion無効時は既存のスライドと押下スケールを維持する。
+- Webは既存の`prefers-reduced-motion`対応（`src/styles/global.css`）を維持する。
