@@ -3,7 +3,7 @@ import { formatElapsed, remainingRestSeconds } from '@tasmate/core';
 import { useNow } from '../../hooks/useNow';
 import { useMobileAppStore } from '../../stores/appStore';
 import { GameButton, Panel, ProgressBar } from '../../ui';
-import { colors, fontSize, spacing, withAlpha } from '../../theme/tokens';
+import { colors, typography, spacing, withAlpha } from '../../theme/tokens';
 
 export function ActiveRestPanel() {
   const restSession = useMobileAppStore((s) => s.restSession);
@@ -61,13 +61,13 @@ const styles = StyleSheet.create({
   },
   timer: {
     color: colors.accentInk,
-    fontSize: 38,
+    fontSize: typography.display.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
     textAlign: 'center',
     paddingHorizontal: spacing.lg,

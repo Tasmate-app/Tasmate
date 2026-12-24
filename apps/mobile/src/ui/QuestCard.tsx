@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TimerMode } from '@tasmate/types';
 import { Badge, type BadgeTone } from './Badge';
 import { GameButton } from './GameButton';
-import { colors, fontSize, radius, shadows, spacing, withAlpha } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 interface QuestCardBadge {
   label: string;
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   gemGlyph: {
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
   },
   body: {
@@ -167,14 +167,14 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     flexShrink: 1,
     lineHeight: 19,
   },
   schedule: {
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   chipRow: {
@@ -196,17 +196,17 @@ const styles = StyleSheet.create({
   },
   metaGlyph: {
     color: colors.primaryDark,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   metaText: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   description: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 16,
     marginTop: 1,
   },

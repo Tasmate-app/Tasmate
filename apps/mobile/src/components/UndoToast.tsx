@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PendingDeletion } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
-import { colors, fontSize, radius, shadows, spacing } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 const UNDO_VISIBLE_MS = 6000;
 
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   message: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
   action: {
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     color: colors.primaryDark,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   close: {
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     color: colors.textMuted,
-    fontSize: 18,
+    fontSize: typography.heading.fontSize,
     fontWeight: '800',
   },
   pressed: {

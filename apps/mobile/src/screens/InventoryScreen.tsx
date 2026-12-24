@@ -18,7 +18,7 @@ import {
   ScreenHeader,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, shadows, spacing, withAlpha } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 type CategoryFilter = 'all' | ItemCategory;
 
@@ -184,13 +184,13 @@ const styles = StyleSheet.create({
   },
   countValue: {
     color: colors.primaryDark,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   countLabel: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   summaryRow: {
@@ -207,12 +207,12 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   summaryValue: {
     color: colors.text,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   itemIconText: {
-    fontSize: 24,
+    fontSize: typography.title.fontSize,
   },
   itemBody: {
     flex: 1,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   },
   itemName: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   itemMetaRow: {
@@ -256,23 +256,23 @@ const styles = StyleSheet.create({
   },
   itemMeta: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   itemDesc: {
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     lineHeight: 14,
   },
   itemQty: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
 });

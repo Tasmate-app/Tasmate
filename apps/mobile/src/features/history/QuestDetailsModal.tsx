@@ -4,7 +4,7 @@ import type { Task } from '@tasmate/types';
 import { useMobileAppStore } from '../../stores/appStore';
 import { FormField, GameButton, GameTextInput, ModalSheet } from '../../ui';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
-import { colors, fontSize, spacing } from '../../theme/tokens';
+import { colors, typography, spacing } from '../../theme/tokens';
 
 interface QuestDetailsModalProps {
   open: boolean;
@@ -103,7 +103,7 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
 const styles = StyleSheet.create({
   error: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     lineHeight: 20,
     marginTop: spacing.xs,

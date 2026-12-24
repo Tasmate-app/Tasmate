@@ -18,7 +18,7 @@ import {
   type NotificationPermissionInfo,
   type NotificationPermissionState,
 } from '../../services/taskNotifications';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 const PERMISSION_LABELS: Record<NotificationPermissionState, string> = {
   granted: '許可済み',
@@ -431,16 +431,16 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   rowDescription: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
   statusValue: {
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   statusOk: {
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   toggleText: {
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   toggleTextOn: {
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     lineHeight: 19,
   },
@@ -505,13 +505,13 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     lineHeight: 19,
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
 });

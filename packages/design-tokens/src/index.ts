@@ -201,17 +201,6 @@ export const radius = {
   pill: 999,
 } as const;
 
-export const fontSize = {
-  xs: 11,
-  sm: 12,
-  md: 14,
-  lg: 16,
-  xl: 20,
-  xxl: 26,
-  hero: 32,
-  display: 38,
-} as const;
-
 export const fontWeight = {
   regular: '400',
   medium: '600',
@@ -265,8 +254,9 @@ export const elevation = {
 } as const;
 
 /**
- * タイポグラフィの最小セット。
- * Web の rem 直値と Native の px 直値をこの段階へ寄せる。
+ * タイポグラフィの型スケール。
+ * Web は --font-* / --line-height-*、Native は fontSize / lineHeight の参照元にする。
+ * caption の 12px を最小とし、これより小さい文字サイズを追加しない。
  */
 export const typography = {
   display: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
@@ -385,14 +375,6 @@ export const cssVariables: Record<string, string> = {
   '--radius-xl': `${radius.xl}px`,
   '--radius-xxl': `${radius.xxl}px`,
   '--radius-pill': `${radius.pill}px`,
-  '--font-size-xs': `${fontSize.xs}px`,
-  '--font-size-sm': `${fontSize.sm}px`,
-  '--font-size-md': `${fontSize.md}px`,
-  '--font-size-lg': `${fontSize.lg}px`,
-  '--font-size-xl': `${fontSize.xl}px`,
-  '--font-size-xxl': `${fontSize.xxl}px`,
-  '--font-size-hero': `${fontSize.hero}px`,
-  '--font-size-display': `${fontSize.display}px`,
   '--anim-fast': `${motion.fast}ms`,
   '--anim-base': `${motion.base}ms`,
   '--anim-slow': `${motion.slow}ms`,

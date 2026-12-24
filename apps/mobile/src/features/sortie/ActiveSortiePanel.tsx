@@ -11,7 +11,7 @@ import {
 import { useNow } from '../../hooks/useNow';
 import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, GameButton, Panel, ProgressBar } from '../../ui';
-import { colors, fontSize, radius, shadows, spacing, withAlpha } from '../../theme/tokens';
+import { colors, typography, radius, shadows, spacing, withAlpha } from '../../theme/tokens';
 
 export function ActiveSortiePanel({
   onFinished,
@@ -178,12 +178,12 @@ const styles = StyleSheet.create({
   },
   taskTitle: {
     color: colors.text,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
   },
   meta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
   timerBox: {
@@ -219,13 +219,13 @@ const styles = StyleSheet.create({
   },
   timerLabel: {
     color: colors.primaryDark,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.4,
   },
   timer: {
     color: colors.text,
-    fontSize: 50,
+    fontSize: typography.display.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
     letterSpacing: 1,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   timerSub: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
     marginBottom: spacing.xs,
   },
@@ -260,13 +260,13 @@ const styles = StyleSheet.create({
   },
   timerStatLabel: {
     color: colors.textSubtle,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
   timerStatValue: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   actions: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
   },
   materialsTitle: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
 });

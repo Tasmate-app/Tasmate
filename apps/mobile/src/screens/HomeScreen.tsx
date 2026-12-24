@@ -21,7 +21,7 @@ import {
 } from '../ui';
 import {
   colors,
-  fontSize,
+  typography,
   radius,
   resourcePalette,
   shadows,
@@ -208,12 +208,12 @@ const styles = StyleSheet.create({
   },
   streakIconText: {
     color: colors.goldInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   streakValue: {
     color: resourcePalette.currency.color,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
@@ -265,12 +265,12 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     color: colors.text,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
   },
   heroSub: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   heroRate: {
@@ -284,12 +284,12 @@ const styles = StyleSheet.create({
   },
   heroRateLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   heroRateValue: {
     color: colors.primaryDark,
-    fontSize: fontSize.xxl,
+    fontSize: typography.title.fontSize,
     fontWeight: '900',
     lineHeight: 30,
   },
@@ -302,12 +302,12 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   progressValue: {
     color: colors.text,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },

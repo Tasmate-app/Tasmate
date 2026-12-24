@@ -32,7 +32,7 @@ import {
 import {
   attributePalette,
   colors,
-  fontSize,
+  typography,
   radius,
   shadows,
   spacing,
@@ -486,13 +486,13 @@ const styles = StyleSheet.create({
   },
   rosterValue: {
     color: colors.primaryDark,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   rosterLabel: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   selectorHead: {
@@ -503,12 +503,12 @@ const styles = StyleSheet.create({
   },
   selectorTitle: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   selectorHint: {
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   selector: {
@@ -534,12 +534,12 @@ const styles = StyleSheet.create({
   },
   selectorName: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   selectorMeta: {
     color: colors.textMuted,
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   stage: {
@@ -592,11 +592,11 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   attributeGlyph: {
-    fontSize: 11,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   attributeText: {
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 0.6,
   },
@@ -626,14 +626,14 @@ const styles = StyleSheet.create({
   },
   stageName: {
     color: colors.text,
-    fontSize: 30,
+    fontSize: typography.display.fontSize,
     fontWeight: '900',
     letterSpacing: 0.3,
     lineHeight: 34,
   },
   stageRole: {
     color: colors.textMuted,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.4,
   },
@@ -647,17 +647,17 @@ const styles = StyleSheet.create({
   },
   efficiencyLabel: {
     color: colors.textMuted,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   efficiencyValue: {
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   stageDescription: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
   stageExp: {
@@ -669,13 +669,13 @@ const styles = StyleSheet.create({
   },
   stageExpLabel: {
     color: colors.textMuted,
-    fontSize: 8,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1,
   },
   stageExpValue: {
     color: colors.text,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
@@ -692,12 +692,12 @@ const styles = StyleSheet.create({
   },
   expLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   expValue: {
     color: colors.text,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
@@ -715,11 +715,11 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
   },
   detailValue: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
@@ -748,12 +748,12 @@ const styles = StyleSheet.create({
   },
   growthName: {
     color: colors.text,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   growthMeta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   ascensionBox: {
@@ -766,22 +766,22 @@ const styles = StyleSheet.create({
   },
   ascensionTitle: {
     color: colors.primaryDark,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   ascensionCost: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   feedback: {
     color: colors.successInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
   rewardList: {
@@ -804,16 +804,16 @@ const styles = StyleSheet.create({
   rewardTitle: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   rewardDate: {
     color: colors.textSubtle,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
   },
   rewardMaterials: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
 });

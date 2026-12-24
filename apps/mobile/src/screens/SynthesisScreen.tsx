@@ -24,7 +24,7 @@ import {
 } from '../ui';
 import {
   colors,
-  fontSize,
+  typography,
   radius,
   shadows,
   spacing,
@@ -372,11 +372,11 @@ const styles = StyleSheet.create({
     ...shadows.soft,
   },
   coinIcon: {
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
   },
   coinValue: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
@@ -395,16 +395,16 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   materialIcon: {
-    fontSize: 22,
+    fontSize: typography.heading.fontSize,
   },
   materialName: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   materialValue: {
     color: colors.text,
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerSoft,
   },
   feedbackText: {
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   feedbackTextSuccess: {
@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   selectedIconText: {
-    fontSize: 22,
+    fontSize: typography.heading.fontSize,
   },
   selectedText: {
     flex: 1,
@@ -456,12 +456,12 @@ const styles = StyleSheet.create({
   },
   selectedTitle: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   selectedMeta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   recipeList: {
@@ -483,12 +483,12 @@ const styles = StyleSheet.create({
   recipeName: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   recipeOwned: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   },
   costLine: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   costStrong: {
@@ -527,12 +527,12 @@ const styles = StyleSheet.create({
   },
   stardustLine: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   stardustArrow: {
     color: colors.textMuted,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
 });

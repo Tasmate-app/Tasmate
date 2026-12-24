@@ -19,7 +19,7 @@ import {
   ScreenHeader,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 function formatBackupDate(value: string | null): string {
   if (value === null) return '未実施';
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     lineHeight: 19,
   },
@@ -309,19 +309,19 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   infoValue: {
     flexShrink: 1,
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     textAlign: 'right',
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
   divider: {
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   },
   dangerTitle: {
     color: colors.dangerInk,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   message: {
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   messageText: {
     color: colors.successInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     lineHeight: 19,
   },
@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     lineHeight: 19,
   },

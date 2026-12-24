@@ -1,6 +1,6 @@
 import type { CharacterAttribute } from '@tasmate/types';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { attributePalette, colors, radius, shadows, withAlpha } from '../theme/tokens';
+import { attributePalette, colors, radius, shadows, typography, withAlpha } from '../theme/tokens';
 
 interface CharacterPortraitProps {
   attribute?: CharacterAttribute;
@@ -255,7 +255,7 @@ export function CharacterPortrait({
           },
         ]}
       >
-        <Text style={[styles.crestGlyph, { color: palette.deep, fontSize: size * 0.075 }]}>
+        <Text style={[styles.crestGlyph, { color: palette.deep }]}>
           {palette.glyph}
         </Text>
       </View>
@@ -371,6 +371,7 @@ const styles = StyleSheet.create({
     ...shadows.soft,
   },
   crestGlyph: {
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   spark: {
@@ -386,7 +387,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   levelText: {
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
 });

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fontSize, radius, shadows } from '../theme/tokens';
+import { colors, typography, radius, shadows } from '../theme/tokens';
 
 type GameButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success' | 'gold';
 type GameButtonSize = 'sm' | 'md' | 'lg';
@@ -96,9 +96,9 @@ const sizeStyles = StyleSheet.create({
 });
 
 const sizeLabelStyles = StyleSheet.create({
-  sm: { fontSize: fontSize.sm },
-  md: { fontSize: fontSize.md },
-  lg: { fontSize: fontSize.lg },
+  sm: { fontSize: typography.caption.fontSize },
+  md: { fontSize: typography.bodySmall.fontSize },
+  lg: { fontSize: typography.body.fontSize },
 });
 
 const variantStyles = StyleSheet.create({

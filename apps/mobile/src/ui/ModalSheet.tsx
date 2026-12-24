@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, control, fontSize, radius, shadows, spacing } from '../theme/tokens';
+import { colors, control, typography, radius, shadows, spacing } from '../theme/tokens';
 
 interface ModalSheetProps {
   visible: boolean;
@@ -141,19 +141,19 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     color: colors.primaryDark,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.5,
   },
   title: {
     color: colors.text,
-    fontSize: fontSize.xl,
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
     lineHeight: 26,
   },
   subtitle: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
     marginTop: 2,
   },
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     color: colors.textMuted,
-    fontSize: 22,
+    fontSize: typography.heading.fontSize,
     fontWeight: '800',
     marginTop: -2,
   },

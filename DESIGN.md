@@ -249,8 +249,12 @@ Tasmate の画面は、空の光が差し込む勉強広場であり、仲間と
 - **Caption** (`{typography.caption}`): バッジ、メタ情報、注釈。
 - **Mono** (`{typography.mono}`): ライセンス本文やコード表示のみ。
 
+実装では `@tasmate/design-tokens` の `typography` 7 ロール（display / title / heading / body / bodySmall / label / caption）を唯一の型スケールとし、Web は `--font-display` 〜 `--font-caption`、Native は `typography.<role>.fontSize` を使う。画面ごとに生の `font-size` / `fontSize` 数値を書かず、12px 未満の文字サイズを使わない。
+
 ### Named Rules
 **The Heavy-Label Rule.** 操作と状態のラベルは本文より明確に重くする。ボタン・バッジ・フォームラベルは 600〜900、本文は 400 を基本とし、中間の曖昧な強さを増やさない。
+
+**The 12px Floor Rule.** バッジ・注釈・メタ情報を含め、文字サイズは 12px（Caption）を下回らない。読みやすさのために縮めるのではなく、情報量や余白で収める。
 
 ## Layout
 
@@ -300,7 +304,7 @@ Native はタブレットでも 1 カラム最大 720px とし、セーフエリ
 - **Secondary / Ghost / Danger:** Secondary は Cloud White の面に Harbor Blue の文字と Aqua Line の縁。Ghost は Pale Sky の面に Harbor Blue の文字。Danger は Rose Cream の面に Coral Rose の文字で、影を持たない。
 
 ### Chips / Badges
-- **Style:** ピル形状、1px の淡い縁、11〜12px の太字ラベル。中立は Ice Blue、主要は Sky Mist、成功は Mint Cream、注意は Honey Cream、危険は Rose Cream を面に使う。
+- **Style:** ピル形状、1px の淡い縁、12px（Caption）の太字ラベル。中立は Ice Blue、主要は Sky Mist、成功は Mint Cream、注意は Honey Cream、危険は Rose Cream を面に使う。
 - **State:** 状態バッジは 5px のドットを持てる。選択チップは Sky Mist の面と Sky Current の縁、下辺 2px の厚みで選択を示す。
 
 ### Cards / Containers
@@ -338,7 +342,7 @@ Native はタブレットでも 1 カラム最大 720px とし、セーフエリ
 ## Do's and Don'ts
 
 ### Do:
-- **Do** 色・余白・角丸・文字・影は `@tasmate/design-tokens` の共有トークンから選び、Web と Native で同じ意味に使う。
+- **Do** 色・余白・角丸・文字・影は `@tasmate/design-tokens` の共有トークンから選び、Web と Native で同じ意味に使う。文字サイズは `typography` のロールを指定し、12px 未満を使わない。
 - **Do** 情報の面は Cloud White と Foam White、文字は Midnight Ink を基本にし、空色は光の方向を示すために使う。
 - **Do** 主要アクションとご褒美だけにグローを使い、通常のカードには淡い Soft か Card の影に留める。
 - **Do** 押せるものは 44px 以上のタッチ領域を確保し、フォーカスを 2px の Sky Current アウトラインで示す。
@@ -348,7 +352,7 @@ Native はタブレットでも 1 カラム最大 720px とし、セーフエリ
 ### Don't:
 - **Don't** 灰色の管理画面、密な表、重い枠線、ゲーム性のないダッシュボードのような無機質な業務システム感を持ち込まない。
 - **Don't** HUD・常設サイドバー・モーダルシート以外の面に、半透明のぼかしやガラス表現を使わない。
-- **Don't** 画面コードに生の HEX 値や場当たりの余白・角丸を増やさない。既存トークンにない値が必要なら、共有トークンへ追加してから使う。
+- **Don't** 画面コードに生の HEX 値や場当たりの余白・角丸・文字サイズを増やさない。既存トークンにない値が必要なら、共有トークンへ追加してから使う。
 - **Don't** 黒に近い重い影、金属的なベベル、暗く重厚なファンタジー風の装飾を使わない。
 - **Don't** 彩度の高い色を広い背景に塗らない。Sky Current・Twilight Violet・Sunlit Gold はアクセントと状態表示に限定する。
 - **Don't** ゲームの装飾やアニメーションのために、タスク名・残り時間・開始操作の読みやすさを損なわない。

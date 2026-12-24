@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing } from '../theme/tokens';
+import { colors, typography, radius, spacing } from '../theme/tokens';
 
 export interface ChipOption {
   value: string;
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   labelSelected: {
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     color: colors.textSubtle,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
 });

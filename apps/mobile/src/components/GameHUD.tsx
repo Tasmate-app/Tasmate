@@ -13,7 +13,7 @@ import { useMobileAppStore } from '../stores/appStore';
 import {
   colors,
   control,
-  fontSize,
+  typography,
   fontWeight,
   radius,
   resourcePalette,
@@ -248,14 +248,14 @@ const styles = StyleSheet.create({
   },
   brandWord: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: fontWeight.bold,
     letterSpacing: 0.2,
     lineHeight: 16,
   },
   brandSub: {
     color: colors.primaryDark,
-    fontSize: 7,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
     letterSpacing: 1.4,
   },
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   },
   menuGlyph: {
     color: colors.primaryDark,
-    fontSize: 18,
+    fontSize: typography.heading.fontSize,
     fontWeight: fontWeight.bold,
     lineHeight: 22,
     includeFontPadding: false,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   },
   settingsGlyph: {
     color: colors.primaryDark,
-    fontSize: 19,
+    fontSize: typography.heading.fontSize,
     fontWeight: fontWeight.bold,
     lineHeight: 22,
     includeFontPadding: false,
@@ -334,12 +334,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   resourceGlyph: {
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   resourceValue: {
     color: colors.text,
-    fontSize: 11,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
@@ -363,19 +363,19 @@ const styles = StyleSheet.create({
   },
   sessionLabel: {
     color: colors.textMuted,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   sessionValue: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   activeTask: {
     flexShrink: 1,
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   edgeShine: {

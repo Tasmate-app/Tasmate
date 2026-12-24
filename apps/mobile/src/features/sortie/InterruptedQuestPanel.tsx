@@ -2,7 +2,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { formatElapsed } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, GameButton, Panel } from '../../ui';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 /** 中断して保持しているクエストの一覧。再開・破棄を行う */
 export function InterruptedQuestPanel() {
@@ -120,12 +120,12 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   meta: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
   actions: {

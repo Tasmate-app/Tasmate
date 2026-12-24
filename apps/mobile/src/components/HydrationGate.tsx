@@ -1,7 +1,7 @@
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import brandIcon from '../../assets/icon.png';
-import { colors, fontSize, radius, shadows, spacing } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 interface HydrationGateProps {
   error: string | null;
@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: fontSize.xxl,
+    fontSize: typography.title.fontSize,
     fontWeight: '900',
   },
   subtitle: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     letterSpacing: 2.4,
     marginTop: 2,
@@ -70,12 +70,12 @@ const styles = StyleSheet.create({
   },
   message: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     marginTop: spacing.md,
   },
   error: {
     color: colors.dangerInk,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 20,
     marginTop: spacing.md,
     textAlign: 'center',

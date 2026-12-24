@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CHARACTER_DEFINITIONS } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
-import { attributeColor, colors, fontSize, radius, shadows, spacing } from '../theme/tokens';
+import { attributeColor, colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 const KIND_LABELS: Record<string, string> = {
   'consecutive-work': '連続作業のおうえん',
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   avatarText: {
-    fontSize: fontSize.lg,
+    fontSize: typography.body.fontSize,
     fontWeight: '900',
   },
   body: {
@@ -84,12 +84,12 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   message: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
   close: {
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     color: colors.textMuted,
-    fontSize: 18,
+    fontSize: typography.heading.fontSize,
     fontWeight: '800',
   },
 });

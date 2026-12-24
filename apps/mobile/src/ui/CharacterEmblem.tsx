@@ -1,6 +1,6 @@
 import type { CharacterAttribute } from '@tasmate/types';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { attributePalette, colors, radius, shadows, withAlpha } from '../theme/tokens';
+import { attributePalette, colors, radius, shadows, typography, withAlpha } from '../theme/tokens';
 
 interface CharacterEmblemProps {
   attribute?: CharacterAttribute;
@@ -46,7 +46,7 @@ export function CharacterEmblem({
           },
         ]}
       >
-        <Text style={[styles.glyph, { color: palette.color, fontSize: size * 0.4 }]}>
+        <Text style={[styles.glyph, { color: palette.color }]}>
           {palette.glyph}
         </Text>
       </View>
@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   glyph: {
+    fontSize: typography.heading.fontSize,
     fontWeight: '900',
   },
   spark: {
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   levelText: {
-    fontSize: 9,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
 });

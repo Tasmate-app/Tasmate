@@ -7,7 +7,7 @@ import {
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { ChipGroup, FormField } from '../../ui';
-import { colors, fontSize } from '../../theme/tokens';
+import { colors, typography } from '../../theme/tokens';
 import { categoryColor } from '../../lib/taskMeta';
 
 export interface CategorySelection {
@@ -95,7 +95,7 @@ export function CategoryPicker({ value, onChange }: CategoryPickerProps) {
 const styles = StyleSheet.create({
   empty: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 18,
   },
 });

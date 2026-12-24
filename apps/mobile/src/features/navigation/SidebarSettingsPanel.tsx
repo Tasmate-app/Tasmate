@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PINNED_MOBILE_NAV_ITEM_ID } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { GameButton, Panel } from '../../ui';
-import { colors, control, fontSize, fontWeight, radius, spacing, withAlpha } from '../../theme/tokens';
+import { colors, control, typography, fontWeight, radius, spacing, withAlpha } from '../../theme/tokens';
 import { MOBILE_NAV_META } from './navItems';
 
 export function SidebarSettingsPanel() {
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   glyph: {
     color: colors.textSubtle,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: fontWeight.bold,
   },
   glyphVisible: {
@@ -187,12 +187,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: fontWeight.bold,
   },
   dish: {
     color: colors.textSubtle,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
   },
   actions: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   },
   moveGlyph: {
     color: colors.primaryDark,
-    fontSize: 10,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
   },
   moveGlyphDisabled: {
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   toggleText: {
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
   },
   toggleTextOn: {
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   pinnedText: {
     color: colors.goldInk,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: fontWeight.bold,
   },
   pressed: {
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
 });

@@ -11,7 +11,7 @@ import {
   ScreenHeader,
   screenContent,
 } from '../ui';
-import { colors, fontSize, radius, shadows, spacing } from '../theme/tokens';
+import { colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 /** OSSライセンス一覧。直接・間接依存のサードパーティ製ライブラリを表示する */
 export function LicensesScreen() {
@@ -156,17 +156,17 @@ const styles = StyleSheet.create({
   },
   name: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   version: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   note: {
     color: colors.textMuted,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
   licenseText: {
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     color: colors.textMuted,
     fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 16,
   },
 });

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DESTINATIONS, MATERIAL_NAMES, characterMaterialDefinitions } from '@tasmate/core';
-import { colors, fontSize, radius, spacing } from '../../theme/tokens';
+import { colors, typography, radius, spacing } from '../../theme/tokens';
 
 interface DestinationPickerProps {
   value: string;
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     color: colors.text,
-    fontSize: fontSize.sm,
+    fontSize: typography.caption.fontSize,
     fontWeight: '900',
     marginTop: spacing.xs,
   },
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   },
   destinationName: {
     color: colors.text,
-    fontSize: fontSize.md,
+    fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
   },
   selectedText: {
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   destinationDescription: {
     color: colors.textMuted,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
   materialRow: {
@@ -104,12 +104,12 @@ const styles = StyleSheet.create({
   },
   materialText: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   dedicatedMaterialText: {
     color: colors.primaryDark,
-    fontSize: fontSize.xs,
+    fontSize: typography.caption.fontSize,
     fontWeight: '800',
     marginTop: 2,
   },
