@@ -19,11 +19,13 @@ import {
   formatShortDateLabel,
   formatWorkDuration,
   getHistoryWindow,
+  parseDateKey,
   toDateKey,
 } from '@tasmate/core';
 import { Card } from '../../components/ui/Card';
 import { SelectInput } from '../../components/ui/Field';
 import { useConfirm } from '../../hooks/useConfirm';
+import { useTodayKey } from '../../hooks/useTodayKey';
 import { useAppStore } from '../../stores/appStore';
 import { HistoryBreakdownList, type HistoryBreakdownItem } from './HistoryBreakdownList';
 import { HistoryEntryList } from './HistoryEntryList';
@@ -77,6 +79,7 @@ export function HistoryPage() {
   const [subCategoryFilter, setSubCategoryFilter] = useState('');
   const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()));
   const [editingTask, setEditingTask] = useState<Task | undefined>();
+  const todayKey = useTodayKey();
 
   const handleDeleteSession = async (sessionId: string, taskTitle: string) => {
     const ok = await confirm({
@@ -94,7 +97,10 @@ export function HistoryPage() {
     () => buildHistoryEntries(sessionHistory, tasks, categories, subCategories),
     [sessionHistory, tasks, categories, subCategories],
   );
-  const totals = useMemo(() => computeWorkTimeTotals(entries), [entries]);
+  const totals = useMemo(
+    () => computeWorkTimeTotals(entries, parseDateKey(todayKey)),
+    [entries, todayKey],
+  );
 
   const filteredEntries = useMemo(() => {
     const subCategoryId =
@@ -111,7 +117,6 @@ export function HistoryPage() {
 
   const seriesOption =
     GRANULARITY_OPTIONS.find((option) => option.value === granularity) ?? GRANULARITY_OPTIONS[0];
-  const todayKey = toDateKey(new Date());
   const dayOption =
     GRANULARITY_OPTIONS.find((option) => option.value === 'day') ?? GRANULARITY_OPTIONS[0];
   const dayWindow = useMemo(
