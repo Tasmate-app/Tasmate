@@ -89,6 +89,7 @@ packages/task-evaluation/  キーワードによるタスク評価
 tests/                     Vitest単体テスト / Playwright E2E
 docs/                      仕様・設計ドキュメント
 public/assets/             Web用アセット
+assets-src/                Blockbench原本・スクリーンショット（配信対象外）
 ```
 
 ### 開発

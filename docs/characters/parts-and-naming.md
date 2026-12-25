@@ -73,7 +73,8 @@ Character_Root
 
 - プロジェクト／ファイル：`character_<id>`（例：`character_aoi`, `character_ren`）
 - テクスチャ：`character_<id>_atlas.png`
-- 出力先：`public/assets/characters/<id>/`
+- 出力先（Web配信用）：`public/assets/characters/<id>/`（`.glb` と表示用画像）
+- 編集用原本：`assets-src/characters/<id>/`（`.bbmodel` と確認用スクリーンショット）
 - グループ・ボーン名は基準モデルと共通のまま維持する（アニメーションを共有できるようにする）。
 - 体格や髪型などは付加パーツ（例：`Hair_Braid_L`）を追加して表現し、既存ボーンの意味を変更しない。
 

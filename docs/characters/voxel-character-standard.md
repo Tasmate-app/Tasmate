@@ -1,7 +1,7 @@
 # Voxel Character Standard（ボクセルキャラクター規格）
 
 本ドキュメントは、Tasmate に登場するキャラクターの基準モデルの寸法・座標・テクスチャ・書き出し仕様を定義する。
-基準モデルは `public/assets/characters/base/tasmate_character_base.bbmodel` / `.glb` に格納されている。
+基準モデルは `assets-src/characters/base/tasmate_character_base.bbmodel`（編集用原本）と `public/assets/characters/base/tasmate_character_base.glb`（Web用書き出し）に格納されている。
 
 ## 1. 単位と座標系
 
@@ -100,10 +100,11 @@ UV は `[col*16, row*16, col*16+16, row*16+16]`（col = index % 8, row = floor(i
 
 ## 6. 書き出し
 
-- `.bbmodel`：Blockbench プロジェクト（編集用の原本）
-- `.glb`：glTF 2.0 バイナリ、テクスチャ埋め込み、アニメーション2件
+- `.bbmodel`：Blockbench プロジェクト（編集用の原本）。`assets-src/characters/<id>/` に保存する（Web配信対象外）
+- `.glb`：glTF 2.0 バイナリ、テクスチャ埋め込み、アニメーション2件。Web配信用の `.glb` は `public/assets/characters/<id>/` に配置する
   - オプション：`encoding=binary, scale=1, embed_textures=true, armature=false, animations=true`
   - 1unit = 1ボクセル。読み込み側でスケールする。
+- 確認用スクリーンショット：`assets-src/characters/base/screenshots/` に保存する（Web配信対象外）
 
 ## 7. 新規キャラクター作成時のルール
 
