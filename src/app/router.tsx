@@ -1,34 +1,92 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { GameShell } from '../components/game/GameShell';
-import { HomePage } from '../features/home/HomePage';
-import { WeeklyCalendarPage } from '../features/calendar/WeeklyCalendarPage';
-import { BasePage } from '../features/base/BasePage';
-import { CompanionsPage } from '../features/companions/CompanionsPage';
-import { FacilitiesPage } from '../features/facilities/FacilitiesPage';
-import { ShopPage } from '../features/shop/ShopPage';
-import { StoragePage } from '../features/storage/StoragePage';
-import { SynthesisPage } from '../features/synthesis/SynthesisPage';
-import { HistoryPage } from '../features/history/HistoryPage';
-import { CategoriesPage } from '../features/categories/CategoriesPage';
-import { SettingsPage } from '../features/settings/SettingsPage';
-import { PrivacyPolicyPage } from '../features/privacy/PrivacyPolicyPage';
+import { RouteHydrateFallback } from './RouteHydrateFallback';
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <GameShell />,
+    HydrateFallback: RouteHydrateFallback,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'history', element: <HistoryPage /> },
-      { path: 'plan', element: <WeeklyCalendarPage /> },
-      { path: 'base', element: <BasePage /> },
-      { path: 'character', element: <CompanionsPage /> },
-      { path: 'facilities', element: <FacilitiesPage /> },
-      { path: 'inventory', element: <StoragePage /> },
-      { path: 'shop', element: <ShopPage /> },
-      { path: 'synthesis', element: <SynthesisPage /> },
-      { path: 'categories', element: <CategoriesPage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      {
+        index: true,
+        lazy: async () => {
+          const { HomePage } = await import('../features/home/HomePage');
+          return { Component: HomePage };
+        },
+      },
+      {
+        path: 'history',
+        lazy: async () => {
+          const { HistoryPage } = await import('../features/history/HistoryPage');
+          return { Component: HistoryPage };
+        },
+      },
+      {
+        path: 'plan',
+        lazy: async () => {
+          const { WeeklyCalendarPage } = await import(
+            '../features/calendar/WeeklyCalendarPage'
+          );
+          return { Component: WeeklyCalendarPage };
+        },
+      },
+      {
+        path: 'base',
+        lazy: async () => {
+          const { BasePage } = await import('../features/base/BasePage');
+          return { Component: BasePage };
+        },
+      },
+      {
+        path: 'character',
+        lazy: async () => {
+          const { CompanionsPage } = await import('../features/companions/CompanionsPage');
+          return { Component: CompanionsPage };
+        },
+      },
+      {
+        path: 'facilities',
+        lazy: async () => {
+          const { FacilitiesPage } = await import('../features/facilities/FacilitiesPage');
+          return { Component: FacilitiesPage };
+        },
+      },
+      {
+        path: 'inventory',
+        lazy: async () => {
+          const { StoragePage } = await import('../features/storage/StoragePage');
+          return { Component: StoragePage };
+        },
+      },
+      {
+        path: 'shop',
+        lazy: async () => {
+          const { ShopPage } = await import('../features/shop/ShopPage');
+          return { Component: ShopPage };
+        },
+      },
+      {
+        path: 'synthesis',
+        lazy: async () => {
+          const { SynthesisPage } = await import('../features/synthesis/SynthesisPage');
+          return { Component: SynthesisPage };
+        },
+      },
+      {
+        path: 'categories',
+        lazy: async () => {
+          const { CategoriesPage } = await import('../features/categories/CategoriesPage');
+          return { Component: CategoriesPage };
+        },
+      },
+      {
+        path: 'settings',
+        lazy: async () => {
+          const { SettingsPage } = await import('../features/settings/SettingsPage');
+          return { Component: SettingsPage };
+        },
+      },
       {
         path: 'settings/licenses',
         lazy: async () => {
@@ -36,7 +94,13 @@ export const router = createBrowserRouter([
           return { Component: LicensesPage };
         },
       },
-      { path: 'privacy', element: <PrivacyPolicyPage /> },
+      {
+        path: 'privacy',
+        lazy: async () => {
+          const { PrivacyPolicyPage } = await import('../features/privacy/PrivacyPolicyPage');
+          return { Component: PrivacyPolicyPage };
+        },
+      },
       // 旧URLの互換用
       { path: 'sortie', element: <Navigate to="/" replace /> },
       { path: 'calendar', element: <Navigate to="/plan" replace /> },

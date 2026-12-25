@@ -39,6 +39,7 @@ test('予定日なしのクエストは日程未定タブに表示される', as
 test('ホームは狭い画面で横スクロールしない', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'ホーム', level: 1 })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

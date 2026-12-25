@@ -70,6 +70,17 @@ h3 {
   overflow: hidden;
 }
 
+.route-loading {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--font-body-small);
+  background: var(--color-background);
+}
+
 .game-hud-bar {
   grid-area: hud;
   flex: none;
@@ -1346,6 +1357,19 @@ h3 {
     radial-gradient(600px 320px at 50% -10%, rgb(255 255 255 / 90%), transparent 70%),
     linear-gradient(180deg, var(--color-primary-pale), var(--color-surface-alt));
   box-shadow: var(--shadow-card);
+}
+
+.home-stage__loading {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: var(--font-body-small);
+  background:
+    radial-gradient(600px 320px at 50% -10%, rgb(255 255 255 / 90%), transparent 70%),
+    linear-gradient(180deg, var(--color-primary-pale), var(--color-surface-alt));
 }
 
 .home-stage__overlay {
