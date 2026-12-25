@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GameHUD } from '../../src/components/GameHUD';
 import { GameSidebar } from '../../src/components/GameSidebar';
 import { StorageErrorBanner } from '../../src/components/StorageErrorBanner';
@@ -13,6 +13,7 @@ const SIDEBAR_BREAKPOINT = 768;
 export default function TabsLayout() {
   const storageError = useMobileAppStore((s) => s.storageError);
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const docked = width >= SIDEBAR_BREAKPOINT;
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -23,7 +24,15 @@ export default function TabsLayout() {
   return (
     <View style={[styles.root, docked ? styles.rootDocked : null]}>
       {docked && <GameSidebar docked />}
-      <View style={styles.main}>
+      <View
+        style={[
+          styles.main,
+          {
+            paddingLeft: docked ? 0 : insets.left,
+            paddingRight: insets.right,
+          },
+        ]}
+      >
         <GameHUD
           docked={docked}
           onOpenNavigation={docked ? undefined : () => setSidebarOpen(true)}

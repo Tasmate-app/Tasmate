@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { colors, control, typography, radius, shadows, spacing } from '../theme/tokens';
+import { colors, control, layout, typography, radius, shadows, spacing } from '../theme/tokens';
 
 interface ModalSheetProps {
   visible: boolean;
@@ -42,7 +42,10 @@ export function ModalSheet({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.overlay}
+        style={[
+          styles.overlay,
+          { paddingLeft: insets.left, paddingRight: insets.right },
+        ]}
       >
         <Pressable
           accessibilityRole="button"
@@ -91,6 +94,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.overlay,
   },
   sheet: {
+    width: '100%',
+    maxWidth: layout.modalMaxWidth,
+    alignSelf: 'center',
     maxHeight: '94%',
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xxl,

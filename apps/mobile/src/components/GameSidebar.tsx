@@ -210,7 +210,10 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
         style={[
           styles.docked,
           {
+            width: DOCKED_WIDTH + insets.left,
             paddingTop: insets.top + spacing.sm,
+            paddingLeft: spacing.md + insets.left,
+            paddingRight: spacing.md,
             paddingBottom: Math.max(insets.bottom, spacing.md),
           },
         ]}
@@ -264,6 +267,8 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
           {
             width: panelWidth,
             paddingTop: insets.top + spacing.sm,
+            paddingLeft: spacing.md + insets.left,
+            paddingRight: spacing.md,
             paddingBottom: Math.max(insets.bottom, spacing.md),
             transform: [{ translateX }],
           },

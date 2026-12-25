@@ -225,6 +225,7 @@ export const layout = {
   tabBarPadding: 14,
   contentGap: spacing.md,
   sectionGap: spacing.lg,
+  modalMaxWidth: 600,
 } as const;
 
 export const motion = {
