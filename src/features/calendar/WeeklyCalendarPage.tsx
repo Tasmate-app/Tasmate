@@ -33,6 +33,8 @@ const CATEGORY_CLASS: Record<string, string> = {
   その他: 'other',
 };
 
+const EMPTY_TASKS: Task[] = [];
+
 const STATUS_LABEL: Record<Task['status'], string> = {
   planned: '予定',
   active: '進行中',
@@ -94,6 +96,36 @@ export function WeeklyCalendarPage() {
   const isCurrentWeek = weekStart === weekStartKey(now);
   const days = useMemo(() => getWeekDates(weekStart), [weekStart]);
   const summary = useMemo(() => summarizeWeek(tasks, weekStart), [tasks, weekStart]);
+  const tasksByDate = useMemo(() => {
+    const all = new Map<string, Task[]>();
+    const timed = new Map<string, Task[]>();
+    const unscheduled = new Map<string, Task[]>();
+    const append = (map: Map<string, Task[]>, key: string, task: Task) => {
+      const list = map.get(key);
+      if (list === undefined) {
+        map.set(key, [task]);
+      } else {
+        list.push(task);
+      }
+    };
+
+    for (const task of tasks) {
+      if (task.archivedAt !== undefined) continue;
+      const dateKey = taskScheduledDateKey(task);
+      if (dateKey === undefined) continue;
+      append(all, dateKey, task);
+      append(task.startTime === undefined ? unscheduled : timed, dateKey, task);
+    }
+
+    return { all, timed, unscheduled };
+  }, [tasks]);
+  const selectedDayTasks = useMemo(
+    () =>
+      (tasksByDate.all.get(selectedDay) ?? EMPTY_TASKS).toSorted((a, b) =>
+        (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99'),
+      ),
+    [tasksByDate, selectedDay],
+  );
 
   useEffect(() => {
     ensureRecurringOccurrencesForWeek(weekStart);
@@ -114,11 +146,6 @@ export function WeeklyCalendarPage() {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
-
-  const tasksForDay = (dateKey: string): Task[] =>
-    tasks.filter(
-      (task) => task.archivedAt === undefined && taskScheduledDateKey(task) === dateKey,
-    );
 
   const openCreate = (dateKey: string) => {
     setEditingTask(undefined);
@@ -246,9 +273,7 @@ export function WeeklyCalendarPage() {
               {days.map((day) => {
                 const dateKey = toDateKey(day);
                 const isToday = dateKey === todayKey;
-                const dayTasks = tasksForDay(dateKey).filter(
-                  (task) => task.startTime !== undefined,
-                );
+                const dayTasks = tasksByDate.timed.get(dateKey) ?? EMPTY_TASKS;
                 return (
                   <div
                     key={dateKey}
@@ -292,9 +317,7 @@ export function WeeklyCalendarPage() {
             <div className="week-unscheduled__label">時間未設定</div>
             {days.map((day) => {
               const dateKey = toDateKey(day);
-              const unscheduled = tasksForDay(dateKey).filter(
-                (task) => task.startTime === undefined,
-              );
+              const unscheduled = tasksByDate.unscheduled.get(dateKey) ?? EMPTY_TASKS;
               return (
                 <div key={dateKey} className="week-unscheduled__day">
                   {unscheduled.map((task) => (
@@ -344,28 +367,26 @@ export function WeeklyCalendarPage() {
                 この日に追加
               </Button>
             </div>
-            {tasksForDay(selectedDay).length === 0 ? (
+            {selectedDayTasks.length === 0 ? (
               <p className="weekly-message">この日の予定はありません。</p>
             ) : (
-              tasksForDay(selectedDay)
-                .toSorted((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99'))
-                .map((task) => (
-                  <button
-                    key={task.id}
-                    type="button"
-                    className={`week-mobile-task week-task--${CATEGORY_CLASS[task.category] ?? 'other'}`}
-                    onClick={() => openEdit(task)}
-                  >
-                    <span>
-                      {timeLabel(task)}
-                      {task.isRoutine === true ? ' ・ルーティン' : ''}
-                    </span>
-                    <strong>{task.title}</strong>
-                    <span className={`status-chip status-chip--${task.status}`}>
-                      {STATUS_LABEL[task.status]}
-                    </span>
-                  </button>
-                ))
+              selectedDayTasks.map((task) => (
+                <button
+                  key={task.id}
+                  type="button"
+                  className={`week-mobile-task week-task--${CATEGORY_CLASS[task.category] ?? 'other'}`}
+                  onClick={() => openEdit(task)}
+                >
+                  <span>
+                    {timeLabel(task)}
+                    {task.isRoutine === true ? ' ・ルーティン' : ''}
+                  </span>
+                  <strong>{task.title}</strong>
+                  <span className={`status-chip status-chip--${task.status}`}>
+                    {STATUS_LABEL[task.status]}
+                  </span>
+                </button>
+              ))
             )}
           </div>
         </div>
