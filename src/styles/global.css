@@ -1755,7 +1755,7 @@ h3 {
 }
 
 .quest-list .quest {
-  border-left: 5px solid var(--color-sky);
+  border-left: 4px solid var(--color-sky);
   background: var(--color-surface);
 }
 
@@ -1866,7 +1866,7 @@ h3 {
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-border);
-  border-top: 5px solid var(--attr);
+  border-left: 4px solid var(--attr);
   border-radius: var(--radius-lg);
   background: linear-gradient(150deg, var(--color-surface), var(--color-primary-pale));
   box-shadow: var(--shadow-soft);
