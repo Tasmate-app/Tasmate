@@ -10,15 +10,17 @@ interface HistoryEntryListProps {
   canEdit?: (entry: HistoryEntry) => boolean;
 }
 
+const entryDateFormatter = new Intl.DateTimeFormat('ja-JP', {
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 function formatEntryDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString('ja-JP', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return entryDateFormatter.format(date);
 }
 
 /** 作業セッションの一覧。onDelete / onEdit を渡したときだけ各ボタンを表示する */
