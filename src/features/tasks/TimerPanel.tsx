@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { WorkSession } from '@tasmate/types';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -7,9 +8,29 @@ import { DestinationMaterialHint } from '../../components/game/DestinationMateri
 import { MATERIAL_NAMES } from '../../domain/constants';
 import { formatElapsed } from '../../domain/session';
 import { useConfirm } from '../../hooks/useConfirm';
-import { useNow } from '../../hooks/useNow';
+import { useSessionElapsed } from '../../hooks/useSessionElapsed';
 import { CHARACTER_DEFINITIONS, DESTINATIONS } from '../../data/seed';
-import { sessionTotalElapsedSeconds, useAppStore } from '../../stores/appStore';
+import { useAppStore } from '../../stores/appStore';
+
+interface SessionTimerDisplayProps {
+  session: WorkSession;
+  estimatedMinutes: number;
+}
+
+function SessionTimerDisplay({ session, estimatedMinutes }: SessionTimerDisplayProps) {
+  const elapsed = useSessionElapsed(session);
+  const remaining = Math.max(0, estimatedMinutes * 60 - elapsed);
+  return (
+    <>
+      <p className="timer-display" aria-live="polite">
+        {formatElapsed(elapsed)}
+      </p>
+      {session.timerMode !== 'stopwatch' && (
+        <p className="list-item__meta">残り {formatElapsed(remaining)}</p>
+      )}
+    </>
+  );
+}
 
 /** タイマー（作業セッション開始・一時停止・再開・終了） */
 export function TimerPanel() {
@@ -29,13 +50,6 @@ export function TimerPanel() {
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
   const [characterIds, setCharacterIds] = useState<string[]>(['c-hinata']);
   const [lastRewardId, setLastRewardId] = useState<string | null>(null);
-
-  // 表示専用の現在時刻（経過時間の算出は開始時刻基準で行う）
-  const now = useNow(500, activeSession !== null && activeSession.state === 'running');
-  const elapsed = useMemo(
-    () => sessionTotalElapsedSeconds(activeSession, now),
-    [activeSession, now],
-  );
 
   const plannedTasks = tasks.filter(
     (t) => t.status === 'planned' && t.archivedAt === undefined,
@@ -170,8 +184,6 @@ export function TimerPanel() {
 
   const task = tasks.find((t) => t.id === activeSession.taskId);
   const destination = DESTINATIONS.find((d) => d.id === activeSession.destinationId);
-  const estimatedTotal = (task?.estimatedMinutes ?? 25) * 60;
-  const remaining = Math.max(0, estimatedTotal - elapsed);
 
   return (
     <>
@@ -189,12 +201,10 @@ export function TimerPanel() {
             <Badge tone="paused">一時停止中</Badge>
           )}
         </p>
-        <p className="timer-display" aria-live="polite">
-          {formatElapsed(elapsed)}
-        </p>
-        {activeSession.timerMode !== 'stopwatch' && (
-          <p className="list-item__meta">残り {formatElapsed(remaining)}</p>
-        )}
+        <SessionTimerDisplay
+          session={activeSession}
+          estimatedMinutes={task?.estimatedMinutes ?? 25}
+        />
         <div className="sortie-actions">
           <div className="btn-row">
             {activeSession.state === 'running' ? (

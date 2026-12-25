@@ -1,17 +1,73 @@
-import { useMemo } from 'react';
+import type { WorkSession } from '@tasmate/types';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { MATERIAL_NAMES } from '../../domain/constants';
 import { formatElapsed } from '../../domain/session';
-import { useNow } from '../../hooks/useNow';
 import { CHARACTER_DEFINITIONS, DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { useConfirm } from '../../hooks/useConfirm';
-import { sessionTotalElapsedSeconds, useAppStore } from '../../stores/appStore';
+import { useSessionElapsed } from '../../hooks/useSessionElapsed';
+import { useAppStore } from '../../stores/appStore';
 
 interface ActiveSortieProps {
   onFinished: (rewardId: string | null) => void;
+}
+
+interface SortieTimerProps {
+  session: WorkSession;
+  stopwatch: boolean;
+  estimatedMinutes: number;
+}
+
+function SortieTimerDisplay({ session, stopwatch, estimatedMinutes }: SortieTimerProps) {
+  const elapsed = useSessionElapsed(session);
+  const remaining = Math.max(0, estimatedMinutes * 60 - elapsed);
+  return (
+    <>
+      <p className="timer-display" aria-live="polite">
+        {formatElapsed(elapsed)}
+      </p>
+      {!stopwatch && <p className="list-item__meta">残り {formatElapsed(remaining)}</p>}
+    </>
+  );
+}
+
+function SortieProgressDisplay({ session, stopwatch, estimatedMinutes }: SortieTimerProps) {
+  const elapsed = useSessionElapsed(session);
+  const estimatedTotal = estimatedMinutes * 60;
+  const remaining = Math.max(0, estimatedTotal - elapsed);
+  const progress = estimatedTotal > 0 ? Math.min(1, elapsed / estimatedTotal) : 0;
+
+  if (stopwatch) {
+    return (
+      <p className="list-item__meta">
+        ストップウォッチで計測中 — 累計 {formatElapsed(elapsed)}（予定時間なし）
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <div
+        className="progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progress * 100)}
+        aria-label="予定時間に対する進行状況"
+      >
+        <div
+          className="progress__bar"
+          style={{ width: `${Math.round(progress * 100)}%` }}
+        />
+      </div>
+      <p className="list-item__meta">
+        予定 {estimatedMinutes} 分 に対して {Math.floor(elapsed / 60)} 分経過（
+        {Math.round(progress * 100)}%）／ 残り {formatElapsed(remaining)}
+      </p>
+    </>
+  );
 }
 
 /** 作業中（タイマー・現在のクエスト・探索の進行状況を明確に表示） */
@@ -26,20 +82,12 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
   const cancelSession = useAppStore((s) => s.cancelSession);
   const { confirm, confirmDialog } = useConfirm();
 
-  const now = useNow(500, activeSession !== null && activeSession.state === 'running');
-  const elapsed = useMemo(
-    () => sessionTotalElapsedSeconds(activeSession, now),
-    [activeSession, now],
-  );
-
   if (activeSession === null) return null;
 
   const task = tasks.find((t) => t.id === activeSession.taskId);
   const destination = DESTINATIONS.find((d) => d.id === activeSession.destinationId);
   const stopwatch = activeSession.timerMode === 'stopwatch';
-  const estimatedTotal = (task?.estimatedMinutes ?? 25) * 60;
-  const remaining = Math.max(0, estimatedTotal - elapsed);
-  const progress = estimatedTotal > 0 ? Math.min(1, elapsed / estimatedTotal) : 0;
+  const estimatedMinutes = task?.estimatedMinutes ?? 25;
   const runningFacilities = facilities.filter((f) => f.enabled);
   const dispatchedNames = activeSession.assignedCharacterIds.map(
     (id) => CHARACTER_DEFINITIONS.find((d) => d.id === id)?.name ?? id,
@@ -85,12 +133,11 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
             <Badge tone="paused">一時停止中</Badge>
           )}
         </p>
-        <p className="timer-display" aria-live="polite">
-          {formatElapsed(elapsed)}
-        </p>
-        {!stopwatch && (
-          <p className="list-item__meta">残り {formatElapsed(remaining)}</p>
-        )}
+        <SortieTimerDisplay
+          session={activeSession}
+          stopwatch={stopwatch}
+          estimatedMinutes={estimatedMinutes}
+        />
         <div className="sortie-actions">
           <div className="btn-row">
             {activeSession.state === 'running' ? (
@@ -117,31 +164,11 @@ export function ActiveSortie({ onFinished }: ActiveSortieProps) {
         <p className="list-item__meta">
           {destination?.name} — {destination?.description}
         </p>
-        {stopwatch ? (
-          <p className="list-item__meta">
-            ストップウォッチで計測中 — 累計 {formatElapsed(elapsed)}（予定時間なし）
-          </p>
-        ) : (
-          <>
-            <div
-              className="progress"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(progress * 100)}
-              aria-label="予定時間に対する進行状況"
-            >
-              <div
-                className="progress__bar"
-                style={{ width: `${Math.round(progress * 100)}%` }}
-              />
-            </div>
-            <p className="list-item__meta">
-              予定 {task?.estimatedMinutes ?? 25} 分 に対して {Math.floor(elapsed / 60)} 分経過（
-              {Math.round(progress * 100)}%）／ 残り {formatElapsed(remaining)}
-            </p>
-          </>
-        )}
+        <SortieProgressDisplay
+          session={activeSession}
+          stopwatch={stopwatch}
+          estimatedMinutes={estimatedMinutes}
+        />
         <p className="list-item__meta">派遣中：{dispatchedNames.join('、')}</p>
         <p className="list-item__meta">
           稼働中の施設：{runningFacilities.length} 件
