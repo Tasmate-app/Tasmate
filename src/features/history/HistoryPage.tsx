@@ -166,6 +166,19 @@ export function HistoryPage() {
     [subCategoryTotals],
   );
 
+  const editableTasksById = useMemo(() => {
+    const map = new Map<string, Task>();
+    for (const task of tasks) {
+      if (
+        task.archivedAt === undefined &&
+        task.status === 'completed' &&
+        !map.has(task.id)
+      ) {
+        map.set(task.id, task);
+      }
+    }
+    return map;
+  }, [tasks]);
   const categoryOptions = categories.filter(
     (category) => category.id === categoryFilter || category.archivedAt === undefined,
   );
@@ -174,12 +187,7 @@ export function HistoryPage() {
   );
   const visibleEntries = filteredEntries.slice(0, 200);
   const editableTaskFor = (taskId: string): Task | undefined =>
-    tasks.find(
-      (task) =>
-        task.id === taskId &&
-        task.archivedAt === undefined &&
-        task.status === 'completed',
-    );
+    editableTasksById.get(taskId);
 
   return (
     <div className="game-screen">
