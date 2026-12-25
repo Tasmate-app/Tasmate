@@ -11,7 +11,7 @@ import {
 import { useMobileAppStore } from '../../stores/appStore';
 import { useNow } from '../../hooks/useNow';
 import { Badge, GameButton, Panel, ProgressBar } from '../../ui';
-import { colors, typography, radius, shadows, spacing } from '../../theme/tokens';
+import { colors, typography, radius, shadows, spacing, withAlpha } from '../../theme/tokens';
 
 interface RewardResultPanelProps {
   rewardId: string;
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.successSoft,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: '#a9ecd1',
+    borderColor: colors.successBorder,
     padding: spacing.md,
     gap: spacing.sm,
     overflow: 'hidden',
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     borderRadius: 75,
     right: -70,
     top: -80,
-    backgroundColor: 'rgba(255,255,255,0.45)',
+    backgroundColor: withAlpha(colors.white, 0.45),
   },
   bannerHead: {
     flexDirection: 'row',
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(18, 168, 120, 0.15)',
+    borderColor: withAlpha(colors.success, 0.15),
     paddingHorizontal: 9,
     paddingVertical: 4,
   },

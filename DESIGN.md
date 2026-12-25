@@ -29,15 +29,24 @@ colors:
   leaf-green: "#12a878"
   mint-cream: "#d9f8ec"
   success-ink: "#0a6b4d"
+  success-border: "#a9ecd1"
+  success-border-strong: "#075a40"
   amber-ink: "#c47a0a"
   honey-cream: "#fff1d3"
   warning-ink: "#8a5600"
+  warning-border: "#f4d28b"
   coral-rose: "#e04669"
   rose-cream: "#ffe4ea"
   danger-ink: "#a32743"
+  danger-border: "#f5b5c4"
+  danger-border-strong: "#f2a9ba"
   accent-ink: "#5b49d6"
+  accent-border: "#cfc7ff"
   gold-ink: "#7a4b00"
+  gold-border: "#f0d18c"
+  gold-border-strong: "#d99716"
   pink-ink: "#a52f61"
+  pink-border: "#ffc3da"
   harbor-shadow: "#0d4a70"
   glass-white: "rgba(255, 255, 255, 0.84)"
   glass-white-strong: "rgba(255, 255, 255, 0.94)"
@@ -217,6 +226,7 @@ Tasmate の画面は、空の光が差し込む勉強広場であり、仲間と
 - **Coral Rose** (`{colors.coral-rose}`): 危険・失敗の面・線・ドット用。文字には **Danger Ink** (`{colors.danger-ink}`) を使う。
 - **Rose Cream** (`{colors.rose-cream}`): 危険操作の背景。文字は Danger Ink。
 - **Success Ink / Warning Ink / Danger Ink / Accent Ink / Gold Ink / Pink Ink**: それぞれの soft 背景や淡い面に置く文字・アイコン専用の濃色。4.5:1 以上をコントラストテストで固定する。
+- **Success / Warning / Danger / Accent / Gold / Pink Border**: それぞれの soft 背景の境界線。バッジ・状態チップ・通知面には `*Border`、danger / success / gold の塗りボタンには `*BorderStrong` を使い、画面コードに直書きしない。
 - **Harbor Shadow** (`{colors.harbor-shadow}`): 影の基調色。黒ではなく紺の影を作る。
 - **Glass White** (`{colors.glass-white}`): 常設サイドバーの半透明面。
 - **Glass White Strong** (`{colors.glass-white-strong}`): HUD とモーダルシートの半透明面。

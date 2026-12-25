@@ -125,18 +125,18 @@ const variantStyles = StyleSheet.create({
   },
   danger: {
     backgroundColor: colors.dangerSoft,
-    borderColor: '#f2a9ba',
+    borderColor: colors.dangerBorderStrong,
     borderBottomWidth: 2,
   },
   success: {
     backgroundColor: colors.successInk,
-    borderColor: '#075a40',
+    borderColor: colors.successBorderStrong,
     borderBottomWidth: 3,
     ...shadows.card,
   },
   gold: {
     backgroundColor: colors.gold,
-    borderColor: '#d99716',
+    borderColor: colors.goldBorderStrong,
     borderBottomWidth: 3,
     ...shadows.gold,
   },
