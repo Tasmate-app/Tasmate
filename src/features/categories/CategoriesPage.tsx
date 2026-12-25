@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import type { Category, CrystalType, SubCategory } from '@tasmate/types';
 import {
   activeCategories,
-  activeSubCategories,
   CRYSTAL_TYPE_LABELS,
   CRYSTAL_TYPES,
   formatKeywordInput,
@@ -73,13 +72,26 @@ function categoryTypeLabel(category: Category): string {
     : `自動（${CRYSTAL_TYPE_LABELS[inferred]}）`;
 }
 
-interface CategoryCardProps {
-  category: Category;
-  categories: Category[];
-  subCategories: SubCategory[];
+interface CategorySubCategoryLists {
+  all: SubCategory[];
+  active: SubCategory[];
+  activeIndexById: ReadonlyMap<string, number>;
 }
 
-function CategoryCard({ category, categories, subCategories }: CategoryCardProps) {
+const EMPTY_SUB_CATEGORY_LISTS: CategorySubCategoryLists = {
+  all: [],
+  active: [],
+  activeIndexById: new Map(),
+};
+
+interface CategoryCardProps {
+  category: Category;
+  categoryIndex: number;
+  categoryCount: number;
+  subLists: CategorySubCategoryLists;
+}
+
+function CategoryCard({ category, categoryIndex, categoryCount, subLists }: CategoryCardProps) {
   const renameCategory = useAppStore((s) => s.renameCategory);
   const updateCategoryMetadata = useAppStore((s) => s.updateCategoryMetadata);
   const deleteCategory = useAppStore((s) => s.deleteCategory);
@@ -102,12 +114,7 @@ function CategoryCard({ category, categories, subCategories }: CategoryCardProps
   const [confirmDeleteSubId, setConfirmDeleteSubId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
 
-  const orderedCategories = activeCategories(categories);
-  const categoryIndex = orderedCategories.findIndex((item) => item.id === category.id);
-  const subs = sortSubCategories(
-    subCategories.filter((sub) => sub.categoryId === category.id),
-  );
-  const activeSubs = activeSubCategories(subCategories, category.id);
+  const { all: subs, active: activeSubs, activeIndexById } = subLists;
 
   const saveCategoryName = () => {
     if (categoryDraft.trim() === '') return;
@@ -193,7 +200,7 @@ function CategoryCard({ category, categories, subCategories }: CategoryCardProps
                 type="button"
                 className="category-action"
                 aria-label={`${category.name}を下へ`}
-                disabled={categoryIndex < 0 || categoryIndex >= orderedCategories.length - 1}
+                disabled={categoryIndex < 0 || categoryIndex >= categoryCount - 1}
                 onClick={() => moveCategory(category.id, 'down')}
               >
                 ↓
@@ -261,7 +268,7 @@ function CategoryCard({ category, categories, subCategories }: CategoryCardProps
 
       <ul className="category-subs">
         {subs.map((sub) => {
-          const index = activeSubs.findIndex((item) => item.id === sub.id);
+          const index = activeIndexById.get(sub.id) ?? -1;
           const isArchived = sub.archivedAt !== undefined;
           return (
             <li key={sub.id} className={`category-sub${isArchived ? ' is-archived' : ''}`}>
@@ -402,8 +409,37 @@ export function CategoriesPage() {
   const [newCategoryKeywords, setNewCategoryKeywords] = useState('');
   const [message, setMessage] = useState('');
 
-  const active = activeCategories(categories);
-  const archived = categories.filter((category) => category.archivedAt !== undefined);
+  const active = useMemo(() => activeCategories(categories), [categories]);
+  const archived = useMemo(
+    () => categories.filter((category) => category.archivedAt !== undefined),
+    [categories],
+  );
+  const categoryIndexById = useMemo(
+    () => new Map(active.map((category, index) => [category.id, index])),
+    [active],
+  );
+  const subListsByCategory = useMemo(() => {
+    const grouped = new Map<string, SubCategory[]>();
+    for (const sub of subCategories) {
+      const list = grouped.get(sub.categoryId);
+      if (list === undefined) {
+        grouped.set(sub.categoryId, [sub]);
+      } else {
+        list.push(sub);
+      }
+    }
+    const result = new Map<string, CategorySubCategoryLists>();
+    for (const [categoryId, group] of grouped) {
+      const all = sortSubCategories(group);
+      const activeSubs = all.filter((sub) => sub.archivedAt === undefined);
+      result.set(categoryId, {
+        all,
+        active: activeSubs,
+        activeIndexById: new Map(activeSubs.map((sub, index) => [sub.id, index])),
+      });
+    }
+    return result;
+  }, [subCategories]);
 
   const onAddCategory = (event: FormEvent) => {
     event.preventDefault();
@@ -460,12 +496,13 @@ export function CategoriesPage() {
         </Card>
 
         <div className="category-list">
-          {active.map((category) => (
+          {active.map((category, index) => (
             <CategoryCard
               key={category.id}
               category={category}
-              categories={categories}
-              subCategories={subCategories}
+              categoryIndex={categoryIndexById.get(category.id) ?? index}
+              categoryCount={active.length}
+              subLists={subListsByCategory.get(category.id) ?? EMPTY_SUB_CATEGORY_LISTS}
             />
           ))}
         </div>
@@ -487,9 +524,7 @@ export function CategoriesPage() {
                   <div className="list-item__title">{category.name}</div>
                   <div className="list-item__meta">
                     サブカテゴリー：
-                    {sortSubCategories(
-                      subCategories.filter((sub) => sub.categoryId === category.id),
-                    )
+                    {(subListsByCategory.get(category.id)?.all ?? [])
                       .map((sub) => sub.name)
                       .join('、') || 'なし'}
                   </div>
