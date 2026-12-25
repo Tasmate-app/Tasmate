@@ -23,6 +23,7 @@ test('ホームの操作要素は24px以上で、主要操作は44px以上ある
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'ホーム', level: 1 })).toBeVisible();
 
     const undersized = await page.evaluate((selector) => {
       const elements = Array.from(

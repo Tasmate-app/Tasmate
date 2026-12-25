@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CharacterEmblem } from '../../components/game/CharacterEmblem';
-import { RoomScene } from '../../game3d/RoomScene';
 import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import { formatFacilityProduction } from '../../domain/facility';
 import { CHARACTER_DEFINITIONS, FACILITY_DEFINITIONS } from '../../data/seed';
@@ -9,6 +8,11 @@ import { useAppStore } from '../../stores/appStore';
 import { CharacterPanel } from '../house/CharacterPanel';
 import { FacilityPanel } from '../house/FacilityPanel';
 import { attributeGlyph } from '../companions/characterVisual';
+
+const RoomScene = lazy(async () => {
+  const module = await import('../../game3d/RoomScene');
+  return { default: module.RoomScene };
+});
 
 /** 拠点（3Dシェアハウスと住人・施設の閲覧） */
 export function BasePage() {
@@ -58,19 +62,27 @@ export function BasePage() {
           style={{ height: 'min(520px, 62vh)', flex: 'none' }}
           aria-label="3Dシェアハウス"
         >
-          <RoomScene
-            selectedCharacterId={selectedCharacterId}
-            selectedFacilityId={selectedFacilityId}
-            onSelectCharacter={(id) => {
-              setSelectedCharacterId(id);
-              setSelectedFacilityId(null);
-            }}
-            onSelectFacility={(id) => {
-              setSelectedFacilityId(id);
-              setSelectedCharacterId(null);
-            }}
-            onBackgroundClick={clearSelection}
-          />
+          <Suspense
+            fallback={
+              <div className="home-stage__loading" role="status" aria-live="polite">
+                3Dシェアハウスを読み込み中…
+              </div>
+            }
+          >
+            <RoomScene
+              selectedCharacterId={selectedCharacterId}
+              selectedFacilityId={selectedFacilityId}
+              onSelectCharacter={(id) => {
+                setSelectedCharacterId(id);
+                setSelectedFacilityId(null);
+              }}
+              onSelectFacility={(id) => {
+                setSelectedFacilityId(id);
+                setSelectedCharacterId(null);
+              }}
+              onBackgroundClick={clearSelection}
+            />
+          </Suspense>
           <div className="home-stage__overlay home-stage__overlay--top">
             <p className="home-chip">キャラ・施設をタップして操作できます</p>
           </div>
