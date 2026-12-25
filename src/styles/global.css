@@ -1500,11 +1500,21 @@ h3 {
 /* 出撃                                                                */
 /* ------------------------------------------------------------------ */
 
+.sortie-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
 .sortie-grid {
   display: grid;
   gap: var(--space-lg);
   grid-template-columns: 1fr;
   align-items: start;
+}
+
+.sortie-cta-bar {
+  display: none;
 }
 
 .sortie-actions {
@@ -1520,6 +1530,60 @@ h3 {
 @media (min-width: 1024px) {
   .sortie-grid {
     grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sortie-cta-bar {
+    position: sticky;
+    bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-floating);
+  }
+
+  .sortie-cta-bar__info {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .sortie-cta-bar__label {
+    font-size: var(--font-caption);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-caption);
+    color: var(--color-primary-dark);
+  }
+
+  .sortie-cta-bar__title {
+    overflow: hidden;
+    font-size: var(--font-body-small);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-body-small);
+    color: var(--color-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sortie-cta-bar .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .sortie-prep__actions {
+    display: none;
+  }
+
+  /* 固定バーにフォーカスやスクロール先が隠れないようにする */
+  .game-screen {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 }
 
