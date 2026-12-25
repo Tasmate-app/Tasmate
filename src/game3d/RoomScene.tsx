@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CHARACTER_DEFINITIONS, FACILITY_DEFINITIONS } from '../data/seed';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAppStore } from '../stores/appStore';
 
 const ATTRIBUTE_COLORS: Record<string, string> = {
@@ -103,6 +104,7 @@ function CharacterFigure({
   selected,
   working,
   modelUrl,
+  reducedMotion,
   onSelect,
 }: {
   position: [number, number, number];
@@ -111,12 +113,17 @@ function CharacterFigure({
   selected: boolean;
   working: boolean;
   modelUrl?: string;
+  reducedMotion: boolean;
   onSelect: () => void;
 }) {
   const ref = useRef<THREE.Group>(null);
   const model = useCharacterModel(modelUrl);
   useFrame((state) => {
     if (ref.current === null) return;
+    if (reducedMotion) {
+      ref.current.position.y = position[1];
+      return;
+    }
     const speed = working ? 4 : 2;
     const amp = working ? 0.09 : 0.05;
     ref.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * speed + position[0]) * amp;
@@ -182,6 +189,7 @@ function FacilityFigure({
   enabled,
   selected,
   working,
+  reducedMotion,
   onSelect,
 }: {
   position: [number, number, number];
@@ -191,6 +199,7 @@ function FacilityFigure({
   enabled: boolean;
   selected: boolean;
   working: boolean;
+  reducedMotion: boolean;
   onSelect: () => void;
 }) {
   const lamp = useRef<THREE.Mesh>(null);
@@ -201,9 +210,10 @@ function FacilityFigure({
       mat.emissiveIntensity = 0.05;
       return;
     }
-    mat.emissiveIntensity = working
-      ? 1.2 + Math.sin(state.clock.elapsedTime * 5 + position[0]) * 0.8
-      : 1.0;
+    mat.emissiveIntensity =
+      working && !reducedMotion
+        ? 1.2 + Math.sin(state.clock.elapsedTime * 5 + position[0]) * 0.8
+        : 1.0;
   });
 
   const handleSelect = (e: ThreeEvent<MouseEvent>) => {
@@ -259,7 +269,13 @@ function FacilityFigure({
 }
 
 /** 3D部屋（ホームの主役。キャラ・施設をクリックして関連操作を開く） */
-function RoomContents({ selectedCharacterId, selectedFacilityId, onSelectCharacter, onSelectFacility }: RoomSceneProps) {
+function RoomContents({
+  selectedCharacterId,
+  selectedFacilityId,
+  onSelectCharacter,
+  onSelectFacility,
+  reducedMotion,
+}: RoomSceneProps & { reducedMotion: boolean }) {
   const characters = useAppStore((s) => s.characters);
   const facilities = useAppStore((s) => s.facilities);
   const activeSession = useAppStore((s) => s.activeSession);
@@ -326,6 +342,7 @@ function RoomContents({ selectedCharacterId, selectedFacilityId, onSelectCharact
             enabled={f.enabled}
             selected={selectedFacilityId === f.definitionId}
             working={working && f.enabled}
+            reducedMotion={reducedMotion}
             onSelect={() => onSelectFacility?.(f.definitionId)}
           />
         );
@@ -342,6 +359,7 @@ function RoomContents({ selectedCharacterId, selectedFacilityId, onSelectCharact
             modelUrl={def?.modelUrl}
             selected={selectedCharacterId === c.definitionId}
             working={working}
+            reducedMotion={reducedMotion}
             onSelect={() => onSelectCharacter?.(c.definitionId)}
           />
         );
@@ -353,15 +371,48 @@ function RoomContents({ selectedCharacterId, selectedFacilityId, onSelectCharact
 
 export function RoomScene(props: RoomSceneProps) {
   const { onBackgroundClick, ...contentsProps } = props;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [pageVisible, setPageVisible] = useState(
+    () => typeof document === 'undefined' || document.visibilityState === 'visible',
+  );
+  const [inView, setInView] = useState(true);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setPageVisible(document.visibilityState === 'visible');
+    };
+    handleVisibilityChange();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (node === null || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry !== undefined) setInView(entry.isIntersecting);
+      },
+      { threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const sceneActive = pageVisible && inView;
+
   return (
-    <div className="room-canvas-wrap room-canvas-wrap--fill">
+    <div ref={containerRef} className="room-canvas-wrap room-canvas-wrap--fill">
       <Canvas
         camera={{ position: [4.5, 3.5, 5.5], fov: 50 }}
         dpr={[1, 2]}
+        frameloop={sceneActive ? 'always' : 'never'}
         onPointerMissed={() => onBackgroundClick?.()}
       >
         <color attach="background" args={['#e8f6ff']} />
-        <RoomContents {...contentsProps} />
+        <RoomContents {...contentsProps} reducedMotion={reducedMotion} />
       </Canvas>
     </div>
   );
