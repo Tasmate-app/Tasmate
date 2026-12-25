@@ -471,3 +471,9 @@ Web / Native とも次の9タブで統一する。
 - Reduce Motion有効時、`ModalSheet`はスライドせず即時表示し、`GameSidebar`のドロワーはduration 0で即時開閉する。
 - 押下フィードバックは`GameButton`・`GameSidebar`・`ChipGroup`・`CharacterScreen`・`BaseScreen`で拡縮を止め、opacityのみを残す。Reduce Motion無効時は既存のスライドと押下スケールを維持する。
 - Webは既存の`prefers-reduced-motion`対応（`src/styles/global.css`）を維持する。
+
+## 16. Android 予測戻るジェスチャー（2026-12-25）
+
+- `apps/mobile/app.json` の `android.predictiveBackGestureEnabled` を `true` にし、Android の予測戻るジェスチャーを有効化する。
+- ドロワー表示中の戻る操作は `GameSidebar` の `BackHandler`、モーダル表示中の戻る操作は `ModalSheet` の `onRequestClose` で閉じる。`apps/mobile/android/` は生成物のため手動編集せず、ネイティブ設定の変更としてAPK・開発ビルドの再作成が必要。
+- React Native `0.88.1` / `react-native-screens` `4.30.1` の `BackHandler` とモーダルの戻る処理は `OnBackPressedCallback` 経由で動作し、OS 標準の予測プレビュー（戻る先画面のプレビュー）は表示されない。予測プレビュー表示は将来の React Native / react-native-screens の対応待ちの残課題とし、独自ネイティブモジュールは追加しない。

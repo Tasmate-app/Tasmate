@@ -333,6 +333,7 @@ Native はタブレットでも 1 カラム最大 720px とし、セーフエリ
 - **Style:** 項目は高さ 48px、14px の角丸、左に 34px のアイコン枠、右にラベルと 1 行の補足を置く。非選択は Slate Blue の文字と Foam White のアイコン枠。
 - **Active:** 選択中の項目は Sky Mist の面、Aqua Line の縁、Harbor Blue の文字。左端に 3px の Sky Current バーを置き、アイコン枠を Sky Current で塗る。
 - **Responsive:** Web は 768px 未満でドロワー、以上で常設サイドバー。Native は画面幅に応じてサイドバー／ドロワーを使い、タップ領域を 48px 確保する。
+- **Back:** Native は Android の予測戻るジェスチャーを有効化し、ドロワー・モーダルを戻る操作で閉じる。OS 標準の予測プレビュー表示は現行の React Native / react-native-screens では未対応で、将来の依存更新で対応する。
 
 ### Quest Card
 - **Character:** クエストの内容・時間・状態・開始操作を 1 枚にまとめる、このプロダクトの署名コンポーネント。
