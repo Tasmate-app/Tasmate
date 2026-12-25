@@ -264,6 +264,21 @@ describe('週の境界と日付', () => {
     expect(key).toBe('2026-10-21');
   });
 
+  it('scheduledDate を持たず scheduledAt のみの旧タスクも週間集計に含める', () => {
+    const local = new Date(2026, 9, 21, 18, 30);
+    const task = makeTask({
+      id: 'legacy-scheduled-at',
+      scheduledDate: undefined,
+      scheduledAt: local.toISOString(),
+      status: 'completed',
+    });
+    const summary = summarizeWeek([task], WEEK_START);
+    expect(summary.eligibleTaskCount).toBe(1);
+    expect(summary.eligibleCompletedTaskCount).toBe(1);
+    expect(summary.completedTaskCount).toBe(1);
+    expect(summary.taskIds).toEqual(['legacy-scheduled-at']);
+  });
+
   it('両端を含む日付キーを列挙する', () => {
     expect(enumerateDateKeys('2026-10-19', '2026-10-21')).toEqual([
       '2026-10-19',
