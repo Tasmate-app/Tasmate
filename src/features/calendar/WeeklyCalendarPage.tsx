@@ -348,8 +348,7 @@ export function WeeklyCalendarPage() {
               <p className="weekly-message">この日の予定はありません。</p>
             ) : (
               tasksForDay(selectedDay)
-                .slice()
-                .sort((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99'))
+                .toSorted((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99'))
                 .map((task) => (
                   <button
                     key={task.id}
