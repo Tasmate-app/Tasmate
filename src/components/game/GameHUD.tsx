@@ -65,7 +65,10 @@ export function GameHUD({ onOpenMenu }: { onOpenMenu?: () => void }) {
         <Link to="/" className="game-brand" aria-label="Tasmate ホーム">
           <img
             className="game-brand__mark"
-            src={`${import.meta.env.BASE_URL}assets/brand/appicon.png`}
+            src={`${import.meta.env.BASE_URL}assets/brand/appicon-68.webp`}
+            srcSet={`${import.meta.env.BASE_URL}assets/brand/appicon-68.webp 2x, ${import.meta.env.BASE_URL}assets/brand/appicon-96.webp 3x`}
+            width={34}
+            height={34}
             alt=""
             aria-hidden="true"
           />
