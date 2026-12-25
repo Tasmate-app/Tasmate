@@ -1,9 +1,25 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { seedCompletedTutorial } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await seedCompletedTutorial(page);
 });
+
+async function createQuest(
+  page: Page,
+  title: string,
+  options: { stopwatch?: boolean } = {},
+): Promise<void> {
+  await page.getByRole('button', { name: '新しいクエストを作成' }).click();
+  const dialog = page.getByRole('dialog', { name: '新しいクエストを作成' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('クエスト名（必須）').fill(title);
+  if (options.stopwatch === true) {
+    await dialog.getByRole('button', { name: 'ストップウォッチ', exact: true }).click();
+  }
+  await dialog.getByRole('button', { name: 'クエストを追加' }).click();
+  await expect(dialog).toHaveCount(0);
+}
 
 test('ホームに今週の進捗とクエストボードが並ぶ', async ({ page }) => {
   await page.goto('/');
@@ -104,3 +120,150 @@ for (const viewport of RESPONSIVE_VIEWPORTS) {
     }
   });
 }
+
+test('390×844でクエスト選択後も開始ボタンが画面内の固定バーから操作できる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await createQuest(page, 'モバイル確認クエスト');
+
+  const bar = page.locator('.sortie-cta-bar');
+  await expect(bar).toBeVisible();
+  await expect(bar.locator('.sortie-cta-bar__title')).toHaveText('モバイル確認クエスト');
+
+  const start = bar.getByRole('button', { name: '出撃（作業開始）' });
+  await expect(start).toBeVisible();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: '出撃（作業開始）' })).toHaveCount(1);
+
+  const startBox = await start.boundingBox();
+  expect(startBox).not.toBeNull();
+  if (startBox === null) return;
+  expect(startBox.height).toBeGreaterThanOrEqual(44);
+
+  await page.locator('.game-screen').evaluate((element) => {
+    element.scrollTop = 320;
+  });
+  await expect(bar).toBeInViewport({ ratio: 1 });
+  await expect(start).toBeInViewport({ ratio: 1 });
+
+  await start.click();
+  await expect(page.getByRole('heading', { name: '作業中' })).toBeVisible();
+});
+
+test('モバイルの固定バーは選択したクエストに追従する', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await createQuest(page, 'アルファ');
+  await createQuest(page, 'ベータ');
+
+  const title = page.locator('.sortie-cta-bar__title');
+  await page.locator('.quest__select').filter({ hasText: 'アルファ' }).click();
+  await expect(title).toHaveText('アルファ');
+
+  await page.locator('.quest__select').filter({ hasText: 'ベータ' }).click();
+  await expect(title).toHaveText('ベータ');
+});
+
+test('320px幅でも固定バーの開始ボタンが画面内に収まり横に溢れない', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await createQuest(
+    page,
+    'とても長いクエスト名でも開始ボタンが画面外に出ないことを確認するための長いタイトル',
+  );
+
+  const bar = page.locator('.sortie-cta-bar');
+  const title = bar.locator('.sortie-cta-bar__title');
+  await expect(bar).toBeVisible();
+  await expect(title).toHaveCSS('text-overflow', 'ellipsis');
+  expect(await title.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+
+  const start = bar.getByRole('button', { name: '出撃（作業開始）' });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  const barBox = await bar.boundingBox();
+  const startBox = await start.boundingBox();
+  expect(barBox).not.toBeNull();
+  expect(startBox).not.toBeNull();
+  if (barBox === null || startBox === null) return;
+  expect(barBox.x).toBeGreaterThanOrEqual(0);
+  expect(barBox.x + barBox.width).toBeLessThanOrEqual(320);
+  expect(barBox.y + barBox.height).toBeLessThanOrEqual(800);
+  expect(startBox.width).toBeGreaterThanOrEqual(44);
+  expect(startBox.height).toBeGreaterThanOrEqual(44);
+
+  await createQuest(page, 'ストップウォッチ確認', { stopwatch: true });
+  await page.locator('.quest__select').filter({ hasText: 'ストップウォッチ確認' }).click();
+  const stopwatchStart = bar.getByRole('button', { name: '計測を開始' });
+  await expect(stopwatchStart).toBeVisible();
+  await expect(stopwatchStart).toBeInViewport({ ratio: 1 });
+  const stopwatchBox = await stopwatchStart.boundingBox();
+  expect(stopwatchBox).not.toBeNull();
+  if (stopwatchBox !== null) {
+    expect(stopwatchBox.x).toBeGreaterThanOrEqual(0);
+    expect(stopwatchBox.x + stopwatchBox.width).toBeLessThanOrEqual(320);
+    expect(stopwatchBox.height).toBeGreaterThanOrEqual(44);
+  }
+
+  for (const overflow of await page.evaluate(() => {
+    const screen = document.querySelector<HTMLElement>('.game-screen');
+    return [
+      document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      screen === null ? 0 : screen.scrollWidth - screen.clientWidth,
+    ];
+  })) {
+    expect(overflow).toBeLessThanOrEqual(1);
+  }
+});
+
+test('390×844でキーボード操作から選択後に固定バーの開始ボタンへ到達できる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await createQuest(page, 'キーボード開始クエスト');
+
+  const quest = page.locator('.quest__select').filter({ hasText: 'キーボード開始クエスト' });
+  await quest.focus();
+  await page.keyboard.press('Enter');
+  await expect(quest).toHaveAttribute('aria-pressed', 'true');
+
+  const start = page
+    .locator('.sortie-cta-bar')
+    .getByRole('button', { name: '出撃（作業開始）' });
+  for (let index = 0; index < 16; index += 1) {
+    if (await start.evaluate((element) => element === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(start).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '作業中' })).toBeVisible();
+});
+
+test('1024px以上では固定バーを隠して2カラムの出撃準備カードから開始できる', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto('/');
+  await createQuest(page, 'デスクトップ確認クエスト');
+
+  await expect(page.locator('.sortie-cta-bar')).toBeHidden();
+  const start = page.getByRole('button', { name: '出撃（作業開始）' });
+  await expect(start).toHaveCount(1);
+  await expect(start).toBeVisible();
+  await expect(start).toBeInViewport({ ratio: 1 });
+
+  const cards = page.locator('#quest-board > .card');
+  await expect(cards).toHaveCount(2);
+  const first = await cards.nth(0).boundingBox();
+  const second = await cards.nth(1).boundingBox();
+  expect(first).not.toBeNull();
+  expect(second).not.toBeNull();
+  if (first === null || second === null) return;
+  expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(2);
+  expect(first.x + first.width).toBeLessThanOrEqual(second.x + 1);
+
+  await start.click();
+  await expect(page.getByRole('heading', { name: '作業中' })).toBeVisible();
+});
