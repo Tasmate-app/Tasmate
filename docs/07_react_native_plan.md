@@ -477,3 +477,10 @@ Web / Native とも次の9タブで統一する。
 - `apps/mobile/app.json` の `android.predictiveBackGestureEnabled` を `true` にし、Android の予測戻るジェスチャーを有効化する。
 - ドロワー表示中の戻る操作は `GameSidebar` の `BackHandler`、モーダル表示中の戻る操作は `ModalSheet` の `onRequestClose` で閉じる。`apps/mobile/android/` は生成物のため手動編集せず、ネイティブ設定の変更としてAPK・開発ビルドの再作成が必要。
 - React Native `0.88.1` / `react-native-screens` `4.30.1` の `BackHandler` とモーダルの戻る処理は `OnBackPressedCallback` 経由で動作し、OS 標準の予測プレビュー（戻る先画面のプレビュー）は表示されない。予測プレビュー表示は将来の React Native / react-native-screens の対応待ちの残課題とし、独自ネイティブモジュールは追加しない。
+
+## 17. 文字サイズ拡大への対応（2026-12-26）
+
+- NativeはOSの文字サイズ拡大（Font Scale / Dynamic Type）に追従する。`apps/mobile/src/hooks/useLargeText.ts` が `useWindowDimensions().fontScale` を監視し、`apps/mobile/src/theme/largeText.ts` の `LARGE_TEXT_FONT_SCALE = 1.3` 以上を大きな文字表示として扱う。
+- 大きな文字表示では、画面ヘッダー・パネル見出し・バッジ・日付チップ・クエストカード・並列の統計タイル・操作ボタン列を折り返しまたは縦積みにし、テキストが親幅を超えて切れないようにする。カード内の装飾レイヤーは `overflow: 'hidden'` を持つ専用の装飾ビューへ分離し、本文テキストを切り抜かない。
+- 意味のあるテキストから `numberOfLines` を外し、`allowFontScaling={false}` を使わない。`maxFontSizeMultiplier` は固定サイズの枠に収まる装飾グリフ（属性記号・アイコン・閉じる記号など）に限り、`DECORATIVE_GLYPH_MAX_FONT_SCALE = 1.2` を使う。
+- 不変条件は `tests/mobileLargeText.test.ts` で検証する。実機・エミュレータでの最大文字サイズのスクリーンショット確認は未実施の残課題とし、Android エミュレータまたは実機で行う。
