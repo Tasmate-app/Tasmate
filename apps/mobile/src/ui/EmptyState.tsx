@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, typography, radius, spacing } from '../theme/tokens';
 
 export function EmptyState({ message }: { message: string }) {
@@ -6,7 +7,12 @@ export function EmptyState({ message }: { message: string }) {
     <View style={styles.box}>
       <View style={styles.gem}>
         <View style={styles.gemInner}>
-          <Text style={styles.gemText}>✦</Text>
+          <Text
+            style={styles.gemText}
+            maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+          >
+            ✦
+          </Text>
         </View>
       </View>
       <Text style={styles.text}>{message}</Text>

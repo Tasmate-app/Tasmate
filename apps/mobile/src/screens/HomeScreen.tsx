@@ -12,6 +12,8 @@ import { SortieSetupModal } from '../features/sortie/SortieSetupModal';
 import { StopwatchStartModal } from '../features/sortie/StopwatchStartModal';
 import { TaskEditorModal } from '../features/sortie/TaskEditorModal';
 import { useNow } from '../hooks/useNow';
+import { useLargeText } from '../hooks/useLargeText';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import {
   GameButton,
   ProgressBar,
@@ -39,6 +41,7 @@ export function HomeScreen() {
   const activeSession = useMobileAppStore((s) => s.activeSession);
   const weeklyProgress = useMobileAppStore((s) => s.weeklyProgress);
   const now = useNow(60_000);
+  const largeText = useLargeText();
 
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [setupTaskId, setSetupTaskId] = useState<string | null>(null);
@@ -77,15 +80,17 @@ export function HomeScreen() {
           />
 
           <View style={styles.hero}>
-            <View pointerEvents="none" style={styles.heroSky} />
-            <View pointerEvents="none" style={styles.heroSun} />
-            <View pointerEvents="none" style={styles.heroOrb} />
-            <View style={styles.heroTop}>
-              <View style={styles.heroTitleWrap}>
+            <View pointerEvents="none" style={styles.heroDecor}>
+              <View style={styles.heroSky} />
+              <View style={styles.heroSun} />
+              <View style={styles.heroOrb} />
+            </View>
+            <View style={[styles.heroTop, largeText ? styles.heroTopStacked : null]}>
+              <View style={[styles.heroTitleWrap, largeText ? styles.heroTitleWrapStacked : null]}>
                 <Text style={styles.heroTitle}>今日の作戦</Text>
                 <Text style={styles.heroSub}>{formatWeekRange(currentWeekStart)}</Text>
               </View>
-              <View style={styles.heroRate}>
+              <View style={[styles.heroRate, largeText ? styles.heroRateStacked : null]}>
                 <Text style={styles.heroRateLabel}>今週の達成率</Text>
                 <Text style={styles.heroRateValue}>{completionRate}</Text>
               </View>
@@ -105,18 +110,18 @@ export function HomeScreen() {
               />
             </View>
 
-            <View style={styles.heroActions}>
+            <View style={[styles.heroActions, largeText ? styles.heroActionsStacked : null]}>
               <GameButton
                 label="＋ クエストを追加"
                 variant="secondary"
                 onPress={() => openNewTask()}
-                style={styles.heroAction}
+                style={[styles.heroAction, largeText ? styles.heroActionStacked : null]}
               />
               <GameButton
                 label="⏱ 即時開始"
                 variant="secondary"
                 onPress={() => setStopwatchOpen(true)}
-                style={styles.heroAction}
+                style={[styles.heroAction, largeText ? styles.heroActionStacked : null]}
               />
             </View>
           </View>
@@ -173,7 +178,12 @@ function StreakPill({ streak }: { streak: number }) {
   return (
     <View style={styles.streakPill}>
       <View style={styles.streakIcon}>
-        <Text style={styles.streakIconText}>✦</Text>
+        <Text
+          style={styles.streakIconText}
+          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+        >
+          ✦
+        </Text>
       </View>
       <Text style={styles.streakValue}>{streak}週連続</Text>
     </View>
@@ -188,6 +198,7 @@ const styles = StyleSheet.create({
   content: screenContent,
   streakPill: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 5,
     backgroundColor: colors.goldSoft,
@@ -201,6 +212,7 @@ const styles = StyleSheet.create({
   streakIcon: {
     width: 22,
     height: 22,
+    flexShrink: 0,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -212,6 +224,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   streakValue: {
+    flexShrink: 1,
     color: resourcePalette.currency.color,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
@@ -224,8 +237,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.lg,
     gap: spacing.md,
-    overflow: 'hidden',
     ...shadows.card,
+  },
+  heroDecor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.xxl,
+    overflow: 'hidden',
   },
   heroSky: {
     position: 'absolute',
@@ -259,9 +276,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  heroTopStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   heroTitleWrap: {
     flex: 1,
     gap: 1,
+  },
+  heroTitleWrapStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   heroTitle: {
     color: colors.text,
@@ -282,6 +308,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
   },
+  heroRateStacked: {
+    alignItems: 'flex-start',
+    alignSelf: 'flex-start',
+  },
   heroRateLabel: {
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
@@ -298,14 +328,18 @@ const styles = StyleSheet.create({
   },
   progressHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: spacing.xs,
   },
   progressLabel: {
+    flexShrink: 1,
     color: colors.primaryDark,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   progressValue: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -315,7 +349,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  heroActionsStacked: {
+    flexDirection: 'column',
+  },
   heroAction: {
     flex: 1,
+  },
+  heroActionStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
 });

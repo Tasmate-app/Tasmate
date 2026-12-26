@@ -9,6 +9,7 @@ import {
   sessionTotalElapsedSeconds,
 } from '@tasmate/core';
 import { useNow } from '../../hooks/useNow';
+import { useLargeText } from '../../hooks/useLargeText';
 import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, GameButton, Panel, ProgressBar } from '../../ui';
 import { colors, typography, radius, shadows, spacing, withAlpha } from '../../theme/tokens';
@@ -28,6 +29,7 @@ export function ActiveSortiePanel({
   const cancelSession = useMobileAppStore((s) => s.cancelSession);
 
   const now = useNow(500, activeSession?.state === 'running');
+  const largeText = useLargeText();
   const elapsed = useMemo(
     () => sessionTotalElapsedSeconds(activeSession, now),
     [activeSession, now],
@@ -68,8 +70,8 @@ export function ActiveSortiePanel({
 
   return (
     <Panel title="探索中" eyebrow="ACTIVE SORTIE" accentColor={colors.primary}>
-      <View style={styles.titleRow}>
-        <View style={styles.titleBlock}>
+      <View style={[styles.titleRow, largeText ? styles.titleRowStacked : null]}>
+        <View style={[styles.titleBlock, largeText ? styles.titleBlockStacked : null]}>
           <Text style={styles.taskTitle}>{task?.title ?? '削除されたクエスト'}</Text>
           <Text style={styles.meta}>
             {destination?.name ?? '探索先不明'} / {dispatched}
@@ -82,8 +84,10 @@ export function ActiveSortiePanel({
       </View>
 
       <View style={styles.timerBox}>
-        <View pointerEvents="none" style={styles.timerGlow} />
-        <View pointerEvents="none" style={styles.timerRing} />
+        <View pointerEvents="none" style={styles.timerDecor}>
+          <View style={styles.timerGlow} />
+          <View style={styles.timerRing} />
+        </View>
         <Text style={styles.timerLabel}>MISSION TIMER</Text>
         <Text style={styles.timer} accessibilityLiveRegion="polite">
           {formatElapsed(elapsed)}
@@ -98,15 +102,15 @@ export function ActiveSortiePanel({
             <ProgressBar value={progress} height={12} />
           </View>
         )}
-        <View style={styles.timerStats}>
+        <View style={[styles.timerStats, largeText ? styles.timerStatsStacked : null]}>
           <View style={styles.timerStat}>
             <Text style={styles.timerStatLabel}>稼働施設</Text>
             <Text style={styles.timerStatValue}>{runningFacilities}件</Text>
           </View>
-          <View style={styles.timerDivider} />
+          <View style={[styles.timerDivider, largeText ? styles.timerDividerStacked : null]} />
           <View style={styles.timerStat}>
             <Text style={styles.timerStatLabel}>探索先</Text>
-            <Text style={styles.timerStatValue} numberOfLines={1}>
+            <Text style={[styles.timerStatValue, styles.timerStatValueCenter]}>
               {destination?.name ?? '不明'}
             </Text>
           </View>
@@ -172,9 +176,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  titleRowStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   titleBlock: {
     flex: 1,
     gap: 2,
+  },
+  titleBlockStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   taskTitle: {
     color: colors.text,
@@ -195,8 +208,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.lg,
     marginVertical: spacing.xs,
-    overflow: 'hidden',
     ...shadows.soft,
+  },
+  timerDecor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
   },
   timerGlow: {
     position: 'absolute',
@@ -248,6 +265,10 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: spacing.xs,
   },
+  timerStatsStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   timerStat: {
     alignItems: 'center',
     gap: 1,
@@ -257,6 +278,10 @@ const styles = StyleSheet.create({
     width: 1,
     height: 22,
     backgroundColor: colors.border,
+  },
+  timerDividerStacked: {
+    width: '100%',
+    height: 1,
   },
   timerStatLabel: {
     color: colors.textSubtle,
@@ -268,6 +293,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
+  },
+  timerStatValueCenter: {
+    textAlign: 'center',
   },
   actions: {
     flexDirection: 'row',

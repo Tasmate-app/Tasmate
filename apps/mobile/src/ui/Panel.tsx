@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useLargeText } from '../hooks/useLargeText';
 import { colors, radius, shadows, spacing, typography } from '../theme/tokens';
 
 export type PanelTone = 'default' | 'primary' | 'secondary' | 'accent' | 'gold' | 'success' | 'danger';
@@ -36,13 +37,16 @@ export function Panel({
   style,
 }: PanelProps) {
   const accent = accentColor ?? TONE_COLORS[tone];
+  const largeText = useLargeText();
   return (
     <View style={[styles.panel, style]}>
-      <View pointerEvents="none" style={styles.sheen} />
-      <View pointerEvents="none" style={[styles.accent, { backgroundColor: accent }]} />
+      <View pointerEvents="none" style={styles.decor}>
+        <View style={styles.sheen} />
+        <View style={[styles.accent, { backgroundColor: accent }]} />
+      </View>
       {(title !== undefined || eyebrow !== undefined || right !== undefined) && (
-        <View style={styles.header}>
-          <View style={styles.headerText}>
+        <View style={[styles.header, largeText ? styles.headerStacked : null]}>
+          <View style={[styles.headerText, largeText ? styles.headerTextStacked : null]}>
             {eyebrow !== undefined && (
               <View style={styles.eyebrowRow}>
                 <View style={[styles.eyebrowDot, { backgroundColor: accent }]} />
@@ -52,7 +56,9 @@ export function Panel({
             {title !== undefined && <Text style={styles.title}>{title}</Text>}
             {subtitle !== undefined && <Text style={styles.subtitle}>{subtitle}</Text>}
           </View>
-          {right}
+          {right !== undefined && (
+            <View style={largeText ? styles.rightStacked : undefined}>{right}</View>
+          )}
         </View>
       )}
       <View style={styles.body}>{children}</View>
@@ -67,8 +73,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.lg,
-    overflow: 'hidden',
     ...shadows.card,
+  },
+  decor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
   },
   sheen: {
     position: 'absolute',
@@ -96,12 +106,25 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.md,
   },
+  headerStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   headerText: {
     flex: 1,
     gap: 1,
   },
+  headerTextStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+  },
+  rightStacked: {
+    alignSelf: 'flex-start',
+  },
   eyebrowRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 5,
     marginBottom: 2,
@@ -112,6 +135,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   eyebrow: {
+    flexShrink: 1,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1.5,

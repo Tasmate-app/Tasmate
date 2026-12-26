@@ -422,11 +422,13 @@ const styles = StyleSheet.create({
   },
   statusRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.md,
   },
   textWrap: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   rowLabel: {
@@ -440,6 +442,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   statusValue: {
+    flexShrink: 0,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
@@ -451,11 +454,13 @@ const styles = StyleSheet.create({
   },
   toggle: {
     minWidth: 52,
-    height: 30,
+    minHeight: 30,
+    flexShrink: 0,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
     borderWidth: 1,
   },
   toggleOn: {

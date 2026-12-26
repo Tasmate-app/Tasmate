@@ -61,7 +61,6 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     minHeight: 46,
     paddingHorizontal: 16,
-    overflow: 'hidden',
   },
   gloss: {
     position: 'absolute',

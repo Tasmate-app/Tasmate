@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useLargeText } from '../hooks/useLargeText';
 import { colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 export interface SegmentOption {
@@ -15,8 +16,9 @@ interface SegmentedControlProps {
 }
 
 export function SegmentedControl({ options, value, onChange, style }: SegmentedControlProps) {
+  const largeText = useLargeText();
   return (
-    <View style={[styles.track, style]}>
+    <View style={[styles.track, largeText ? styles.trackStacked : null, style]}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -28,6 +30,7 @@ export function SegmentedControl({ options, value, onChange, style }: SegmentedC
             onPress={() => onChange(option.value)}
             style={({ pressed }) => [
               styles.segment,
+              largeText ? styles.segmentStacked : null,
               selected ? styles.segmentSelected : null,
               pressed ? styles.pressed : null,
             ]}
@@ -58,6 +61,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
   },
+  trackStacked: {
+    flexDirection: 'column',
+    borderRadius: radius.lg,
+  },
   segment: {
     flex: 1,
     minWidth: 44,
@@ -65,9 +72,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.xs,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+  },
+  segmentStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    flexDirection: 'column',
+    borderRadius: radius.md,
   },
   segmentSelected: {
     backgroundColor: colors.surface,
@@ -83,6 +99,8 @@ const styles = StyleSheet.create({
     opacity: 0.78,
   },
   label: {
+    flexShrink: 1,
+    textAlign: 'center',
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -91,6 +109,8 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
   meta: {
+    flexShrink: 1,
+    textAlign: 'center',
     color: colors.textSubtle,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',

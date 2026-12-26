@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PINNED_MOBILE_NAV_ITEM_ID } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { GameButton, Panel } from '../../ui';
+import { useLargeText } from '../../hooks/useLargeText';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../../theme/largeText';
 import { colors, control, typography, fontWeight, radius, spacing, withAlpha } from '../../theme/tokens';
 import { MOBILE_NAV_META } from './navItems';
 
@@ -10,6 +12,7 @@ export function SidebarSettingsPanel() {
   const setNavigationItemVisible = useMobileAppStore((s) => s.setNavigationItemVisible);
   const moveNavigationItem = useMobileAppStore((s) => s.moveNavigationItem);
   const resetNavigationItems = useMobileAppStore((s) => s.resetNavigationItems);
+  const largeText = useLargeText();
 
   return (
     <Panel
@@ -25,7 +28,11 @@ export function SidebarSettingsPanel() {
           return (
             <View
               key={item.id}
-              style={[styles.row, item.visible ? null : styles.rowHidden]}
+              style={[
+                styles.row,
+                largeText ? styles.rowStacked : null,
+                item.visible ? null : styles.rowHidden,
+              ]}
             >
               <View
                 style={[
@@ -38,21 +45,18 @@ export function SidebarSettingsPanel() {
                     styles.glyph,
                     item.visible ? styles.glyphVisible : null,
                   ]}
+                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
                 >
                   {meta.glyph}
                 </Text>
               </View>
 
-              <View style={styles.textWrap}>
-                <Text style={styles.label} numberOfLines={1}>
-                  {meta.label}
-                </Text>
-                <Text style={styles.dish} numberOfLines={1}>
-                  {meta.dish}
-                </Text>
+              <View style={[styles.textWrap, largeText ? styles.textWrapStacked : null]}>
+                <Text style={styles.label}>{meta.label}</Text>
+                <Text style={styles.dish}>{meta.dish}</Text>
               </View>
 
-              <View style={styles.actions}>
+              <View style={[styles.actions, largeText ? styles.actionsStacked : null]}>
                 <MoveButton
                   direction="up"
                   label={meta.label}
@@ -134,7 +138,10 @@ function MoveButton({
         pressed && !disabled ? styles.pressed : null,
       ]}
     >
-      <Text style={[styles.moveGlyph, disabled ? styles.moveGlyphDisabled : null]}>
+      <Text
+        style={[styles.moveGlyph, disabled ? styles.moveGlyphDisabled : null]}
+        maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+      >
         {direction === 'up' ? '▲' : '▼'}
       </Text>
     </Pressable>
@@ -155,13 +162,18 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
   },
+  rowStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   rowHidden: {
     opacity: 0.62,
     borderStyle: 'dashed',
   },
   glyphBox: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
+    flexShrink: 0,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -183,7 +195,13 @@ const styles = StyleSheet.create({
   },
   textWrap: {
     flex: 1,
+    minWidth: 0,
     gap: 1,
+  },
+  textWrapStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   label: {
     color: colors.text,
@@ -200,9 +218,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
+  actionsStacked: {
+    flexWrap: 'wrap',
+  },
   moveButton: {
     width: control.minTouch,
     height: control.minTouch,
+    flexShrink: 0,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -224,11 +246,12 @@ const styles = StyleSheet.create({
   },
   toggle: {
     minWidth: 56,
-    height: control.minTouch,
+    minHeight: control.minTouch,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderWidth: 1,
   },
   toggleOn: {
@@ -251,11 +274,12 @@ const styles = StyleSheet.create({
   },
   pinnedBadge: {
     minWidth: 56,
-    height: control.minTouch,
+    minHeight: control.minTouch,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     backgroundColor: colors.goldSoft,
     borderWidth: 1,
     borderColor: colors.gold,

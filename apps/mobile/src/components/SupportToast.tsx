@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CHARACTER_DEFINITIONS } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { attributeColor, colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 const KIND_LABELS: Record<string, string> = {
@@ -27,7 +28,12 @@ export function SupportToast() {
     <View pointerEvents="box-none" style={[styles.layer, { bottom: insets.bottom + 92 }]}>
       <View style={styles.toast} accessibilityRole="alert">
         <View style={[styles.avatar, { backgroundColor: `${palette}25`, borderColor: palette }]}>
-          <Text style={[styles.avatarText, { color: palette }]}>{character.name.slice(0, 1)}</Text>
+          <Text
+            style={[styles.avatarText, { color: palette }]}
+            maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+          >
+            {character.name.slice(0, 1)}
+          </Text>
         </View>
         <View style={styles.body}>
           <Text style={styles.title}>
@@ -41,7 +47,12 @@ export function SupportToast() {
           onPress={() => acknowledgeSupportEvent(event.id)}
           style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.closeText}>×</Text>
+          <Text
+            style={styles.closeText}
+            maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+          >
+            ×
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -69,6 +80,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 40,
     height: 40,
+    flexShrink: 0,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -80,6 +92,7 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   title: {
@@ -95,6 +108,7 @@ const styles = StyleSheet.create({
   close: {
     width: 28,
     height: 28,
+    flexShrink: 0,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',

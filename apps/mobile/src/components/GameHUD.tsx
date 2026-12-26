@@ -10,6 +10,7 @@ import {
 import brandIcon from '../../assets/icon.png';
 import { useNow } from '../hooks/useNow';
 import { useMobileAppStore } from '../stores/appStore';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import {
   colors,
   control,
@@ -58,7 +59,12 @@ export function GameHUD({
       onPress={() => router.push('/settings')}
       style={({ pressed }) => [styles.settingsButton, pressed ? styles.settingsButtonPressed : null]}
     >
-      <Text style={styles.settingsGlyph}>⚙</Text>
+      <Text
+        style={styles.settingsGlyph}
+        maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+      >
+        ⚙
+      </Text>
     </Pressable>
   );
 
@@ -121,7 +127,12 @@ export function GameHUD({
                     pressed ? styles.settingsButtonPressed : null,
                   ]}
                 >
-                  <Text style={styles.menuGlyph}>☰</Text>
+                  <Text
+                    style={styles.menuGlyph}
+                    maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                  >
+                    ☰
+                  </Text>
                 </Pressable>
               )}
               <View style={styles.brand}>
@@ -131,7 +142,7 @@ export function GameHUD({
                   resizeMode="cover"
                   accessibilityIgnoresInvertColors
                 />
-                <View>
+                <View style={styles.brandText}>
                   <Text style={styles.brandWord}>Tasmate</Text>
                   <Text style={styles.brandSub}>STUDY QUEST</Text>
                 </View>
@@ -168,9 +179,7 @@ export function GameHUD({
               {formatElapsed(isWorking ? elapsed : restRemaining)}
             </Text>
             {activeTaskTitle !== undefined && isWorking && (
-              <Text style={styles.activeTask} numberOfLines={1}>
-                {activeTaskTitle}
-              </Text>
+              <Text style={styles.activeTask}>{activeTaskTitle}</Text>
             )}
           </View>
         )}
@@ -204,7 +213,12 @@ function ResourceChip({
       ]}
     >
       <View style={[styles.resourceGlyphBox, { backgroundColor: withAlpha(color, 0.14) }]}>
-        <Text style={[styles.resourceGlyph, { color }]}>{glyph}</Text>
+        <Text
+          style={[styles.resourceGlyph, { color }]}
+          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+        >
+          {glyph}
+        </Text>
       </View>
       <Text style={styles.resourceValue}>{value}</Text>
     </View>
@@ -229,6 +243,7 @@ const styles = StyleSheet.create({
   },
   mainRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: control.minTouch,
@@ -237,11 +252,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.tight,
-    flexShrink: 0,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  brandText: {
+    flexShrink: 1,
   },
   brandMark: {
     width: 32,
     height: 32,
+    flexShrink: 0,
     borderRadius: radius.sm,
     backgroundColor: colors.primary,
     overflow: 'hidden',
@@ -327,8 +347,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.goldSoft,
   },
   resourceGlyphBox: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
@@ -345,6 +365,7 @@ const styles = StyleSheet.create({
   },
   sessionRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs,
     backgroundColor: colors.primaryPale,

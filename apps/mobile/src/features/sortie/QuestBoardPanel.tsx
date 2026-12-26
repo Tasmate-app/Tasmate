@@ -19,6 +19,7 @@ import {
   type QuestBoardFilter,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useLargeText } from '../../hooks/useLargeText';
 import { Badge, EmptyState, GameButton, Panel, QuestCard } from '../../ui';
 import { categoryColor, taskScheduleLabel, taskTimeLabel } from '../../lib/taskMeta';
 import { colors, typography, radius, spacing } from '../../theme/tokens';
@@ -53,6 +54,7 @@ export function QuestBoardPanel({
 }: QuestBoardPanelProps) {
   const tasks = useMobileAppStore((s) => s.tasks);
   const { width: windowWidth } = useWindowDimensions();
+  const largeText = useLargeText();
   const [view, setView] = useState<BoardView>(() => createBoardView(todayKey));
 
   const days = useMemo(() => getWeekDates(view.weekStart), [view.weekStart]);
@@ -119,7 +121,7 @@ export function QuestBoardPanel({
         />
       }
     >
-      <View style={styles.weekToolbar}>
+      <View style={[styles.weekToolbar, largeText ? styles.weekToolbarLarge : null]}>
         <GameButton
           label="‹"
           size="sm"
@@ -140,12 +142,17 @@ export function QuestBoardPanel({
           accessibilityLabel="次の週"
           onPress={() => changeWeek(nextWeekStartKey(view.weekStart))}
         />
-        <Text style={styles.weekRange}>{formatWeekRange(view.weekStart)}</Text>
+        <Text style={[styles.weekRange, largeText ? styles.weekRangeLarge : null]}>
+          {formatWeekRange(view.weekStart)}
+        </Text>
       </View>
 
       <View style={styles.dayStrip}>
         {dayRows.map((row, rowIndex) => (
-          <View key={rowIndex} style={styles.dayStripRow}>
+          <View
+            key={rowIndex}
+            style={[styles.dayStripRow, largeText ? styles.dayStripRowLarge : null]}
+          >
             {row.map((day) => {
               const dateKey = toDateKey(day);
               const selected = view.filter.kind === 'day' && view.filter.dateKey === dateKey;
@@ -161,6 +168,7 @@ export function QuestBoardPanel({
                   }
                   style={({ pressed }) => [
                     styles.dayChip,
+                    largeText ? styles.dayChipLarge : null,
                     selected ? styles.dayChipSelected : null,
                     isToday ? styles.dayChipToday : null,
                     pressed ? styles.pressed : null,
@@ -283,6 +291,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.xs,
   },
+  weekToolbarLarge: {
+    alignItems: 'flex-start',
+  },
   weekRange: {
     flex: 1,
     minWidth: 120,
@@ -291,12 +302,21 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
+  weekRangeLarge: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: '100%',
+    textAlign: 'left',
+  },
   dayStrip: {
     gap: 4,
   },
   dayStripRow: {
     flexDirection: 'row',
     gap: 4,
+  },
+  dayStripRowLarge: {
+    flexWrap: 'wrap',
   },
   dayChip: {
     flex: 1,
@@ -310,6 +330,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
     paddingVertical: 6,
     gap: 1,
+  },
+  dayChipLarge: {
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: '28%',
+    minWidth: 88,
   },
   dayChipSelected: {
     backgroundColor: colors.primaryDark,
@@ -355,12 +381,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
     paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
   },
   unscheduledSelected: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.borderStrong,
   },
   unscheduledLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
@@ -370,6 +398,7 @@ const styles = StyleSheet.create({
   },
   toggle: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     minWidth: 44,
@@ -379,6 +408,7 @@ const styles = StyleSheet.create({
   toggleTrack: {
     width: 34,
     height: 20,
+    flexShrink: 0,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
@@ -400,6 +430,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   toggleLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -415,12 +446,15 @@ const styles = StyleSheet.create({
   },
   boardHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
   boardCount: {
+    flexShrink: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'baseline',
     gap: 3,
     backgroundColor: colors.primaryPale,

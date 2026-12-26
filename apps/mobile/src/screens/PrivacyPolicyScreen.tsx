@@ -20,6 +20,8 @@ export function PrivacyPolicyScreen() {
           styles.content,
           {
             paddingTop: spacing.md + insets.top,
+            paddingLeft: spacing.lg + insets.left,
+            paddingRight: spacing.lg + insets.right,
             paddingBottom: spacing.xxl + insets.bottom,
           },
         ]}

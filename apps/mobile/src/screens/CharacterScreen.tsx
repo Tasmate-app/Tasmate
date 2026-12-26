@@ -17,6 +17,8 @@ import {
 } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useLargeText } from '../hooks/useLargeText';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import {
   Badge,
   CharacterEmblem,
@@ -44,6 +46,7 @@ type CharacterTab = 'status' | 'growth' | 'history';
 
 export function CharacterScreen() {
   const reduceMotion = useReducedMotion();
+  const largeText = useLargeText();
   const characters = useMobileAppStore((s) => s.characters);
   const inventory = useMobileAppStore((s) => s.inventory);
   const itemInventory = useMobileAppStore((s) => s.itemInventory);
@@ -104,7 +107,7 @@ export function CharacterScreen() {
           }
         />
 
-        <View style={styles.selectorHead}>
+        <View style={[styles.selectorHead, largeText ? styles.selectorHeadStacked : null]}>
           <Text style={styles.selectorTitle}>仲間を選択</Text>
           <Text style={styles.selectorHint}>タップでプロフィールを切り替え</Text>
         </View>
@@ -127,6 +130,7 @@ export function CharacterScreen() {
                 onPress={() => selectCharacter(character.definitionId)}
                 style={({ pressed }) => [
                   styles.selectorCard,
+                  largeText ? styles.selectorCardLarge : null,
                   active
                     ? {
                         borderColor: characterPalette.color,
@@ -141,7 +145,7 @@ export function CharacterScreen() {
                   size={50}
                   selected={active}
                 />
-                <Text style={styles.selectorName} numberOfLines={1}>
+                <Text style={styles.selectorName}>
                   {characterDefinition?.name ?? character.definitionId}
                 </Text>
                 <Text
@@ -162,25 +166,24 @@ export function CharacterScreen() {
                 { backgroundColor: palette.soft, borderColor: withAlpha(palette.color, 0.4) },
               ]}
             >
-              <View
-                pointerEvents="none"
-                style={[styles.stageOrb, { backgroundColor: withAlpha(palette.color, 0.12) }]}
-              />
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.stageOrbSmall,
-                  {
-                    borderColor: withAlpha(palette.color, 0.2),
-                    backgroundColor: withAlpha(colors.white, 0.35),
-                  },
-                ]}
-              />
-              <View
-                pointerEvents="none"
-                style={[styles.stageShine, { backgroundColor: withAlpha(colors.white, 0.45) }]}
-              />
-              <View style={styles.stageTop}>
+              <View pointerEvents="none" style={styles.stageDecor}>
+                <View
+                  style={[styles.stageOrb, { backgroundColor: withAlpha(palette.color, 0.12) }]}
+                />
+                <View
+                  style={[
+                    styles.stageOrbSmall,
+                    {
+                      borderColor: withAlpha(palette.color, 0.2),
+                      backgroundColor: withAlpha(colors.white, 0.35),
+                    },
+                  ]}
+                />
+                <View
+                  style={[styles.stageShine, { backgroundColor: withAlpha(colors.white, 0.45) }]}
+                />
+              </View>
+              <View style={[styles.stageTop, largeText ? styles.stageTopStacked : null]}>
                 <View
                   style={[
                     styles.attributeChip,
@@ -190,7 +193,10 @@ export function CharacterScreen() {
                     },
                   ]}
                 >
-                  <Text style={[styles.attributeGlyph, { color: palette.deep }]}>
+                  <Text
+                    style={[styles.attributeGlyph, { color: palette.deep }]}
+                    maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                  >
                     {palette.glyph}
                   </Text>
                   <Text style={[styles.attributeText, { color: palette.deep }]}>
@@ -213,8 +219,8 @@ export function CharacterScreen() {
               </View>
 
               <View style={styles.stageBottom}>
-                <View style={styles.stageNameRow}>
-                  <View style={styles.stageNameBlock}>
+                <View style={[styles.stageNameRow, largeText ? styles.stageNameRowStacked : null]}>
+                  <View style={[styles.stageNameBlock, largeText ? styles.stageNameBlockStacked : null]}>
                     <Text style={styles.stageName}>{definition.name}</Text>
                     <Text style={styles.stageRole}>SHARE HOUSE RESIDENT</Text>
                   </View>
@@ -254,23 +260,26 @@ export function CharacterScreen() {
 
             {tab === 'status' && (
               <Panel title="能力値" eyebrow="STATUS" accentColor={palette.color}>
-                <View style={styles.stats}>
+                <View style={[styles.stats, largeText ? styles.statsStacked : null]}>
                   <StatTile
                     label="レベル"
                     value={`Lv.${selected.level}`}
                     glyph="✦"
                     tone={palette.deep}
+                    style={largeText ? styles.statTileStacked : undefined}
                   />
                   <StatTile
                     label="所持経験値"
                     value={`${selected.experience}`}
                     glyph="◈"
+                    style={largeText ? styles.statTileStacked : undefined}
                   />
                   <StatTile
                     label="次のLvまで"
                     value={`${Math.max(0, nextExp - selected.experience)}`}
                     glyph="↑"
                     tone={colors.primaryDark}
+                    style={largeText ? styles.statTileStacked : undefined}
                   />
                 </View>
                 <View style={styles.expBlock}>
@@ -308,7 +317,7 @@ export function CharacterScreen() {
 
             {tab === 'growth' && (
               <Panel title="育成" eyebrow="GROWTH" tone="primary">
-                <View style={styles.growthHead}>
+                <View style={[styles.growthHead, largeText ? styles.growthHeadStacked : null]}>
                   <View
                     style={[
                       styles.growthPortrait,
@@ -503,6 +512,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  selectorHeadStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   selectorTitle: {
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
@@ -530,6 +543,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     ...shadows.soft,
   },
+  selectorCardLarge: {
+    width: 132,
+  },
   pressed: {
     opacity: 0.8,
   },
@@ -549,11 +565,15 @@ const styles = StyleSheet.create({
   stage: {
     borderRadius: radius.xxl,
     borderWidth: 2,
-    overflow: 'hidden',
     padding: spacing.lg,
     gap: spacing.sm,
     minHeight: 360,
     ...shadows.card,
+  },
+  stageDecor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.xxl,
+    overflow: 'hidden',
   },
   stageOrb: {
     position: 'absolute',
@@ -582,9 +602,14 @@ const styles = StyleSheet.create({
   },
   stageTop: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.xs,
+  },
+  stageTopStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
   },
   attributeChip: {
     flexDirection: 'row',
@@ -624,9 +649,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  stageNameRowStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   stageNameBlock: {
     flex: 1,
+    minWidth: 0,
     gap: 0,
+  },
+  stageNameBlockStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    alignSelf: 'stretch',
   },
   stageName: {
     color: colors.text,
@@ -669,15 +705,19 @@ const styles = StyleSheet.create({
   },
   stageExpHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: spacing.xs,
   },
   stageExpLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
     letterSpacing: 1,
   },
   stageExpValue: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -687,19 +727,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  statsStacked: {
+    flexDirection: 'column',
+  },
+  statTileStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    width: '100%',
+  },
   expBlock: {
     gap: spacing.xs,
   },
   expHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: spacing.xs,
   },
   expLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   expValue: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -712,16 +765,20 @@ const styles = StyleSheet.create({
   },
   detailRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: spacing.sm,
     paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: colors.surfaceAlt,
   },
   detailLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
   },
   detailValue: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -737,9 +794,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.sm,
   },
+  growthHeadStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   growthPortrait: {
     width: 104,
     height: 112,
+    flexShrink: 0,
     borderRadius: radius.md,
     borderWidth: 1,
     alignItems: 'center',
@@ -748,6 +810,7 @@ const styles = StyleSheet.create({
   },
   growthHeadBody: {
     flex: 1,
+    minWidth: 0,
     gap: 4,
   },
   growthName: {
@@ -801,17 +864,20 @@ const styles = StyleSheet.create({
   },
   rewardTop: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
   rewardTitle: {
     flex: 1,
+    minWidth: 0,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   rewardDate: {
+    flexShrink: 0,
     color: colors.textSubtle,
     fontSize: typography.caption.fontSize,
   },

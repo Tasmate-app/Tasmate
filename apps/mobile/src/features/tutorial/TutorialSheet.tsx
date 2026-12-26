@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TUTORIAL_STEPS } from '@tasmate/core';
+import { useLargeText } from '../../hooks/useLargeText';
 import { GameButton, ModalSheet } from '../../ui';
 import { colors, typography, radius, spacing } from '../../theme/tokens';
 
@@ -12,6 +13,7 @@ interface TutorialSheetProps {
 export function TutorialSheet({ visible, onClose }: TutorialSheetProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const onCloseRef = useRef(onClose);
+  const largeText = useLargeText();
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -76,20 +78,20 @@ export function TutorialSheet({ visible, onClose }: TutorialSheetProps) {
           size="sm"
           onPress={() => onCloseRef.current()}
         />
-        <View style={styles.stepActions}>
+        <View style={[styles.stepActions, largeText ? styles.stepActionsStacked : null]}>
           <GameButton
             label="戻る"
             variant="secondary"
             size="sm"
             onPress={() => setStepIndex((current) => Math.max(0, current - 1))}
             disabled={isFirst}
-            style={styles.stepAction}
+            style={[styles.stepAction, largeText ? styles.stepActionStacked : null]}
           />
           <GameButton
             label={isLast ? 'はじめる' : '次へ'}
             size="sm"
             onPress={handleNext}
-            style={styles.stepAction}
+            style={[styles.stepAction, largeText ? styles.stepActionStacked : null]}
           />
         </View>
       </View>
@@ -103,8 +105,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   stepBadge: {
-    width: 52,
-    height: 52,
+    minWidth: 52,
+    minHeight: 52,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.lg,
@@ -174,7 +178,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  stepActionsStacked: {
+    flexDirection: 'column',
+  },
   stepAction: {
     flex: 1,
+  },
+  stepActionStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
 });

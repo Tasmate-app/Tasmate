@@ -19,6 +19,8 @@ import {
 import { RoomScene } from '../game3d/RoomScene';
 import { useMobileAppStore } from '../stores/appStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useLargeText } from '../hooks/useLargeText';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import {
   Badge,
   CharacterEmblem,
@@ -43,6 +45,7 @@ import {
 
 export function BaseScreen() {
   const reduceMotion = useReducedMotion();
+  const largeText = useLargeText();
   const router = useRouter();
   const characters = useMobileAppStore((s) => s.characters);
   const facilities = useMobileAppStore((s) => s.facilities);
@@ -110,9 +113,14 @@ export function BaseScreen() {
           right={
             <View style={styles.baseChip}>
               <View style={styles.baseChipIcon}>
-                <Text style={styles.baseChipGlyph}>⌂</Text>
+                <Text
+                  style={styles.baseChipGlyph}
+                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                >
+                  ⌂
+                </Text>
               </View>
-              <View>
+              <View style={styles.baseChipText}>
                 <Text style={styles.baseChipValue}>
                   {activeFacilities}/{facilities.length}
                 </Text>
@@ -123,22 +131,24 @@ export function BaseScreen() {
         />
 
         <View style={[styles.roomFrame, { height: canvasHeight }]}>
-          <RoomScene
-            characters={characters.map((character) => {
-              const definition = CHARACTER_DEFINITIONS.find(
-                (item) => item.id === character.definitionId,
-              );
-              return {
-                definitionId: character.definitionId,
-                color: attributePalette[definition?.attribute ?? 'none'].color,
-              };
-            })}
-            selectedCharacterId={selectedCharacterId}
-            selectedFacilityId={selectedFacilityId}
-            onSelectCharacter={selectCharacter}
-            onSelectFacility={selectFacility}
-            onClearSelection={clearSelection}
-          />
+          <View style={styles.roomScene}>
+            <RoomScene
+              characters={characters.map((character) => {
+                const definition = CHARACTER_DEFINITIONS.find(
+                  (item) => item.id === character.definitionId,
+                );
+                return {
+                  definitionId: character.definitionId,
+                  color: attributePalette[definition?.attribute ?? 'none'].color,
+                };
+              })}
+              selectedCharacterId={selectedCharacterId}
+              selectedFacilityId={selectedFacilityId}
+              onSelectCharacter={selectCharacter}
+              onSelectFacility={selectFacility}
+              onClearSelection={clearSelection}
+            />
+          </View>
           <View pointerEvents="none" style={styles.roomTop}>
             <View style={styles.roomTitleOverlay}>
               <Text style={styles.roomEyebrow}>SHARE HOUSE / HOME</Text>
@@ -153,7 +163,7 @@ export function BaseScreen() {
           <View pointerEvents="none" style={styles.roomShine} />
         </View>
 
-        <View style={styles.quickRow}>
+        <View style={[styles.quickRow, largeText ? styles.quickRowStacked : null]}>
           <QuickStat
             glyph="✦"
             label="住人"
@@ -173,7 +183,7 @@ export function BaseScreen() {
             size="sm"
             variant="secondary"
             onPress={() => router.push('/character')}
-            style={styles.quickAction}
+            style={[styles.quickAction, largeText ? styles.quickActionStacked : null]}
           />
         </View>
 
@@ -192,11 +202,16 @@ export function BaseScreen() {
                   pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
                 ]}
               >
-                <Text style={styles.closeText}>×</Text>
+                <Text
+                  style={styles.closeText}
+                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                >
+                  ×
+                </Text>
               </Pressable>
             }
           >
-            <View style={styles.characterHero}>
+            <View style={[styles.characterHero, largeText ? styles.characterHeroStacked : null]}>
               <View
                 style={[
                   styles.portraitFrame,
@@ -244,23 +259,26 @@ export function BaseScreen() {
                 />
               </View>
             </View>
-            <View style={styles.stats}>
+            <View style={[styles.stats, largeText ? styles.statsStacked : null]}>
               <StatTile
                 label="レベル"
                 value={`Lv.${selectedCharacter.level}`}
                 glyph="✦"
                 tone={attributePalette[selectedCharacterDefinition.attribute].deep}
+                style={largeText ? styles.statTileStacked : undefined}
               />
               <StatTile
                 label="所持経験値"
                 value={`${selectedCharacter.experience}`}
                 glyph="◈"
+                style={largeText ? styles.statTileStacked : undefined}
               />
               <StatTile
                 label="次まで"
                 value={`${Math.max(0, experienceToNextLevel(selectedCharacter.level) - selectedCharacter.experience)}`}
                 glyph="↑"
                 tone={colors.primaryDark}
+                style={largeText ? styles.statTileStacked : undefined}
               />
             </View>
             <Text style={styles.note}>
@@ -272,12 +290,12 @@ export function BaseScreen() {
                 経験値が貯まると自動でレベルアップします。硬貨と星屑で早めに育てることもできます。
               </Text>
             )}
-            <View style={styles.actions}>
+            <View style={[styles.actions, largeText ? styles.actionsStacked : null]}>
               <GameButton
                 label="キャラクター画面で育成"
                 variant="secondary"
                 onPress={() => router.push('/character')}
-                style={styles.action}
+                style={[styles.action, largeText ? styles.actionStacked : null]}
               />
               <GameButton
                 label={
@@ -292,7 +310,7 @@ export function BaseScreen() {
                   const ok = levelUpCharacter(selectedCharacter.definitionId);
                   setFeedback(ok ? 'レベルアップしました。' : 'レベルアップできませんでした。');
                 }}
-                style={styles.action}
+                style={[styles.action, largeText ? styles.actionStacked : null]}
               />
             </View>
             {feedback !== null && <Text style={styles.feedback}>{feedback}</Text>}
@@ -314,13 +332,21 @@ export function BaseScreen() {
                   pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
                 ]}
               >
-                <Text style={styles.closeText}>×</Text>
+                <Text
+                  style={styles.closeText}
+                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                >
+                  ×
+                </Text>
               </Pressable>
             }
           >
-            <View style={styles.facilityHero}>
+            <View style={[styles.facilityHero, largeText ? styles.facilityHeroStacked : null]}>
               <View style={styles.facilityIconLarge}>
-                <Text style={styles.facilityIconLargeText}>
+                <Text
+                  style={styles.facilityIconLargeText}
+                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                >
                   {selectedFacilityDefinition.type === 'currency' ? '◈' : '✦'}
                 </Text>
               </View>
@@ -385,6 +411,7 @@ export function BaseScreen() {
                   onPress={() => selectCharacter(character.definitionId)}
                   style={({ pressed }) => [
                     styles.unitCard,
+                    largeText ? styles.unitCardLarge : null,
                     {
                       borderColor: selected
                         ? palette.color
@@ -400,7 +427,7 @@ export function BaseScreen() {
                     level={character.level}
                     selected={selected}
                   />
-                  <Text style={styles.unitName} numberOfLines={1}>
+                  <Text style={styles.unitName}>
                     {definition?.name ?? character.definitionId}
                   </Text>
                   <Text style={styles.unitMeta}>
@@ -447,6 +474,7 @@ export function BaseScreen() {
                   style={({ pressed }) => [
                     styles.unitCard,
                     styles.facilityCard,
+                    largeText ? styles.unitCardLarge : null,
                     selected ? styles.unitCardSelected : null,
                     pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
                   ]}
@@ -457,11 +485,14 @@ export function BaseScreen() {
                       facility.enabled ? styles.facilityIconActive : null,
                     ]}
                   >
-                    <Text style={styles.facilityIconText}>
+                    <Text
+                      style={styles.facilityIconText}
+                      maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                    >
                       {definition?.type === 'currency' ? '◈' : '✦'}
                     </Text>
                   </View>
-                  <Text style={styles.unitName} numberOfLines={1}>
+                  <Text style={styles.unitName}>
                     {definition?.name ?? facility.definitionId}
                   </Text>
                   <Text style={styles.unitMeta}>Lv.{facility.level}</Text>
@@ -493,12 +524,18 @@ function QuickStat({
   unit: string;
   color: string;
 }) {
+  const largeText = useLargeText();
   return (
-    <View style={styles.quickTile}>
+    <View style={[styles.quickTile, largeText ? styles.quickTileStacked : null]}>
       <View style={[styles.quickIcon, { backgroundColor: withAlpha(color, 0.13) }]}>
-        <Text style={[styles.quickGlyph, { color }]}>{glyph}</Text>
+        <Text
+          style={[styles.quickGlyph, { color }]}
+          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+        >
+          {glyph}
+        </Text>
       </View>
-      <View>
+      <View style={styles.quickText}>
         <Text style={styles.quickLabel}>{label}</Text>
         <Text style={styles.quickValue}>
           {value}
@@ -525,6 +562,7 @@ const styles = StyleSheet.create({
   },
   content: screenContent,
   baseChip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -539,10 +577,15 @@ const styles = StyleSheet.create({
   baseChipIcon: {
     width: 24,
     height: 24,
+    flexShrink: 0,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.secondary,
+  },
+  baseChipText: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   baseChipGlyph: {
     color: colors.white,
@@ -562,11 +605,15 @@ const styles = StyleSheet.create({
   },
   roomFrame: {
     borderRadius: radius.xxl,
-    overflow: 'hidden',
     backgroundColor: '#e7f6ff',
     borderWidth: 2,
     borderColor: colors.surface,
     ...shadows.card,
+  },
+  roomScene: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.xxl,
+    overflow: 'hidden',
   },
   roomTop: {
     position: 'absolute',
@@ -628,6 +675,9 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: spacing.xs,
   },
+  quickRowStacked: {
+    flexDirection: 'column',
+  },
   quickTile: {
     flex: 1,
     flexDirection: 'row',
@@ -641,12 +691,22 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     ...shadows.soft,
   },
+  quickTileStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+  },
   quickIcon: {
     width: 26,
     height: 26,
+    flexShrink: 0,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  quickText: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   quickGlyph: {
     fontSize: typography.bodySmall.fontSize,
@@ -672,9 +732,15 @@ const styles = StyleSheet.create({
   quickAction: {
     flex: 1.1,
   },
+  quickActionStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+  },
   closeButton: {
     width: 34,
     height: 34,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -693,9 +759,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     alignItems: 'center',
   },
+  characterHeroStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   portraitFrame: {
     width: 120,
     height: 132,
+    flexShrink: 0,
     borderRadius: radius.lg,
     borderWidth: 1,
     alignItems: 'center',
@@ -704,6 +775,7 @@ const styles = StyleSheet.create({
   },
   characterHeroBody: {
     flex: 1,
+    minWidth: 0,
     gap: spacing.xs,
   },
   characterDescription: {
@@ -713,17 +785,20 @@ const styles = StyleSheet.create({
   },
   characterLevelRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: spacing.xs,
   },
   characterLevel: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.body.fontSize,
     fontWeight: '900',
     fontVariant: ['tabular-nums'],
   },
   characterLevelMeta: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
@@ -731,6 +806,15 @@ const styles = StyleSheet.create({
   stats: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  statsStacked: {
+    flexDirection: 'column',
+  },
+  statTileStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    width: '100%',
   },
   note: {
     color: colors.textMuted,
@@ -741,8 +825,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  actionsStacked: {
+    flexDirection: 'column',
+  },
   action: {
     flex: 1,
+  },
+  actionStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   feedback: {
     color: colors.primaryDark,
@@ -754,9 +846,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
+  facilityHeroStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   facilityIconLarge: {
     width: 72,
     height: 72,
+    flexShrink: 0,
     borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -771,10 +868,12 @@ const styles = StyleSheet.create({
   },
   facilityHeroBody: {
     flex: 1,
+    minWidth: 0,
     gap: spacing.xs,
   },
   facilityStatus: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.xs,
   },
   facilityDetails: {
@@ -784,6 +883,7 @@ const styles = StyleSheet.create({
   },
   facilityDetailRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
@@ -792,6 +892,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.surfaceAlt,
   },
   facilityDetailLabel: {
+    flexShrink: 1,
+    minWidth: 0,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
   },
@@ -818,6 +920,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.md,
+  },
+  unitCardLarge: {
+    width: 168,
   },
   facilityCard: {
     width: 140,
@@ -847,6 +952,7 @@ const styles = StyleSheet.create({
   facilityIcon: {
     width: 58,
     height: 58,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',

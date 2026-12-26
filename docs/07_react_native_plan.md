@@ -448,6 +448,8 @@ Web / Native とも次の9タブで統一する。
 - 表示項目・並び順はWeb / Nativeで共通の設定（`settings.navigationItems`）を使う。
 - Webは768px未満でHUDのメニューボタンから開く左ドロワー、768px以上で常設サイドバーを表示する。Nativeは幅768px以上で常設サイドバー、それ未満ではHUDのメニューからドロワーを開く。常設時はサイドバーが全高、HUDは本文側の上に置き、HUDのブランド表示はサイドバーと重複させない。
 - 画面本文はWebで最大1200px、Nativeではタブレット幅でも1カラム最大720pxで中央寄せする。左右余白は16px、狭い画面では12pxを基準にする。
+- Nativeは縦向き固定を行わず、端末の回転・タブレットの分割表示に追従する。横向き・ノッチ・パンチホール端末では左右セーフエリアを `useSafeAreaInsets` で確保し、HUD・本文・常設サイドバー・ドロワー・モーダルシートをセーフエリアの内側に収める。
+- Nativeのモーダルシートは `layout.modalMaxWidth`（600px）を上限に中央寄せし、スマートフォンでは従来どおり全幅のボトムシート、タブレットでは中央寄せのボトムシートにする。
 - 旧保存値 `sortie` は `home` として読み替える。
 - 分類管理はタブに含めず、履歴画面から `/categories` を開く。
 - Webの旧URL（`/sortie`, `/calendar`, `/companions`, `/storage`, `/house`）は正規URLへリダイレクトする。
@@ -469,3 +471,16 @@ Web / Native とも次の9タブで統一する。
 - Reduce Motion有効時、`ModalSheet`はスライドせず即時表示し、`GameSidebar`のドロワーはduration 0で即時開閉する。
 - 押下フィードバックは`GameButton`・`GameSidebar`・`ChipGroup`・`CharacterScreen`・`BaseScreen`で拡縮を止め、opacityのみを残す。Reduce Motion無効時は既存のスライドと押下スケールを維持する。
 - Webは既存の`prefers-reduced-motion`対応（`src/styles/global.css`）を維持する。
+
+## 16. Android 予測戻るジェスチャー（2026-12-25）
+
+- `apps/mobile/app.json` の `android.predictiveBackGestureEnabled` を `true` にし、Android の予測戻るジェスチャーを有効化する。
+- ドロワー表示中の戻る操作は `GameSidebar` の `BackHandler`、モーダル表示中の戻る操作は `ModalSheet` の `onRequestClose` で閉じる。`apps/mobile/android/` は生成物のため手動編集せず、ネイティブ設定の変更としてAPK・開発ビルドの再作成が必要。
+- React Native `0.88.1` / `react-native-screens` `4.30.1` の `BackHandler` とモーダルの戻る処理は `OnBackPressedCallback` 経由で動作し、OS 標準の予測プレビュー（戻る先画面のプレビュー）は表示されない。予測プレビュー表示は将来の React Native / react-native-screens の対応待ちの残課題とし、独自ネイティブモジュールは追加しない。
+
+## 17. 文字サイズ拡大への対応（2026-12-26）
+
+- NativeはOSの文字サイズ拡大（Font Scale / Dynamic Type）に追従する。`apps/mobile/src/hooks/useLargeText.ts` が `useWindowDimensions().fontScale` を監視し、`apps/mobile/src/theme/largeText.ts` の `LARGE_TEXT_FONT_SCALE = 1.3` 以上を大きな文字表示として扱う。
+- 大きな文字表示では、画面ヘッダー・パネル見出し・バッジ・日付チップ・クエストカード・並列の統計タイル・操作ボタン列を折り返しまたは縦積みにし、テキストが親幅を超えて切れないようにする。カード内の装飾レイヤーは `overflow: 'hidden'` を持つ専用の装飾ビューへ分離し、本文テキストを切り抜かない。
+- 意味のあるテキストから `numberOfLines` を外し、`allowFontScaling={false}` を使わない。`maxFontSizeMultiplier` は固定サイズの枠に収まる装飾グリフ（属性記号・アイコン・閉じる記号など）に限り、`DECORATIVE_GLYPH_MAX_FONT_SCALE = 1.2` を使う。
+- 不変条件は `tests/mobileLargeText.test.ts` で検証する。実機・エミュレータでの最大文字サイズのスクリーンショット確認は未実施の残課題とし、Android エミュレータまたは実機で行う。

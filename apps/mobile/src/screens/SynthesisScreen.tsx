@@ -22,6 +22,7 @@ import {
   ScreenHeader,
   screenContent,
 } from '../ui';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import {
   colors,
   typography,
@@ -135,7 +136,12 @@ export function SynthesisScreen() {
           subtitle="集めたかけらと硬貨から、上限解放に使う結晶を作れます。"
           right={
             <View style={styles.coinChip}>
-              <Text style={styles.coinIcon}>🪙</Text>
+              <Text
+                style={styles.coinIcon}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                🪙
+              </Text>
               <Text style={styles.coinValue}>{itemInventory['coin'] ?? 0}</Text>
             </View>
           }
@@ -147,10 +153,13 @@ export function SynthesisScreen() {
               const definition = getItemDefinition(itemId);
               return (
                 <View key={itemId} style={styles.materialTile}>
-                  <Text style={styles.materialIcon}>{definition?.icon}</Text>
-                  <Text style={styles.materialName} numberOfLines={1}>
-                    {definition?.name}
+                  <Text
+                    style={styles.materialIcon}
+                    maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                  >
+                    {definition?.icon}
                   </Text>
+                  <Text style={styles.materialName}>{definition?.name}</Text>
                   <Text style={styles.materialValue}>{itemInventory[itemId] ?? 0}</Text>
                 </View>
               );
@@ -197,7 +206,12 @@ export function SynthesisScreen() {
 
           <View style={styles.selectedHead}>
             <View style={styles.selectedIcon}>
-              <Text style={styles.selectedIconText}>{CRYSTAL_TYPE_ICONS[selectedType]}</Text>
+              <Text
+                style={styles.selectedIconText}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                {CRYSTAL_TYPE_ICONS[selectedType]}
+              </Text>
             </View>
             <View style={styles.selectedText}>
               <Text style={styles.selectedTitle}>{CRYSTAL_TYPE_LABELS[selectedType]}</Text>
@@ -225,7 +239,7 @@ export function SynthesisScreen() {
                 >
                   <View style={styles.recipeHead}>
                     <Badge label={rarity} tone={rarityTone(rarity)} />
-                    <Text style={styles.recipeName} numberOfLines={2}>
+                    <Text style={styles.recipeName}>
                       {crystal?.name ?? recipe.crystalItemId}
                     </Text>
                     <Text style={styles.recipeOwned}>所持 {ownedCrystal}</Text>
@@ -382,10 +396,12 @@ const styles = StyleSheet.create({
   },
   materialRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
   materialTile: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 84,
     alignItems: 'center',
     gap: 2,
     borderRadius: radius.md,
@@ -442,6 +458,7 @@ const styles = StyleSheet.create({
   selectedIcon: {
     width: 44,
     height: 44,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -452,6 +469,7 @@ const styles = StyleSheet.create({
   },
   selectedText: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   selectedTitle: {
@@ -477,16 +495,19 @@ const styles = StyleSheet.create({
   },
   recipeHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs,
   },
   recipeName: {
     flex: 1,
+    minWidth: 0,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   recipeOwned: {
+    flexShrink: 0,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',

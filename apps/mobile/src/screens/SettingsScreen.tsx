@@ -114,6 +114,8 @@ export function SettingsScreen() {
           styles.content,
           {
             paddingTop: spacing.md + insets.top,
+            paddingLeft: spacing.lg + insets.left,
+            paddingRight: spacing.lg + insets.right,
             paddingBottom: spacing.xxl + insets.bottom,
           },
         ]}
@@ -299,6 +301,7 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: spacing.md,
@@ -308,6 +311,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   infoLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',

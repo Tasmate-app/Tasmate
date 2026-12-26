@@ -19,6 +19,7 @@ import {
   StatTile,
   screenContent,
 } from '../ui';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 export function FacilitiesScreen() {
@@ -90,12 +91,15 @@ export function FacilitiesScreen() {
                       facility.enabled ? styles.iconActive : null,
                     ]}
                   >
-                    <Text style={styles.iconText}>
+                    <Text
+                      style={styles.iconText}
+                      maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                    >
                       {definition?.type === 'currency' ? '◈' : '✦'}
                     </Text>
                   </View>
                   <View style={styles.cardBody}>
-                    <Text style={styles.cardName} numberOfLines={1}>
+                    <Text style={styles.cardName}>
                       {definition?.name ?? facility.definitionId}
                     </Text>
                     <Text style={styles.cardMeta}>
@@ -223,6 +227,7 @@ const styles = StyleSheet.create({
   content: screenContent,
   stats: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.xs,
   },
   list: {
@@ -249,6 +254,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 44,
     height: 44,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -267,6 +273,7 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   cardName: {
@@ -284,6 +291,7 @@ const styles = StyleSheet.create({
   },
   detailRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
@@ -292,11 +300,13 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   detailLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   detailValue: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
