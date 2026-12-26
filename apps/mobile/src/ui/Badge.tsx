@@ -50,6 +50,7 @@ export function Badge({ label, tone = 'neutral', dot = true }: BadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -62,9 +63,11 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
+    flexShrink: 0,
     opacity: 0.85,
   },
   label: {
+    flexShrink: 1,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },

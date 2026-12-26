@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, control, layout, typography, radius, shadows, spacing } from '../theme/tokens';
 
 interface ModalSheetProps {
@@ -54,7 +55,9 @@ export function ModalSheet({
           onPress={onClose}
         />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-          <View pointerEvents="none" style={styles.sheen} />
+          <View pointerEvents="none" style={styles.decor}>
+            <View style={styles.sheen} />
+          </View>
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.headerText}>
@@ -69,12 +72,21 @@ export function ModalSheet({
               accessibilityRole="button"
               accessibilityLabel="閉じる"
               onPress={onClose}
-              style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
+              style={({ pressed }) => [
+                styles.close,
+                pressed ? styles.pressed : null,
+              ]}
             >
-              <Text style={styles.closeText}>×</Text>
+              <Text
+                style={styles.closeText}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                ×
+              </Text>
             </Pressable>
           </View>
           <ScrollView
+            style={styles.scroll}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.content}
@@ -106,8 +118,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
-    overflow: 'hidden',
     ...shadows.floating,
+  },
+  decor: {
+    ...StyleSheet.absoluteFill,
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
+    overflow: 'hidden',
   },
   sheen: {
     position: 'absolute',
@@ -135,8 +152,12 @@ const styles = StyleSheet.create({
   headerText: {
     flex: 1,
   },
+  scroll: {
+    flexShrink: 1,
+  },
   eyebrowRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     marginBottom: 2,

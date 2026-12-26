@@ -15,6 +15,7 @@ import {
   StatTile,
   screenContent,
 } from '../ui';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 export function ShopScreen() {
@@ -67,13 +68,16 @@ export function ShopScreen() {
               return (
                 <View key={facility.definitionId} style={styles.card}>
                   <View style={styles.icon}>
-                    <Text style={styles.iconText}>
+                    <Text
+                      style={styles.iconText}
+                      maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                    >
                       {definition?.type === 'currency' ? '◈' : '✦'}
                     </Text>
                   </View>
                   <View style={styles.cardBody}>
                     <View style={styles.cardHead}>
-                      <Text style={styles.cardName} numberOfLines={1}>
+                      <Text style={styles.cardName}>
                         {definition?.name ?? facility.definitionId}
                       </Text>
                       <Badge label={`Lv.${facility.level}`} tone="primary" />
@@ -123,6 +127,7 @@ const styles = StyleSheet.create({
   content: screenContent,
   stats: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.xs,
   },
   feedback: {
@@ -147,6 +152,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 44,
     height: 44,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -161,10 +167,12 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     flex: 1,
+    minWidth: 0,
     gap: spacing.xs,
   },
   cardHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.xs,

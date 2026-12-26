@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PendingDeletion } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
+import { useLargeText } from '../hooks/useLargeText';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, typography, radius, shadows, spacing } from '../theme/tokens';
 
 const UNDO_VISIBLE_MS = 6000;
@@ -18,6 +20,7 @@ const KIND_LABELS: Record<PendingDeletion['kind'], string> = {
 /** 削除直後に「元に戻す」操作を提示する */
 export function UndoToast() {
   const insets = useSafeAreaInsets();
+  const largeText = useLargeText();
   const lastDeletion = useMobileAppStore((s) => s.lastDeletion);
   const undoLastDeletion = useMobileAppStore((s) => s.undoLastDeletion);
   const dismissLastDeletion = useMobileAppStore((s) => s.dismissLastDeletion);
@@ -46,12 +49,12 @@ export function UndoToast() {
       ]}
     >
       <View
-        style={styles.toast}
+        style={[styles.toast, largeText ? styles.toastLarge : null]}
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
         accessibilityLabel="削除の取り消し"
       >
-        <Text style={styles.message}>
+        <Text style={[styles.message, largeText ? styles.messageLarge : null]}>
           {KIND_LABELS[lastDeletion.kind]}「{lastDeletion.label}」を削除しました
         </Text>
         <Pressable
@@ -68,7 +71,12 @@ export function UndoToast() {
           onPress={dismissLastDeletion}
           style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
         >
-          <Text style={styles.closeText}>×</Text>
+          <Text
+            style={styles.closeText}
+            maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+          >
+            ×
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -97,11 +105,20 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
     ...shadows.floating,
   },
+  toastLarge: {
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+  },
   message: {
     flex: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     lineHeight: 19,
+  },
+  messageLarge: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: '100%',
   },
   action: {
     flexShrink: 0,
@@ -120,6 +137,7 @@ const styles = StyleSheet.create({
   close: {
     width: 28,
     height: 28,
+    flexShrink: 0,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',

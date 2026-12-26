@@ -1,5 +1,6 @@
 import type { CharacterAttribute } from '@tasmate/types';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { attributePalette, colors, radius, shadows, typography, withAlpha } from '../theme/tokens';
 
 interface CharacterPortraitProps {
@@ -255,7 +256,10 @@ export function CharacterPortrait({
           },
         ]}
       >
-        <Text style={[styles.crestGlyph, { color: palette.deep }]}>
+        <Text
+          style={[styles.crestGlyph, { color: palette.deep }]}
+          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+        >
           {palette.glyph}
         </Text>
       </View>

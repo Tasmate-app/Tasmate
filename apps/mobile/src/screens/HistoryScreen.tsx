@@ -19,6 +19,7 @@ import {
 } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
 import { QuestDetailsModal } from '../features/history/QuestDetailsModal';
+import { useLargeText } from '../hooks/useLargeText';
 import {
   Badge,
   ChipGroup,
@@ -73,7 +74,7 @@ function BreakdownRow({
   return (
     <View style={styles.breakdownRow}>
       <View style={styles.breakdownHead}>
-        <Text style={styles.breakdownName} numberOfLines={1}>
+        <Text style={styles.breakdownName}>
           {name}
           {archived ? '（削除済み）' : ''}
         </Text>
@@ -94,19 +95,18 @@ function SessionEntry({
   onEdit?: () => void;
   onDelete?: () => void;
 }) {
+  const largeText = useLargeText();
   return (
-    <View style={styles.entry}>
-      <View style={styles.entryBody}>
-        <Text style={styles.entryTitle} numberOfLines={2}>
-          {entry.taskTitle}
-        </Text>
-        <Text style={styles.entryMeta} numberOfLines={1}>
+    <View style={[styles.entry, largeText ? styles.entryStacked : null]}>
+      <View style={[styles.entryBody, largeText ? styles.entryBodyStacked : null]}>
+        <Text style={styles.entryTitle}>{entry.taskTitle}</Text>
+        <Text style={styles.entryMeta}>
           {formatEntryDate(entry.startedAt)}・{entry.categoryName}
           {entry.subCategoryName !== null ? ` / ${entry.subCategoryName}` : ''}
         </Text>
         <Text style={styles.entryDuration}>{formatWorkDuration(entry.durationSeconds)}</Text>
       </View>
-      <View style={styles.entryActions}>
+      <View style={[styles.entryActions, largeText ? styles.entryActionsStacked : null]}>
         <Badge
           label={entry.completed ? '完了' : '中断'}
           tone={entry.completed ? 'success' : 'warning'}
@@ -141,6 +141,7 @@ export function HistoryScreen() {
   const categories = useMobileAppStore((s) => s.categories);
   const subCategories = useMobileAppStore((s) => s.subCategories);
   const deleteSession = useMobileAppStore((s) => s.deleteSession);
+  const largeText = useLargeText();
 
   const [granularity, setGranularity] = useState<HistoryGranularity>('day');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -234,6 +235,27 @@ export function HistoryScreen() {
         task.status === 'completed',
     );
 
+  const chartColumns = series.map((point) => (
+    <View
+      key={point.key}
+      style={[styles.chartColumn, largeText ? styles.chartColumnLarge : null]}
+    >
+      <View style={styles.chartTrack}>
+        <View
+          style={[
+            styles.chartBar,
+            point.seconds === 0 ? styles.chartBarEmpty : null,
+            {
+              height: `${Math.max(2, (point.seconds / maxSeriesSeconds) * 100)}%`,
+            },
+          ]}
+        />
+      </View>
+      <Text style={styles.chartLabel}>{point.label}</Text>
+      <Text style={styles.chartValue}>{formatWorkDuration(point.seconds)}</Text>
+    </View>
+  ));
+
   return (
     <ScreenBackground>
       <ScrollView
@@ -290,29 +312,17 @@ export function HistoryScreen() {
             value={granularity}
             onChange={(value) => setGranularity(value as HistoryGranularity)}
           />
-          <View style={styles.chart}>
-            {series.map((point) => (
-              <View key={point.key} style={styles.chartColumn}>
-                <View style={styles.chartTrack}>
-                  <View
-                    style={[
-                      styles.chartBar,
-                      point.seconds === 0 ? styles.chartBarEmpty : null,
-                      {
-                        height: `${Math.max(2, (point.seconds / maxSeriesSeconds) * 100)}%`,
-                      },
-                    ]}
-                  />
-                </View>
-                <Text style={styles.chartLabel} numberOfLines={1}>
-                  {point.label}
-                </Text>
-                <Text style={styles.chartValue} numberOfLines={1}>
-                  {formatWorkDuration(point.seconds)}
-                </Text>
-              </View>
-            ))}
-          </View>
+          {largeText ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chartScroll}
+            >
+              {chartColumns}
+            </ScrollView>
+          ) : (
+            <View style={styles.chart}>{chartColumns}</View>
+          )}
           {filteredEntries.length === 0 && (
             <Text style={styles.emptyNote}>この条件の作業履歴はまだありません。</Text>
           )}
@@ -512,10 +522,21 @@ const styles = StyleSheet.create({
     minHeight: 150,
     marginTop: spacing.sm,
   },
+  chartScroll: {
+    gap: 8,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
   chartColumn: {
     flex: 1,
     alignItems: 'center',
     gap: 3,
+  },
+  chartColumnLarge: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    width: 112,
   },
   chartTrack: {
     width: '100%',
@@ -553,16 +574,19 @@ const styles = StyleSheet.create({
   },
   breakdownHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
   breakdownName: {
     flex: 1,
+    minWidth: 0,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   breakdownValue: {
+    flexShrink: 0,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
@@ -575,17 +599,20 @@ const styles = StyleSheet.create({
   },
   daySummary: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'baseline',
     gap: spacing.sm,
     marginTop: spacing.sm,
   },
   daySummaryDate: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   daySummaryValue: {
+    flexShrink: 1,
     color: colors.primaryDark,
     fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
@@ -615,13 +642,28 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
     padding: spacing.sm,
   },
+  entryStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   entryBody: {
     flex: 1,
+    minWidth: 0,
     gap: 1,
+  },
+  entryBodyStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   entryActions: {
     alignItems: 'flex-end',
     gap: spacing.xs,
+  },
+  entryActionsStacked: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
   },
   entryTitle: {
     color: colors.text,

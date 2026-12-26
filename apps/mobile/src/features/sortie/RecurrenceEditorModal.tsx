@@ -12,6 +12,7 @@ import {
   toDateKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useLargeText } from '../../hooks/useLargeText';
 import {
   ChipGroup,
   FormField,
@@ -42,6 +43,7 @@ const TIMER_MODE_OPTIONS = [
 ];
 
 export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorModalProps) {
+  const largeText = useLargeText();
   const createRecurrenceRule = useMobileAppStore((s) => s.createRecurrenceRule);
   const updateRecurrenceRule = useMobileAppStore((s) => s.updateRecurrenceRule);
   const deleteRecurrenceRule = useMobileAppStore((s) => s.deleteRecurrenceRule);
@@ -336,7 +338,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
         </View>
       </FormField>
 
-      <View style={styles.timeRow}>
+      <View style={[styles.timeRow, largeText ? styles.timeRowStacked : null]}>
         <View style={styles.timeField}>
           <FormField label="開始時刻">
             <GameTextInput
@@ -372,7 +374,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
         </Text>
       )}
 
-      <View style={styles.timeRow}>
+      <View style={[styles.timeRow, largeText ? styles.timeRowStacked : null]}>
         <View style={styles.timeField}>
           <FormField label="開始日">
             <GameTextInput
@@ -442,6 +444,9 @@ const styles = StyleSheet.create({
   timeRow: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  timeRowStacked: {
+    flexDirection: 'column',
   },
   timeField: {
     flex: 1,

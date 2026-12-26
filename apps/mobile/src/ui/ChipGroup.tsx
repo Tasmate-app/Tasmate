@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useLargeText } from '../hooks/useLargeText';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { colors, typography, radius, spacing } from '../theme/tokens';
 
@@ -25,6 +26,7 @@ export function ChipGroup({
   accessibilityLabel,
 }: ChipGroupProps) {
   const reduceMotion = useReducedMotion();
+  const largeText = useLargeText();
   return (
     <View style={styles.wrap} accessibilityLabel={accessibilityLabel}>
       {options.map((option) => {
@@ -38,6 +40,7 @@ export function ChipGroup({
             onPress={() => onToggle(option.value)}
             style={({ pressed }) => [
               styles.chip,
+              largeText ? styles.chipStacked : null,
               isSelected ? styles.chipSelected : null,
               option.color !== undefined && isSelected
                 ? { borderColor: option.color }
@@ -68,6 +71,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -78,6 +82,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
     paddingHorizontal: spacing.md,
     paddingVertical: 7,
+  },
+  chipStacked: {
+    width: '100%',
+    borderRadius: radius.lg,
   },
   chipSelected: {
     backgroundColor: colors.primarySoft,
@@ -94,8 +102,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
+    flexShrink: 0,
   },
   label: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
@@ -104,6 +114,7 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
   meta: {
+    flexShrink: 1,
     color: colors.textSubtle,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',

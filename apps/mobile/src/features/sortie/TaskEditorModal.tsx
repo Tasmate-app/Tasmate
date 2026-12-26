@@ -14,6 +14,7 @@ import {
   addDaysToKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useLargeText } from '../../hooks/useLargeText';
 import { FormField, GameButton, GameTextInput, ModalSheet, SegmentedControl } from '../../ui';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
 import { colors, typography, radius, spacing } from '../../theme/tokens';
@@ -31,6 +32,7 @@ interface TaskEditorModalProps {
 }
 
 export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditorModalProps) {
+  const largeText = useLargeText();
   const createTask = useMobileAppStore((s) => s.createTask);
   const updateTask = useMobileAppStore((s) => s.updateTask);
   const deleteTask = useMobileAppStore((s) => s.deleteTask);
@@ -314,7 +316,7 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
         </View>
       </FormField>
 
-      <View style={styles.timeRow}>
+      <View style={[styles.timeRow, largeText ? styles.timeRowStacked : null]}>
         <View style={styles.timeField}>
           <FormField label="開始時刻">
             <GameTextInput
@@ -382,6 +384,9 @@ const styles = StyleSheet.create({
   timeRow: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  timeRowStacked: {
+    flexDirection: 'column',
   },
   timeField: {
     flex: 1,

@@ -17,6 +17,7 @@ import brandIcon from '../../assets/icon.png';
 import { MOBILE_NAV_META, type MobileNavItemMeta } from '../features/navigation/navItems';
 import { useMobileAppStore } from '../stores/appStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import {
   control,
   colors,
@@ -82,7 +83,12 @@ function SidebarContent({
               pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
             ]}
           >
-            <Text style={styles.closeGlyph}>×</Text>
+            <Text
+              style={styles.closeGlyph}
+              maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+            >
+              ×
+            </Text>
           </Pressable>
         )}
       </View>
@@ -115,25 +121,27 @@ function SidebarContent({
             >
               {active && <View style={styles.activeBar} />}
               <View style={[styles.iconWrap, active ? styles.iconWrapActive : null]}>
-                <Text style={[styles.glyph, active ? styles.glyphActive : null]}>
+                <Text
+                  style={[styles.glyph, active ? styles.glyphActive : null]}
+                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                >
                   {item.glyph}
                 </Text>
               </View>
               <View style={styles.labelWrap}>
-                <Text
-                  style={[styles.label, active ? styles.labelActive : null]}
-                  numberOfLines={1}
-                >
+                <Text style={[styles.label, active ? styles.labelActive : null]}>
                   {item.label}
                 </Text>
-                <Text
-                  style={[styles.dish, active ? styles.dishActive : null]}
-                  numberOfLines={1}
-                >
+                <Text style={[styles.dish, active ? styles.dishActive : null]}>
                   {item.dish}
                 </Text>
               </View>
-              <Text style={[styles.chevron, active ? styles.chevronActive : null]}>›</Text>
+              <Text
+                style={[styles.chevron, active ? styles.chevronActive : null]}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                ›
+              </Text>
             </Pressable>
           );
         })}
@@ -150,7 +158,12 @@ function SidebarContent({
             pressed ? [styles.pressed, reduceMotion ? null : styles.pressedScale] : null,
           ]}
         >
-          <Text style={styles.editGlyph}>✎</Text>
+          <Text
+            style={styles.editGlyph}
+            maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+          >
+            ✎
+          </Text>
           <Text style={styles.editLabel}>表示を編集</Text>
         </Pressable>
         <Text style={styles.footerNote}>
@@ -274,7 +287,9 @@ export function GameSidebar({ docked, open = false, onClose }: GameSidebarProps)
           },
         ]}
       >
-        <View pointerEvents="none" style={styles.panelSheen} />
+        <View pointerEvents="none" style={styles.panelDecor}>
+          <View style={styles.panelSheen} />
+        </View>
         <SidebarContent
           pathname={pathname}
           items={items}
@@ -309,8 +324,13 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: colors.borderStrong,
     paddingHorizontal: spacing.md,
-    overflow: 'hidden',
     ...shadows.floating,
+  },
+  panelDecor: {
+    ...StyleSheet.absoluteFill,
+    borderTopRightRadius: radius.xxl,
+    borderBottomRightRadius: radius.xxl,
+    overflow: 'hidden',
   },
   panelSheen: {
     position: 'absolute',
@@ -340,6 +360,7 @@ const styles = StyleSheet.create({
   brandMark: {
     width: 34,
     height: 34,
+    flexShrink: 0,
     borderRadius: radius.sm,
     backgroundColor: colors.primary,
   },
@@ -440,6 +461,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 34,
     height: 34,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -463,6 +485,7 @@ const styles = StyleSheet.create({
   },
   labelWrap: {
     flex: 1,
+    minWidth: 0,
     gap: 1,
   },
   label: {
@@ -507,6 +530,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderStrong,
     backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
   editGlyph: {
     color: colors.primaryDark,
@@ -515,6 +540,7 @@ const styles = StyleSheet.create({
 
   },
   editLabel: {
+    flexShrink: 1,
     color: colors.primaryDark,
     fontSize: typography.caption.fontSize,
       fontWeight: fontWeight.bold,

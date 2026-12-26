@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, radius, spacing, withAlpha, typography } from '../theme/tokens';
 
 interface StatTileProps {
@@ -12,18 +13,23 @@ interface StatTileProps {
 export function StatTile({ label, value, tone = colors.text, glyph, style }: StatTileProps) {
   return (
     <View style={[styles.tile, style]}>
-      <View style={[styles.mark, { backgroundColor: tone }]} />
+      <View pointerEvents="none" style={styles.decor}>
+        <View style={[styles.mark, { backgroundColor: tone }]} />
+      </View>
       <View style={styles.labelRow}>
         {glyph !== undefined && (
           <View style={[styles.glyphBox, { backgroundColor: withAlpha(tone, 0.12) }]}>
-            <Text style={[styles.glyph, { color: tone }]}>{glyph}</Text>
+            <Text
+              style={[styles.glyph, { color: tone }]}
+              maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+            >
+              {glyph}
+            </Text>
           </View>
         )}
         <Text style={styles.label}>{label}</Text>
       </View>
-      <Text style={[styles.value, { color: tone }]} numberOfLines={1}>
-        {value}
-      </Text>
+      <Text style={[styles.value, { color: tone }]}>{value}</Text>
     </View>
   );
 }
@@ -39,6 +45,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+  },
+  decor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.md,
     overflow: 'hidden',
   },
   mark: {
@@ -51,12 +61,13 @@ const styles = StyleSheet.create({
   },
   labelRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 4,
   },
   glyphBox: {
-    width: 16,
-    height: 16,
+    width: 18,
+    height: 18,
     borderRadius: 5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -66,6 +77,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   label: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',

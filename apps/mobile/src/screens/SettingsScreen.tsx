@@ -301,6 +301,7 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: spacing.md,
@@ -310,6 +311,7 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   infoLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',

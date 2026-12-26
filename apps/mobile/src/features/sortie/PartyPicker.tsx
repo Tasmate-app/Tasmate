@@ -114,14 +114,17 @@ const styles = StyleSheet.create({
   },
   characterBody: {
     flex: 1,
+    minWidth: 0,
     gap: 3,
   },
   characterNameRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs,
   },
   characterName: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
@@ -131,6 +134,7 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
   },
   check: {
+    flexShrink: 0,
     color: colors.textSubtle,
     fontSize: typography.heading.fontSize,
     fontWeight: '900',

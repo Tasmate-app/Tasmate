@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { DESTINATIONS, activeCategories } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useLargeText } from '../../hooks/useLargeText';
 import { partyEfficiencyMap, partyTotalEfficiency } from '../../lib/party';
 import { FormField, GameButton, GameTextInput, ModalSheet } from '../../ui';
 import { colors, typography, radius, spacing } from '../../theme/tokens';
@@ -16,6 +17,7 @@ interface StopwatchStartModalProps {
 
 /** 内容を設定したストップウォッチタスクを、その場で開始するモーダル */
 export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps) {
+  const largeText = useLargeText();
   const characters = useMobileAppStore((s) => s.characters);
   const startStopwatchTask = useMobileAppStore((s) => s.startStopwatchTask);
 
@@ -113,16 +115,16 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
 
       <CategoryPicker value={selection} onChange={setSelection} />
 
-      <View style={styles.summary}>
-        <View style={styles.summaryItem}>
+      <View style={[styles.summary, largeText ? styles.summaryStacked : null]}>
+        <View style={[styles.summaryItem, largeText ? styles.summaryItemStacked : null]}>
           <Text style={styles.summaryLabel}>計測方式</Text>
           <Text style={styles.summaryValue}>ストップウォッチ</Text>
         </View>
-        <View style={styles.summaryItem}>
+        <View style={[styles.summaryItem, largeText ? styles.summaryItemStacked : null]}>
           <Text style={styles.summaryLabel}>編成人数</Text>
           <Text style={styles.summaryValue}>{selectedIds.length}人</Text>
         </View>
-        <View style={styles.summaryItem}>
+        <View style={[styles.summaryItem, largeText ? styles.summaryItemStacked : null]}>
           <Text style={styles.summaryLabel}>収集効率</Text>
           <Text style={styles.summaryValue}>{totalEfficiency.toFixed(1)}</Text>
         </View>
@@ -155,6 +157,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  summaryStacked: {
+    flexDirection: 'column',
+  },
   summaryItem: {
     flex: 1,
     backgroundColor: colors.surfaceMuted,
@@ -162,6 +167,11 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.md,
     padding: spacing.sm,
+  },
+  summaryItemStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   summaryLabel: {
     color: colors.textMuted,

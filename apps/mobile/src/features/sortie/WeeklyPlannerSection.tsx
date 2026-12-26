@@ -23,6 +23,7 @@ import {
 import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, EmptyState, GameButton, Panel, ProgressBar, StatTile } from '../../ui';
 import { useNow } from '../../hooks/useNow';
+import { useLargeText } from '../../hooks/useLargeText';
 import { categoryColor, STATUS_LABELS, taskTimeLabel } from '../../lib/taskMeta';
 import { colors, typography, radius, spacing } from '../../theme/tokens';
 
@@ -59,6 +60,7 @@ export function WeeklyPlannerSection({
   const toggleRestWeek = useMobileAppStore((s) => s.toggleRestWeek);
 
   const now = useNow(30_000);
+  const largeText = useLargeText();
   const todayKey = toDateKey(new Date(now));
   const currentWeek = weekStartKey(new Date(now));
   const [weekStart, setWeekStart] = useState(currentWeek);
@@ -124,21 +126,33 @@ export function WeeklyPlannerSection({
   return (
     <>
       <Panel title="週間の継続状況" eyebrow="WEEKLY STREAK" accentColor={colors.accent}>
-        <View style={styles.rankHead}>
-          <View style={styles.rankNameBlock}>
+        <View style={[styles.rankHead, largeText ? styles.rankHeadStacked : null]}>
+          <View style={[styles.rankNameBlock, largeText ? styles.rankNameBlockStacked : null]}>
             <Text style={styles.rankLabel}>現在のランク</Text>
             <Text style={styles.rankName}>{rank.name}</Text>
           </View>
-          <View style={styles.multiplier}>
+          <View style={[styles.multiplier, largeText ? styles.multiplierStacked : null]}>
             <Text style={styles.multiplierLabel}>報酬倍率</Text>
             <Text style={styles.multiplierValue}>×{currentMultiplier.toFixed(2)}</Text>
           </View>
         </View>
 
-        <View style={styles.stats}>
-          <StatTile label="連続達成" value={`${progress.currentStreak}週`} />
-          <StatTile label="最高記録" value={`${progress.highestStreak}週`} />
-          <StatTile label="累計達成" value={`${progress.totalSuccessfulWeeks}週`} />
+        <View style={[styles.stats, largeText ? styles.statsStacked : null]}>
+          <StatTile
+            label="連続達成"
+            value={`${progress.currentStreak}週`}
+            style={largeText ? styles.statTileStacked : undefined}
+          />
+          <StatTile
+            label="最高記録"
+            value={`${progress.highestStreak}週`}
+            style={largeText ? styles.statTileStacked : undefined}
+          />
+          <StatTile
+            label="累計達成"
+            value={`${progress.totalSuccessfulWeeks}週`}
+            style={largeText ? styles.statTileStacked : undefined}
+          />
         </View>
 
         <View style={styles.rankNext}>
@@ -158,31 +172,31 @@ export function WeeklyPlannerSection({
           未達でも連続週数が1つ減るだけです。累計達成週数と最高記録は失われません。
         </Text>
 
-        <View style={styles.restRow}>
+        <View style={[styles.restRow, largeText ? styles.restRowStacked : null]}>
           <GameButton
             label={isRest ? 'この週の休憩を解除' : 'この週を休憩週にする'}
             variant={isRest ? 'secondary' : 'ghost'}
             size="sm"
             onPress={() => changeRestWeek(weekStart, weekStart === currentWeek ? '今週' : 'この週')}
-            style={styles.restButton}
+            style={[styles.restButton, largeText ? styles.restButtonStacked : null]}
           />
           <GameButton
             label={restWeeks.includes(nextWeekStartKey(currentWeek)) ? '来週の休憩を解除' : '来週を休憩週にする'}
             variant="ghost"
             size="sm"
             onPress={() => changeRestWeek(nextWeekStartKey(currentWeek), '来週')}
-            style={styles.restButton}
+            style={[styles.restButton, largeText ? styles.restButtonStacked : null]}
           />
         </View>
         {feedback !== null && <Text style={styles.feedback}>{feedback}</Text>}
       </Panel>
 
       <Panel title="週間スケジュール" eyebrow="WEEKLY PLANNER" accentColor={colors.primary}>
-        <View style={styles.weekToolbar}>
+        <View style={[styles.weekToolbar, largeText ? styles.weekToolbarStacked : null]}>
           <GameButton label="‹" size="sm" variant="secondary" onPress={() => setWeekStart(previousWeekStartKey(weekStart))} />
           <GameButton label="今週" size="sm" variant="ghost" onPress={() => setWeekStart(currentWeek)} />
           <GameButton label="›" size="sm" variant="secondary" onPress={() => setWeekStart(nextWeekStartKey(weekStart))} />
-          <View style={styles.weekRange}>
+          <View style={[styles.weekRange, largeText ? styles.weekRangeStacked : null]}>
             <Text style={styles.weekRangeText}>{formatWeekRange(weekStart)}</Text>
             {weekStart === currentWeek && <Badge label="今週" tone="primary" />}
           </View>
@@ -213,7 +227,7 @@ export function WeeklyPlannerSection({
                 : `あと ${remaining} 件完了すると週間達成です（80%基準）。`}
         </Text>
 
-        <View style={styles.dayStrip}>
+        <View style={[styles.dayStrip, largeText ? styles.dayStripStacked : null]}>
           {days.map((day) => {
             const dateKey = toDateKey(day);
             const selected = dateKey === selectedDay;
@@ -228,6 +242,7 @@ export function WeeklyPlannerSection({
                 onPress={() => setSelectedDay(dateKey)}
                 style={({ pressed }) => [
                   styles.dayChip,
+                  largeText ? styles.dayChipStacked : null,
                   selected ? styles.dayChipSelected : null,
                   isToday ? styles.dayChipToday : null,
                   pressed ? styles.pressed : null,
@@ -247,7 +262,7 @@ export function WeeklyPlannerSection({
           })}
         </View>
 
-        <View style={styles.selectedHead}>
+        <View style={[styles.selectedHead, largeText ? styles.selectedHeadStacked : null]}>
           <View>
             <Text style={styles.selectedDate}>{selectedDay.replaceAll('-', '/')}</Text>
             <Text style={styles.note}>
@@ -270,7 +285,7 @@ export function WeeklyPlannerSection({
               >
                 <View style={[styles.taskBar, { backgroundColor: categoryColor(task.category) }]} />
                 <View style={styles.taskBody}>
-                  <Text style={styles.taskTitle} numberOfLines={1}>{task.title}</Text>
+                  <Text style={styles.taskTitle}>{task.title}</Text>
                   <Text style={styles.taskMeta}>
                     {taskTimeLabel(task)} / {task.category} /{' '}
                     {task.timerMode === 'stopwatch'
@@ -290,12 +305,12 @@ export function WeeklyPlannerSection({
           {latest === undefined ? (
             <Text style={styles.note}>週が終わると、ここに達成状況とランクの変化が記録されます。</Text>
           ) : (
-            <View style={styles.latestRow}>
+            <View style={[styles.latestRow, largeText ? styles.latestRowStacked : null]}>
               <Badge
                 label={weeklyStatusLabel(latest.status)}
                 tone={latest.status === 'achieved' ? 'success' : latest.status === 'missed' ? 'danger' : 'neutral'}
               />
-              <View style={styles.latestBody}>
+              <View style={[styles.latestBody, largeText ? styles.latestBodyStacked : null]}>
                 <Text style={styles.latestTitle}>{formatWeekRange(latest.weekStart)}</Text>
                 <Text style={styles.note}>
                   達成率 {formatPercent(latest.completionRate)} / 連続 {latest.streakBefore}→{latest.streakAfter}週
@@ -362,8 +377,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  rankHeadStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   rankNameBlock: {
     flex: 1,
+  },
+  rankNameBlockStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+  },
+  statTileStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    width: '100%',
   },
   rankLabel: {
     color: colors.textMuted,
@@ -382,6 +412,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  multiplierStacked: {
+    alignItems: 'flex-start',
+    alignSelf: 'flex-start',
+  },
   multiplierLabel: {
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
@@ -396,19 +430,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  statsStacked: {
+    flexDirection: 'column',
+  },
   rankNext: {
     gap: spacing.xs,
   },
   rankNextRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: spacing.xs,
   },
   rankNextLabel: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',
   },
   rankNextValue: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
@@ -422,8 +463,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
   },
+  restRowStacked: {
+    flexDirection: 'column',
+  },
   restButton: {
     flex: 1,
+  },
+  restButtonStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   feedback: {
     color: colors.primaryDark,
@@ -435,10 +484,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
+  weekToolbarStacked: {
+    flexWrap: 'wrap',
+  },
   weekRange: {
     flex: 1,
     alignItems: 'flex-end',
     gap: 2,
+  },
+  weekRangeStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    width: '100%',
+    alignItems: 'flex-start',
   },
   weekRangeText: {
     color: colors.text,
@@ -447,10 +506,13 @@ const styles = StyleSheet.create({
   },
   weekSummary: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.xs,
   },
   weekSummaryText: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
@@ -464,6 +526,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
   },
+  dayStripStacked: {
+    flexWrap: 'wrap',
+  },
   dayChip: {
     flex: 1,
     alignItems: 'center',
@@ -471,8 +536,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
+    paddingHorizontal: 2,
     paddingVertical: 6,
     gap: 1,
+  },
+  dayChipStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: '31%',
+    minWidth: 88,
   },
   dayChipSelected: {
     backgroundColor: colors.primaryDark,
@@ -509,6 +581,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xs,
   },
+  selectedHeadStacked: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+  },
   selectedDate: {
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
@@ -526,7 +602,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.sm,
-    overflow: 'hidden',
   },
   taskBar: {
     width: 4,
@@ -535,6 +610,7 @@ const styles = StyleSheet.create({
   },
   taskBody: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   taskTitle: {
@@ -565,9 +641,20 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.sm,
   },
+  latestRowStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   latestBody: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
+  },
+  latestBodyStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
+    alignSelf: 'stretch',
   },
   latestTitle: {
     color: colors.text,
@@ -589,9 +676,11 @@ const styles = StyleSheet.create({
   },
   ruleBody: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   editLabel: {
+    flexShrink: 0,
     color: colors.primaryDark,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',

@@ -11,6 +11,7 @@ import {
 import { useMobileAppStore } from '../../stores/appStore';
 import { useNow } from '../../hooks/useNow';
 import { Badge, GameButton, Panel, ProgressBar } from '../../ui';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../../theme/largeText';
 import { colors, typography, radius, shadows, spacing, withAlpha } from '../../theme/tokens';
 
 interface RewardResultPanelProps {
@@ -50,10 +51,17 @@ export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps)
       tone={interrupted ? 'primary' : 'success'}
     >
       <View style={[styles.banner, interrupted ? styles.bannerPaused : null]}>
-        <View pointerEvents="none" style={styles.bannerGlow} />
+        <View pointerEvents="none" style={styles.bannerDecor}>
+          <View style={styles.bannerGlow} />
+        </View>
         <View style={styles.bannerHead}>
           <View style={[styles.bannerIcon, interrupted ? styles.bannerIconPaused : null]}>
-            <Text style={styles.bannerIconText}>{interrupted ? 'Ⅱ' : '✓'}</Text>
+            <Text
+              style={styles.bannerIconText}
+              maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+            >
+              {interrupted ? 'Ⅱ' : '✓'}
+            </Text>
           </View>
           <View style={styles.bannerTitleBlock}>
             <Text style={styles.bannerEyebrow}>
@@ -225,12 +233,16 @@ const styles = StyleSheet.create({
     borderColor: colors.successBorder,
     padding: spacing.md,
     gap: spacing.sm,
-    overflow: 'hidden',
     ...shadows.soft,
   },
   bannerPaused: {
     backgroundColor: colors.primaryPale,
     borderColor: colors.border,
+  },
+  bannerDecor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
   },
   bannerGlow: {
     position: 'absolute',
@@ -249,6 +261,7 @@ const styles = StyleSheet.create({
   bannerIcon: {
     width: 38,
     height: 38,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -263,6 +276,8 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   bannerTitleBlock: {
+    flexShrink: 1,
+    minWidth: 0,
     gap: 0,
   },
   bannerEyebrow: {
@@ -282,6 +297,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   rewardChip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -295,14 +311,17 @@ const styles = StyleSheet.create({
   rewardDot: {
     width: 7,
     height: 7,
+    flexShrink: 0,
     borderRadius: 4,
   },
   rewardLabel: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
   },
   rewardValue: {
+    flexShrink: 0,
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
@@ -327,10 +346,13 @@ const styles = StyleSheet.create({
   },
   restHead: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.xs,
   },
   restTitle: {
+    flexShrink: 1,
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',

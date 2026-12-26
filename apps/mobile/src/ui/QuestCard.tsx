@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TimerMode } from '@tasmate/types';
 import { Badge, type BadgeTone } from './Badge';
 import { GameButton } from './GameButton';
+import { useLargeText } from '../hooks/useLargeText';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 interface QuestCardBadge {
@@ -37,6 +39,7 @@ export function QuestCard({
   onStart,
 }: QuestCardProps) {
   const stopwatch = timerMode === 'stopwatch';
+  const largeText = useLargeText();
   const durationLabel = stopwatch ? '予定時間なし' : `${estimatedMinutes}分`;
   const cardLabel = [
     title,
@@ -51,7 +54,9 @@ export function QuestCard({
   const startLabel = `${title}の${stopwatch ? '計測を開始' : '出撃準備'}`;
   return (
     <View style={[styles.card, { borderColor: withAlpha(categoryColor, 0.24) }]}>
-      <View pointerEvents="none" style={[styles.rail, { backgroundColor: categoryColor }]} />
+      <View pointerEvents="none" style={styles.decor}>
+        <View style={[styles.rail, { backgroundColor: categoryColor }]} />
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={cardLabel}
@@ -60,14 +65,17 @@ export function QuestCard({
       >
         <View style={[styles.gem, { backgroundColor: withAlpha(categoryColor, 0.12) }]}>
           <View style={[styles.gemRing, { borderColor: withAlpha(categoryColor, 0.34) }]}>
-            <Text style={[styles.gemGlyph, { color: categoryColor }]}>◈</Text>
+            <Text
+              style={[styles.gemGlyph, { color: categoryColor }]}
+              maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+            >
+              ◈
+            </Text>
           </View>
         </View>
         <View style={styles.body}>
-          <View style={styles.titleRow}>
-            <Text style={styles.title} numberOfLines={2}>
-              {title}
-            </Text>
+          <View style={[styles.titleRow, largeText ? styles.titleRowStacked : null]}>
+            <Text style={styles.title}>{title}</Text>
             {badges.map((badge) => (
               <Badge key={badge.label} label={badge.label} tone={badge.tone} />
             ))}
@@ -75,24 +83,37 @@ export function QuestCard({
           <Text style={styles.schedule}>{schedule}</Text>
           <View style={styles.chipRow}>
             <View style={styles.metaChip}>
-              <Text style={styles.metaGlyph}>◷</Text>
+              <Text
+                style={styles.metaGlyph}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                ◷
+              </Text>
               <Text style={styles.metaText}>{time}</Text>
             </View>
             <View style={styles.metaChip}>
-              <Text style={styles.metaGlyph}>{stopwatch ? '⏱' : '✦'}</Text>
+              <Text
+                style={styles.metaGlyph}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                {stopwatch ? '⏱' : '✦'}
+              </Text>
               <Text style={styles.metaText}>
                 {stopwatch ? '予定時間なし' : `${estimatedMinutes}分`}
               </Text>
             </View>
             <View style={styles.metaChip}>
-              <Text style={[styles.metaGlyph, { color: categoryColor }]}>◎</Text>
+              <Text
+                style={[styles.metaGlyph, { color: categoryColor }]}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                ◎
+              </Text>
               <Text style={styles.metaText}>{category}</Text>
             </View>
           </View>
           {description !== undefined && description !== '' && (
-            <Text style={styles.description} numberOfLines={2}>
-              {description}
-            </Text>
+            <Text style={styles.description}>{description}</Text>
           )}
         </View>
       </Pressable>
@@ -115,8 +136,12 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderWidth: 1,
     backgroundColor: colors.surface,
-    overflow: 'hidden',
     ...shadows.soft,
+  },
+  decor: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
   },
   rail: {
     position: 'absolute',
@@ -165,6 +190,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.xs,
   },
+  titleRowStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   title: {
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
@@ -184,6 +213,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   metaChip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
@@ -195,11 +225,13 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   metaGlyph: {
+    flexShrink: 0,
     color: colors.primaryDark,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
   },
   metaText: {
+    flexShrink: 1,
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '800',

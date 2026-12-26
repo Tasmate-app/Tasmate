@@ -1,5 +1,6 @@
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { formatElapsed } from '@tasmate/core';
+import { useLargeText } from '../../hooks/useLargeText';
 import { useMobileAppStore } from '../../stores/appStore';
 import { Badge, GameButton, Panel } from '../../ui';
 import { colors, typography, radius, spacing } from '../../theme/tokens';
@@ -12,6 +13,7 @@ export function InterruptedQuestPanel() {
   const resumeInterruptedQuest = useMobileAppStore((s) => s.resumeInterruptedQuest);
   const discardInterruptedQuest = useMobileAppStore((s) => s.discardInterruptedQuest);
   const failQuest = useMobileAppStore((s) => s.failQuest);
+  const largeText = useLargeText();
 
   if (quests.length === 0) return null;
 
@@ -56,8 +58,8 @@ export function InterruptedQuestPanel() {
           const remaining = Math.max(0, estimatedTotal - quest.elapsedSeconds);
           return (
             <View key={quest.id} style={styles.card}>
-              <View style={styles.head}>
-                <Text style={styles.title} numberOfLines={2}>
+              <View style={[styles.head, largeText ? styles.headStacked : null]}>
+                <Text style={[styles.title, largeText ? styles.titleStacked : null]}>
                   {title}
                 </Text>
                 <Badge label="中断中" tone="paused" />
@@ -117,11 +119,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
+  headStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+  },
   title: {
     flex: 1,
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
+  },
+  titleStacked: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   meta: {
     color: colors.textMuted,

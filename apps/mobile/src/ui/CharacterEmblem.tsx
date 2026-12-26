@@ -1,5 +1,6 @@
 import type { CharacterAttribute } from '@tasmate/types';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { attributePalette, colors, radius, shadows, typography, withAlpha } from '../theme/tokens';
 
 interface CharacterEmblemProps {
@@ -46,7 +47,10 @@ export function CharacterEmblem({
           },
         ]}
       >
-        <Text style={[styles.glyph, { color: palette.color }]}>
+        <Text
+          style={[styles.glyph, { color: palette.color }]}
+          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+        >
           {palette.glyph}
         </Text>
       </View>

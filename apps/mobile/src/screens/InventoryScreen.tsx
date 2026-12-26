@@ -18,6 +18,7 @@ import {
   ScreenHeader,
   screenContent,
 } from '../ui';
+import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
 import { colors, typography, radius, shadows, spacing, withAlpha } from '../theme/tokens';
 
 type CategoryFilter = 'all' | ItemCategory;
@@ -116,7 +117,12 @@ export function InventoryScreen() {
                         { backgroundColor: withAlpha(rarityColor, 0.1) },
                       ]}
                     >
-                      <Text style={styles.itemIconText}>{definition.icon}</Text>
+                      <Text
+                        style={styles.itemIconText}
+                        maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+                      >
+                        {definition.icon}
+                      </Text>
                     </View>
                     <View style={styles.itemBody}>
                       <Text style={styles.itemName}>{definition.name}</Text>
@@ -133,9 +139,7 @@ export function InventoryScreen() {
                           </Text>
                         )}
                       </View>
-                      <Text style={styles.itemDesc} numberOfLines={2}>
-                        {definition.description}
-                      </Text>
+                      <Text style={styles.itemDesc}>{definition.description}</Text>
                     </View>
                     <Text style={styles.itemQty}>×{entry.quantity}</Text>
                   </View>
@@ -232,6 +236,7 @@ const styles = StyleSheet.create({
   itemIcon: {
     width: 48,
     height: 48,
+    flexShrink: 0,
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -241,6 +246,7 @@ const styles = StyleSheet.create({
   },
   itemBody: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   itemName: {
@@ -265,6 +271,7 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   itemQty: {
+    flexShrink: 0,
     color: colors.text,
     fontSize: typography.bodySmall.fontSize,
     fontWeight: '900',
