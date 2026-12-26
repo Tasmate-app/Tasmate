@@ -3,7 +3,7 @@
     "name": "Tasmate",
     "slug": "tasmate-mobile",
     "scheme": "tasmate",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -20,7 +20,7 @@
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
       ],
-      "versionCode": 2,
+      "versionCode": 3,
       "predictiveBackGestureEnabled": true
     },
     "web": {
