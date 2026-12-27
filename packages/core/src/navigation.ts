@@ -1,7 +1,7 @@
 import type { MobileNavItemId, MobileNavItemPreference } from '@tasmate/types';
 
 /**
- * モバイル版サイドバーの項目定義。
+ * モバイル版のナビゲーション項目定義。
  * 表示順は AppSettings.navigationItems の順序に従う。
  */
 export const MOBILE_NAV_ITEM_IDS: readonly MobileNavItemId[] = [
@@ -83,6 +83,19 @@ export function visibleNavigationItems(
   items: readonly MobileNavItemPreference[],
 ): MobileNavItemPreference[] {
   return items.filter((item) => item.visible);
+}
+
+/** コンパクト幅の下部ナビに並べる主要項目の上限。5枠目はメニューへ充てる */
+export const PRIMARY_MOBILE_NAV_LIMIT = 4;
+
+/**
+ * 下部ナビへ並べる主要項目。
+ * 表示中の項目を保存順のまま先頭から上限件数まで返す。
+ */
+export function primaryNavigationItems(
+  items: readonly MobileNavItemPreference[],
+): MobileNavItemPreference[] {
+  return visibleNavigationItems(items).slice(0, PRIMARY_MOBILE_NAV_LIMIT);
 }
 
 export function setNavigationItemVisible(
