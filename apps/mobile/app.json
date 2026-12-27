@@ -47,7 +47,8 @@
           "defaultChannel": "task-reminders"
         }
       ],
-      "./plugins/withAndroidReleaseSigning"
+      "./plugins/withAndroidReleaseSigning",
+      "expo-status-bar"
     ],
     "extra": {
       "router": {
