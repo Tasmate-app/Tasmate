@@ -28,7 +28,6 @@ export function PrivacyPolicyScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          eyebrow="PRIVACY"
           title={PRIVACY_POLICY.title}
           subtitle={`最終更新日：${PRIVACY_POLICY.lastUpdated}`}
           right={

@@ -55,10 +55,6 @@ export function HomeScreen() {
     [tasks, currentWeekStart],
   );
   const setupTask = tasks.find((task) => task.id === setupTaskId) ?? null;
-  const completionRate =
-    weekSummary.completionRate === null
-      ? '--'
-      : `${Math.round(weekSummary.completionRate * 100)}%`;
 
   const openNewTask = (date?: string) => setEditor({ date });
   const openEditTask = (task: Task) => setEditor({ task });
@@ -73,27 +69,14 @@ export function HomeScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <ScreenHeader
-            eyebrow="HOME / DAILY QUEST"
             title="ホーム"
-            subtitle="クエストを選んで、集中した時間を報酬と成長につなげよう。"
             right={<StreakPill streak={weeklyProgress.currentStreak} />}
           />
 
           <View style={styles.hero}>
-            <View pointerEvents="none" style={styles.heroDecor}>
-              <View style={styles.heroSky} />
-              <View style={styles.heroSun} />
-              <View style={styles.heroOrb} />
-            </View>
-            <View style={[styles.heroTop, largeText ? styles.heroTopStacked : null]}>
-              <View style={[styles.heroTitleWrap, largeText ? styles.heroTitleWrapStacked : null]}>
-                <Text style={styles.heroTitle}>今日の作戦</Text>
-                <Text style={styles.heroSub}>{formatWeekRange(currentWeekStart)}</Text>
-              </View>
-              <View style={[styles.heroRate, largeText ? styles.heroRateStacked : null]}>
-                <Text style={styles.heroRateLabel}>今週の達成率</Text>
-                <Text style={styles.heroRateValue}>{completionRate}</Text>
-              </View>
+            <View style={styles.heroHead}>
+              <Text style={styles.heroTitle}>今日の作戦</Text>
+              <Text style={styles.heroSub}>{formatWeekRange(currentWeekStart)}</Text>
             </View>
 
             <View style={styles.heroProgress}>
@@ -239,55 +222,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     ...shadows.card,
   },
-  heroDecor: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: radius.xxl,
-    overflow: 'hidden',
-  },
-  heroSky: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    height: 150,
-    backgroundColor: colors.primaryPale,
-  },
-  heroSun: {
-    position: 'absolute',
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    right: -52,
-    top: -70,
-    backgroundColor: withAlpha(colors.gold, 0.16),
-  },
-  heroOrb: {
-    position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    left: -48,
-    bottom: -54,
-    backgroundColor: withAlpha(colors.secondary, 0.1),
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  heroTopStacked: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-  },
-  heroTitleWrap: {
-    flex: 1,
+  heroHead: {
     gap: 1,
-  },
-  heroTitleWrapStacked: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: 'auto',
   },
   heroTitle: {
     color: colors.text,
@@ -298,30 +234,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
-  },
-  heroRate: {
-    alignItems: 'flex-end',
-    backgroundColor: colors.surfaceGlass,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
-  },
-  heroRateStacked: {
-    alignItems: 'flex-start',
-    alignSelf: 'flex-start',
-  },
-  heroRateLabel: {
-    color: colors.textMuted,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '800',
-  },
-  heroRateValue: {
-    color: colors.primaryDark,
-    fontSize: typography.title.fontSize,
-    fontWeight: '900',
-    lineHeight: 30,
   },
   heroProgress: {
     gap: spacing.xs,

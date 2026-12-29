@@ -42,9 +42,8 @@ export function LicensesScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <ScreenHeader
-              eyebrow="SETTINGS / LICENSES"
               title="OSSライセンス"
-              subtitle="Tasmate が使用している直接・間接依存のサードパーティ製ライブラリです。"
+              subtitle="使用しているサードパーティ製ライブラリです。"
               right={
                 <GameButton
                   label="戻る"

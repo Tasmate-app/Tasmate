@@ -31,11 +31,7 @@ export function ShopScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader
-          eyebrow="SHOP / UPGRADE"
-          title="ショップ"
-          subtitle="作業で集めた通貨で施設を強化できます。家具・コスチュームは準備中です。"
-        />
+        <ScreenHeader title="ショップ" />
 
         <View style={styles.stats}>
           <StatTile label="所持通貨" value={`${inventory.currency}`} glyph="◈" tone={colors.primaryDark} />

@@ -400,9 +400,8 @@ export function CategoriesScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
-          eyebrow="CATEGORY / TAXONOMY"
           title="カテゴリー管理"
-          subtitle="作業の分類を整理できます。削除しても過去の履歴は残ります。"
+          subtitle="削除しても過去の履歴は残ります。"
           right={
             <GameButton
               label="戻る"
