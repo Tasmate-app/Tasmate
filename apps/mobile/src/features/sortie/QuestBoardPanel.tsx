@@ -41,11 +41,11 @@ function createBoardView(todayKey: string): BoardView {
   return {
     filter: { kind: 'day', dateKey: todayKey },
     weekStart: weekStartKey(parseDateKey(todayKey)),
-    showRecurring: false,
+    showRecurring: true,
   };
 }
 
-/** 日付ごとに整理したクエストボード。繰り返しは既定で非表示にする */
+/** 日付ごとに整理したクエストボード。繰り返しは既定で表示する */
 export function QuestBoardPanel({
   todayKey,
   onEditTask,

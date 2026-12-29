@@ -12,6 +12,6 @@ export function createQuestBoardView(todayKey: string): QuestBoardView {
   return {
     filter: { kind: 'day', dateKey: todayKey },
     weekStart: weekStartKey(parseDateKey(todayKey)),
-    showRecurring: false,
+    showRecurring: true,
   };
 }
