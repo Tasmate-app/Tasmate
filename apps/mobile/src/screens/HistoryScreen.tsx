@@ -275,12 +275,7 @@ export function HistoryScreen() {
             ]}
           />
         </View>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.8}
-          style={[styles.chartLabel, selected ? styles.chartLabelSelected : null]}
-        >
+        <Text style={[styles.chartLabel, selected ? styles.chartLabelSelected : null]}>
           {formatChartAxisLabel(point.label, granularity)}
         </Text>
       </Pressable>
