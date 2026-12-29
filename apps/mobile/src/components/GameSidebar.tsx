@@ -95,7 +95,7 @@ function SidebarContent({
 
       <View style={styles.sectionRow}>
         <View style={styles.sectionDot} />
-        <Text style={styles.sectionLabel}>メインメニュー</Text>
+        <Text style={styles.sectionLabel}>すべての画面</Text>
       </View>
 
       <ScrollView
@@ -167,7 +167,7 @@ function SidebarContent({
           <Text style={styles.editLabel}>表示を編集</Text>
         </Pressable>
         <Text style={styles.footerNote}>
-          表示する項目と順番は設定から変更できます。
+          下部ナビとメニューの項目は設定から変更できます。
         </Text>
       </View>
     </View>

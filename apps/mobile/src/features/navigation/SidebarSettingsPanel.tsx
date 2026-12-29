@@ -16,7 +16,7 @@ export function SidebarSettingsPanel() {
 
   return (
     <Panel
-      title="サイドバー"
+      title="ナビゲーション"
       eyebrow="NAVIGATION"
       subtitle="表示する項目と並び順を変更できます。ホームは常に表示されます。"
       tone="secondary"
@@ -108,7 +108,7 @@ export function SidebarSettingsPanel() {
         onPress={resetNavigationItems}
       />
       <Text style={styles.note}>
-        非表示にした画面も、アプリ内のリンクからは引き続き開けます。
+        スマートフォン幅では、表示中の先頭4項目が下部ナビに並びます。5項目目以降や非表示にした画面は「メニュー」から開けます。
       </Text>
     </Panel>
   );

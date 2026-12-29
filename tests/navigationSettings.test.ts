@@ -3,9 +3,11 @@ import {
   DEFAULT_NAVIGATION_ITEMS,
   MOBILE_NAV_ITEM_IDS,
   PINNED_MOBILE_NAV_ITEM_ID,
+  PRIMARY_MOBILE_NAV_LIMIT,
   createDefaultNavigationItems,
   moveNavigationItem,
   normalizeNavigationItems,
+  primaryNavigationItems,
   setNavigationItemVisible,
   visibleNavigationItems,
 } from '@tasmate/core';
@@ -87,6 +89,46 @@ describe('モバイルサイドバーの設定ロジック', () => {
       'shop',
       'synthesis',
     ]);
+  });
+
+  it('下部ナビには表示中の項目を保存順で最大4件だけ並べる', () => {
+    expect(PRIMARY_MOBILE_NAV_LIMIT).toBe(4);
+    expect(primaryNavigationItems(createDefaultNavigationItems()).map((item) => item.id)).toEqual([
+      'home',
+      'history',
+      'plan',
+      'base',
+    ]);
+
+    const reordered = normalizeNavigationItems([
+      { id: 'character', visible: true },
+      { id: 'home', visible: true },
+      { id: 'history', visible: false },
+      { id: 'plan', visible: true },
+      { id: 'base', visible: true },
+      { id: 'inventory', visible: true },
+    ]);
+    expect(primaryNavigationItems(reordered).map((item) => item.id)).toEqual([
+      'character',
+      'home',
+      'plan',
+      'base',
+    ]);
+  });
+
+  it('表示項目が4件未満なら表示中の全項目を下部ナビに並べる', () => {
+    const sparse = normalizeNavigationItems([
+      { id: 'home', visible: true },
+      { id: 'history', visible: false },
+      { id: 'plan', visible: false },
+      { id: 'base', visible: true },
+      { id: 'character', visible: false },
+      { id: 'facilities', visible: false },
+      { id: 'inventory', visible: false },
+      { id: 'shop', visible: false },
+      { id: 'synthesis', visible: false },
+    ]);
+    expect(primaryNavigationItems(sparse).map((item) => item.id)).toEqual(['home', 'base']);
   });
 
   it('上下に並べ替え、端では順序を変えない', () => {

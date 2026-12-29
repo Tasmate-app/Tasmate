@@ -20,13 +20,7 @@ import {
   spacing,
 } from '../theme/tokens';
 
-export function GameHUD({
-  onOpenNavigation,
-  docked = false,
-}: {
-  onOpenNavigation?: () => void;
-  docked?: boolean;
-}) {
+export function GameHUD({ docked = false }: { docked?: boolean }) {
   const router = useRouter();
   const inventory = useMobileAppStore((s) => s.inventory);
   const activeSession = useMobileAppStore((s) => s.activeSession);
@@ -90,26 +84,6 @@ export function GameHUD({
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <View style={styles.bar}>
         <View style={styles.mainRow}>
-          {!docked && onOpenNavigation !== undefined && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="メニューを開く"
-              hitSlop={8}
-              android_ripple={{ color: colors.primarySoft, borderless: true }}
-              onPress={onOpenNavigation}
-              style={({ pressed }) => [
-                styles.menuButton,
-                pressed ? styles.pressed : null,
-              ]}
-            >
-              <Text
-                style={styles.menuGlyph}
-                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
-              >
-                ☰
-              </Text>
-            </Pressable>
-          )}
           {!docked && (
             <Image
               source={brandIcon}
@@ -230,23 +204,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
     borderColor: colors.borderStrong,
-  },
-  menuButton: {
-    width: control.minTouch,
-    height: control.minTouch,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-  },
-  menuGlyph: {
-    color: colors.primaryDark,
-    fontSize: typography.heading.fontSize,
-    fontWeight: fontWeight.bold,
-    lineHeight: 22,
-    includeFontPadding: false,
   },
   pressed: {
     opacity: 0.7,
