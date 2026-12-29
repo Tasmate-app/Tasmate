@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { HistoryEntry, HistoryGranularity, Task } from '@tasmate/types';
 import {
@@ -48,6 +48,12 @@ const GRANULARITY_OPTIONS: GranularityOption[] = [
   { value: 'month', label: '月', count: 6, rangeLabel: '直近6か月' },
   { value: 'year', label: '年', count: 5, rangeLabel: '直近5年' },
 ];
+
+function formatChartAxisLabel(label: string, granularity: HistoryGranularity): string {
+  if (granularity === 'week') return label.replace(/週$/, '');
+  if (granularity === 'year') return label.replace(/年$/, '');
+  return label;
+}
 
 function formatEntryDate(iso: string): string {
   const date = new Date(iso);
@@ -144,6 +150,7 @@ export function HistoryScreen() {
   const largeText = useLargeText();
 
   const [granularity, setGranularity] = useState<HistoryGranularity>('day');
+  const [selectedChartKey, setSelectedChartKey] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [subCategoryFilter, setSubCategoryFilter] = useState('');
   const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()));
@@ -187,6 +194,8 @@ export function HistoryScreen() {
     [filteredEntries, granularity, todayKey, seriesOption.count],
   );
   const maxSeriesSeconds = Math.max(1, ...series.map((point) => point.seconds));
+  const selectedChartPoint =
+    series.find((point) => point.key === selectedChartKey) ?? series[series.length - 1];
   const historyWindow = useMemo(
     () => getHistoryWindow(granularity, todayKey, seriesOption.count),
     [granularity, todayKey, seriesOption.count],
@@ -235,26 +244,43 @@ export function HistoryScreen() {
         task.status === 'completed',
     );
 
-  const chartColumns = series.map((point) => (
-    <View
-      key={point.key}
-      style={[styles.chartColumn, largeText ? styles.chartColumnLarge : null]}
-    >
-      <View style={styles.chartTrack}>
-        <View
-          style={[
-            styles.chartBar,
-            point.seconds === 0 ? styles.chartBarEmpty : null,
-            {
-              height: `${Math.max(2, (point.seconds / maxSeriesSeconds) * 100)}%`,
-            },
-          ]}
-        />
-      </View>
-      <Text style={styles.chartLabel}>{point.label}</Text>
-      <Text style={styles.chartValue}>{formatWorkDuration(point.seconds)}</Text>
-    </View>
-  ));
+  const chartColumns = series.map((point) => {
+    const selected = point.key === selectedChartPoint?.key;
+    return (
+      <Pressable
+        key={point.key}
+        accessibilityRole="button"
+        accessibilityState={{ selected }}
+        accessibilityLabel={`${point.label} ${formatWorkDuration(point.seconds)}`}
+        accessibilityHint="タップして期間の作業時間を表示"
+        onPress={() => setSelectedChartKey(point.key)}
+        style={({ pressed }) => [
+          styles.chartColumn,
+          largeText ? styles.chartColumnLarge : null,
+          pressed ? styles.chartColumnPressed : null,
+        ]}
+      >
+        <View style={styles.chartTrack}>
+          <View
+            style={[
+              styles.chartBar,
+              point.seconds === 0
+                ? styles.chartBarEmpty
+                : selected
+                  ? styles.chartBarSelected
+                  : null,
+              {
+                height: `${Math.max(2, (point.seconds / maxSeriesSeconds) * 100)}%`,
+              },
+            ]}
+          />
+        </View>
+        <Text style={[styles.chartLabel, selected ? styles.chartLabelSelected : null]}>
+          {formatChartAxisLabel(point.label, granularity)}
+        </Text>
+      </Pressable>
+    );
+  });
 
   return (
     <ScreenBackground>
@@ -309,8 +335,19 @@ export function HistoryScreen() {
           <SegmentedControl
             options={GRANULARITY_OPTIONS}
             value={granularity}
-            onChange={(value) => setGranularity(value as HistoryGranularity)}
+            onChange={(value) => {
+              setGranularity(value as HistoryGranularity);
+              setSelectedChartKey(null);
+            }}
           />
+          {selectedChartPoint !== undefined && (
+            <View style={styles.chartReadout} accessibilityLiveRegion="polite">
+              <Text style={styles.chartReadoutLabel}>{selectedChartPoint.label}</Text>
+              <Text style={styles.chartReadoutValue}>
+                {formatWorkDuration(selectedChartPoint.seconds)}
+              </Text>
+            </View>
+          )}
           {largeText ? (
             <ScrollView
               horizontal
@@ -514,20 +551,46 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     flexBasis: 'auto',
   },
+  chartReadout: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+  },
+  chartReadoutLabel: {
+    flexShrink: 1,
+    color: colors.textMuted,
+    fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
+    fontWeight: '800',
+    includeFontPadding: false,
+  },
+  chartReadoutValue: {
+    flexShrink: 1,
+    color: colors.primaryDark,
+    fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
+    fontWeight: '900',
+    includeFontPadding: false,
+    fontVariant: ['tabular-nums'],
+  },
   chart: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
     gap: 4,
-    minHeight: 150,
-    marginTop: spacing.sm,
   },
   chartScroll: {
     gap: 8,
-    paddingTop: spacing.sm,
     paddingBottom: spacing.xs,
   },
   chartColumn: {
     flex: 1,
+    minWidth: 0,
     alignItems: 'center',
     gap: 3,
   },
@@ -536,6 +599,9 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     flexBasis: 'auto',
     width: 112,
+  },
+  chartColumnPressed: {
+    opacity: 0.78,
   },
   chartTrack: {
     width: '100%',
@@ -554,15 +620,22 @@ const styles = StyleSheet.create({
   chartBarEmpty: {
     backgroundColor: colors.border,
   },
+  chartBarSelected: {
+    backgroundColor: colors.primaryDark,
+  },
   chartLabel: {
+    width: '100%',
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
     fontWeight: '700',
+    includeFontPadding: false,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
-  chartValue: {
-    color: colors.textSubtle,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '700',
+  chartLabelSelected: {
+    color: colors.primaryDark,
+    fontWeight: '900',
   },
   breakdown: {
     gap: spacing.md,
