@@ -101,9 +101,12 @@ const styles = StyleSheet.create({
   label: {
     flexShrink: 1,
     textAlign: 'center',
+    textAlignVertical: 'center',
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
     fontWeight: '800',
+    includeFontPadding: false,
   },
   labelSelected: {
     color: colors.primaryDark,
@@ -111,9 +114,12 @@ const styles = StyleSheet.create({
   meta: {
     flexShrink: 1,
     textAlign: 'center',
+    textAlignVertical: 'center',
     color: colors.textSubtle,
     fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
     fontWeight: '800',
+    includeFontPadding: false,
   },
   metaSelected: {
     color: colors.primaryDark,
