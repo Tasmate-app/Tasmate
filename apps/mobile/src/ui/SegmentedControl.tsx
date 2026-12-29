@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
     minWidth: 44,
     minHeight: 44,
     alignItems: 'center',
+    alignContent: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     flexWrap: 'wrap',
