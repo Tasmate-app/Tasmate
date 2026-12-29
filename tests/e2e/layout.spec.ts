@@ -33,7 +33,7 @@ test('クエストボードで日付タブと日程未定を切り替えられ�
   const dayTabs = page.getByRole('tablist', { name: '日付を選択' });
   await expect(dayTabs).toBeVisible();
   await expect(dayTabs.getByRole('tab')).toHaveCount(7);
-  await expect(page.getByRole('checkbox', { name: '繰り返しを表示' })).not.toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '繰り返しを表示' })).toBeChecked();
 
   await page.getByRole('button', { name: /^日程未定/ }).click();
   await expect(page.getByText('日程未定のクエストはありません。')).toBeVisible();
