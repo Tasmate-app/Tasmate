@@ -96,9 +96,7 @@ export function CharacterScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          eyebrow="CHARACTER / ROSTER"
           title="キャラクター"
-          subtitle="仲間を選んで能力を確認。作業で得た経験値と通貨で育成できます。"
           right={
             <View style={styles.rosterChip}>
               <Text style={styles.rosterValue}>{characters.length}</Text>

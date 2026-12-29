@@ -66,9 +66,7 @@ export function InventoryScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          eyebrow="INVENTORY / ITEMS"
           title="かばん"
-          subtitle="タスク報酬で獲得した結晶・素材を全キャラクター共通で管理します。"
           right={
             <View style={styles.countChip}>
               <Text style={styles.countValue}>{ownedKinds}</Text>

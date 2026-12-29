@@ -106,29 +106,7 @@ export function BaseScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader
-          eyebrow="BASE / SHARE HOUSE"
-          title="拠点"
-          subtitle="3Dシェアハウスを拠点に、仲間と施設の様子を見てみよう。"
-          right={
-            <View style={styles.baseChip}>
-              <View style={styles.baseChipIcon}>
-                <Text
-                  style={styles.baseChipGlyph}
-                  maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
-                >
-                  ⌂
-                </Text>
-              </View>
-              <View style={styles.baseChipText}>
-                <Text style={styles.baseChipValue}>
-                  {activeFacilities}/{facilities.length}
-                </Text>
-                <Text style={styles.baseChipLabel}>施設稼働</Text>
-              </View>
-            </View>
-          }
-        />
+        <ScreenHeader title="拠点" />
 
         <View style={[styles.roomFrame, { height: canvasHeight }]}>
           <View style={styles.roomScene}>
@@ -149,18 +127,11 @@ export function BaseScreen() {
               onClearSelection={clearSelection}
             />
           </View>
-          <View pointerEvents="none" style={styles.roomTop}>
-            <View style={styles.roomTitleOverlay}>
-              <Text style={styles.roomEyebrow}>SHARE HOUSE / HOME</Text>
-              <Text style={styles.roomTitle}>みんなの拠点</Text>
-            </View>
-          </View>
           <View pointerEvents="none" style={styles.roomHint}>
             <Text style={styles.roomHintText}>
               ドラッグで視点回転・ピンチでズーム / 机：コイン工房 / 棚：星屑ハウス / 住人をタップ
             </Text>
           </View>
-          <View pointerEvents="none" style={styles.roomShine} />
         </View>
 
         <View style={[styles.quickRow, largeText ? styles.quickRowStacked : null]}>
@@ -561,48 +532,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   content: screenContent,
-  baseChip: {
-    maxWidth: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.secondarySoft,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: '#a9e6dc',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    ...shadows.soft,
-  },
-  baseChipIcon: {
-    width: 24,
-    height: 24,
-    flexShrink: 0,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.secondary,
-  },
-  baseChipText: {
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  baseChipGlyph: {
-    color: colors.white,
-    fontSize: typography.bodySmall.fontSize,
-    fontWeight: '900',
-  },
-  baseChipValue: {
-    color: '#0b7f70',
-    fontSize: typography.bodySmall.fontSize,
-    fontWeight: '900',
-    lineHeight: 16,
-  },
-  baseChipLabel: {
-    color: '#0b7f70',
-    fontSize: typography.caption.fontSize,
-    fontWeight: '800',
-  },
   roomFrame: {
     borderRadius: radius.xxl,
     backgroundColor: '#e7f6ff',
@@ -614,35 +543,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     borderRadius: radius.xxl,
     overflow: 'hidden',
-  },
-  roomTop: {
-    position: 'absolute',
-    left: spacing.sm,
-    right: spacing.sm,
-    top: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  roomTitleOverlay: {
-    backgroundColor: colors.surfaceGlassStrong,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    ...shadows.soft,
-  },
-  roomEyebrow: {
-    color: colors.primaryDark,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '900',
-    letterSpacing: 1.3,
-  },
-  roomTitle: {
-    color: colors.text,
-    fontSize: typography.bodySmall.fontSize,
-    fontWeight: '900',
   },
   roomHint: {
     position: 'absolute',
@@ -661,14 +561,6 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     fontWeight: '700',
     textAlign: 'center',
-  },
-  roomShine: {
-    position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
-    top: spacing.sm,
-    height: 1,
-    backgroundColor: colors.highlight,
   },
   quickRow: {
     flexDirection: 'row',

@@ -264,9 +264,8 @@ export function HistoryScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          eyebrow="HISTORY / WORK LOG"
           title="履歴"
-          subtitle="実際に作業した時間を集計します。一時停止中は含みません。"
+          subtitle="一時停止中は含みません。"
           right={
             <GameButton
               label="分類管理"

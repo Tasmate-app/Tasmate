@@ -18,7 +18,6 @@ interface ModalSheetProps {
   visible: boolean;
   title: string;
   subtitle?: string;
-  eyebrow?: string;
   onClose: () => void;
   children: ReactNode;
 }
@@ -27,7 +26,6 @@ export function ModalSheet({
   visible,
   title,
   subtitle,
-  eyebrow = 'COMMAND',
   onClose,
   children,
 }: ModalSheetProps) {
@@ -61,10 +59,6 @@ export function ModalSheet({
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={styles.headerText}>
-              <View style={styles.eyebrowRow}>
-                <View style={styles.eyebrowDot} />
-                <Text style={styles.eyebrow}>{eyebrow}</Text>
-              </View>
               <Text style={styles.title}>{title}</Text>
               {subtitle !== undefined && <Text style={styles.subtitle}>{subtitle}</Text>}
             </View>
@@ -154,25 +148,6 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexShrink: 1,
-  },
-  eyebrowRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
-  },
-  eyebrowDot: {
-    width: 14,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.primary,
-  },
-  eyebrow: {
-    color: colors.primaryDark,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '900',
-    letterSpacing: 1.5,
   },
   title: {
     color: colors.text,

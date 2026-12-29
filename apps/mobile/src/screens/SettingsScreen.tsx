@@ -123,9 +123,8 @@ export function SettingsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <ScreenHeader
-          eyebrow="SETTINGS / DATA"
           title="設定"
-          subtitle="通知・サイドバーの表示・バックアップ・アプリ情報を管理します。データはこの端末内に保存されます。"
+          subtitle="データはこの端末内に保存されます。"
           right={
             <GameButton
               label="戻る"

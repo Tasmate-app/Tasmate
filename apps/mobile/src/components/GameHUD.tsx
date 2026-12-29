@@ -2,7 +2,6 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
-  MATERIAL_NAMES,
   formatElapsed,
   remainingRestSeconds,
   sessionTotalElapsedSeconds,
@@ -18,16 +17,8 @@ import {
   fontWeight,
   radius,
   resourcePalette,
-  shadows,
   spacing,
-  withAlpha,
 } from '../theme/tokens';
-
-const MATERIAL_META = {
-  shard_sun: resourcePalette.shard_sun,
-  shard_moon: resourcePalette.shard_moon,
-  shard_star: resourcePalette.shard_star,
-} as const;
 
 export function GameHUD({
   onOpenNavigation,
@@ -38,7 +29,6 @@ export function GameHUD({
 }) {
   const router = useRouter();
   const inventory = useMobileAppStore((s) => s.inventory);
-  const itemInventory = useMobileAppStore((s) => s.itemInventory);
   const activeSession = useMobileAppStore((s) => s.activeSession);
   const restSession = useMobileAppStore((s) => s.restSession);
   const tasks = useMobileAppStore((s) => s.tasks);
@@ -57,7 +47,7 @@ export function GameHUD({
       hitSlop={8}
       android_ripple={{ color: colors.primarySoft, borderless: true }}
       onPress={() => router.push('/settings')}
-      style={({ pressed }) => [styles.settingsButton, pressed ? styles.settingsButtonPressed : null]}
+      style={({ pressed }) => [styles.settingsButton, pressed ? styles.pressed : null]}
     >
       <Text
         style={styles.settingsGlyph}
@@ -68,91 +58,70 @@ export function GameHUD({
     </Pressable>
   );
 
-  const resourceChips = (
-    <>
-      <ResourceChip
-        glyph={resourcePalette.currency.glyph}
-        value={inventory.currency}
-        color={resourcePalette.currency.color}
-        label={resourcePalette.currency.label}
-        highlight
-      />
-      <ResourceChip
-        glyph={resourcePalette.stardust.glyph}
-        value={itemInventory['stardust'] ?? 0}
-        color={resourcePalette.stardust.color}
-        label={resourcePalette.stardust.label}
-      />
-      <ResourceChip
-        glyph={MATERIAL_META.shard_sun.glyph}
-        value={inventory.materials.shard_sun}
-        color={MATERIAL_META.shard_sun.color}
-        label={MATERIAL_NAMES.shard_sun ?? '太陽のかけら'}
-      />
-      <ResourceChip
-        glyph={MATERIAL_META.shard_moon.glyph}
-        value={inventory.materials.shard_moon}
-        color={MATERIAL_META.shard_moon.color}
-        label={MATERIAL_NAMES.shard_moon ?? '月のかけら'}
-      />
-      <ResourceChip
-        glyph={MATERIAL_META.shard_star.glyph}
-        value={inventory.materials.shard_star}
-        color={MATERIAL_META.shard_star.color}
-        label={MATERIAL_NAMES.shard_star ?? '星のかけら'}
-      />
-    </>
+  const currencyButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`通貨 ${inventory.currency}`}
+      accessibilityHint="かばんを開いて星屑やかけらを確認します"
+      hitSlop={4}
+      android_ripple={{ color: colors.primarySoft, borderless: true }}
+      onPress={() => router.push('/inventory')}
+      style={({ pressed }) => [styles.currencyChip, pressed ? styles.pressed : null]}
+    >
+      <View style={styles.currencyGlyphBox}>
+        <Text
+          style={styles.currencyGlyph}
+          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+        >
+          {resourcePalette.currency.glyph}
+        </Text>
+      </View>
+      <Text style={styles.currencyValue}>{inventory.currency}</Text>
+      <Text
+        style={styles.currencyChevron}
+        maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+      >
+        ›
+      </Text>
+    </Pressable>
   );
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <View style={styles.bar}>
-        {docked ? (
-          <View style={styles.mainRow}>
-            <View style={styles.resourcesDocked}>{resourceChips}</View>
-            {settingsButton}
-          </View>
-        ) : (
-          <>
-            <View style={styles.mainRow}>
-              {onOpenNavigation !== undefined && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="メニューを開く"
-                  hitSlop={8}
-                  android_ripple={{ color: colors.primarySoft, borderless: true }}
-                  onPress={onOpenNavigation}
-                  style={({ pressed }) => [
-                    styles.menuButton,
-                    pressed ? styles.settingsButtonPressed : null,
-                  ]}
-                >
-                  <Text
-                    style={styles.menuGlyph}
-                    maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
-                  >
-                    ☰
-                  </Text>
-                </Pressable>
-              )}
-              <View style={styles.brand}>
-                <Image
-                  source={brandIcon}
-                  style={styles.brandMark}
-                  resizeMode="cover"
-                  accessibilityIgnoresInvertColors
-                />
-                <View style={styles.brandText}>
-                  <Text style={styles.brandWord}>Tasmate</Text>
-                  <Text style={styles.brandSub}>STUDY QUEST</Text>
-                </View>
-              </View>
-              {settingsButton}
-            </View>
-
-            <View style={styles.resources}>{resourceChips}</View>
-          </>
-        )}
+        <View style={styles.mainRow}>
+          {!docked && onOpenNavigation !== undefined && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="メニューを開く"
+              hitSlop={8}
+              android_ripple={{ color: colors.primarySoft, borderless: true }}
+              onPress={onOpenNavigation}
+              style={({ pressed }) => [
+                styles.menuButton,
+                pressed ? styles.pressed : null,
+              ]}
+            >
+              <Text
+                style={styles.menuGlyph}
+                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+              >
+                ☰
+              </Text>
+            </Pressable>
+          )}
+          {!docked && (
+            <Image
+              source={brandIcon}
+              style={styles.brandMark}
+              resizeMode="cover"
+              accessibilityIgnoresInvertColors
+              accessibilityLabel="Tasmate"
+            />
+          )}
+          {currencyButton}
+          {settingsButton}
+        </View>
 
         {(isWorking || isResting) && (
           <View style={styles.sessionRow}>
@@ -183,45 +152,8 @@ export function GameHUD({
             )}
           </View>
         )}
-        <View pointerEvents="none" style={styles.edgeShine} />
       </View>
     </SafeAreaView>
-  );
-}
-
-function ResourceChip({
-  glyph,
-  value,
-  color,
-  label,
-  highlight = false,
-}: {
-  glyph: string;
-  value: number;
-  color: string;
-  label: string;
-  highlight?: boolean;
-}) {
-  return (
-    <View
-      accessible
-      accessibilityLabel={`${label} ${value}`}
-      style={[
-        styles.resource,
-        highlight ? styles.resourceHighlight : null,
-        highlight ? { borderColor: withAlpha(colors.gold, 0.55) } : null,
-      ]}
-    >
-      <View style={[styles.resourceGlyphBox, { backgroundColor: withAlpha(color, 0.14) }]}>
-        <Text
-          style={[styles.resourceGlyph, { color }]}
-          maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
-        >
-          {glyph}
-        </Text>
-      </View>
-      <Text style={styles.resourceValue}>{value}</Text>
-    </View>
   );
 }
 
@@ -231,15 +163,12 @@ const styles = StyleSheet.create({
   },
   bar: {
     backgroundColor: colors.surfaceGlassStrong,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
     borderBottomWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
     paddingBottom: spacing.tight,
     gap: spacing.xs,
-    ...shadows.card,
   },
   mainRow: {
     flexDirection: 'row',
@@ -247,16 +176,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: control.minTouch,
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.tight,
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  brandText: {
-    flexShrink: 1,
   },
   brandMark: {
     width: 32,
@@ -266,18 +185,40 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     overflow: 'hidden',
   },
-  brandWord: {
-    color: colors.text,
+  currencyChip: {
+    minHeight: control.minTouch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    backgroundColor: colors.goldSoft,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+    paddingHorizontal: spacing.snug,
+  },
+  currencyGlyphBox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.gold,
+  },
+  currencyGlyph: {
+    color: colors.goldInk,
+    fontSize: typography.caption.fontSize,
+    fontWeight: fontWeight.black,
+  },
+  currencyValue: {
+    color: colors.goldInk,
+    fontSize: typography.bodySmall.fontSize,
+    fontWeight: fontWeight.black,
+    fontVariant: ['tabular-nums'],
+  },
+  currencyChevron: {
+    color: colors.goldInk,
     fontSize: typography.bodySmall.fontSize,
     fontWeight: fontWeight.bold,
-    letterSpacing: 0.2,
-    lineHeight: 16,
-  },
-  brandSub: {
-    color: colors.primaryDark,
-    fontSize: typography.caption.fontSize,
-    fontWeight: fontWeight.bold,
-    letterSpacing: 1.4,
   },
   settingsButton: {
     marginLeft: 'auto',
@@ -307,7 +248,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     includeFontPadding: false,
   },
-  settingsButtonPressed: {
+  pressed: {
     opacity: 0.7,
   },
   settingsGlyph: {
@@ -316,52 +257,6 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.bold,
     lineHeight: 22,
     includeFontPadding: false,
-  },
-  resources: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.xs,
-    width: '100%',
-  },
-  resourcesDocked: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  resource: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xxs,
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingLeft: spacing.xs,
-    paddingRight: spacing.tight,
-    paddingVertical: spacing.xxs,
-  },
-  resourceHighlight: {
-    backgroundColor: colors.goldSoft,
-  },
-  resourceGlyphBox: {
-    width: 18,
-    height: 18,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resourceGlyph: {
-    fontSize: typography.caption.fontSize,
-    fontWeight: '900',
-  },
-  resourceValue: {
-    color: colors.text,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '900',
-    fontVariant: ['tabular-nums'],
   },
   sessionRow: {
     flexDirection: 'row',
@@ -385,26 +280,18 @@ const styles = StyleSheet.create({
   sessionLabel: {
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
-    fontWeight: '800',
+    fontWeight: fontWeight.bold,
   },
   sessionValue: {
     color: colors.text,
     fontSize: typography.caption.fontSize,
-    fontWeight: '900',
+    fontWeight: fontWeight.black,
     fontVariant: ['tabular-nums'],
   },
   activeTask: {
     flexShrink: 1,
     color: colors.textSubtle,
     fontSize: typography.caption.fontSize,
-    fontWeight: '700',
-  },
-  edgeShine: {
-    position: 'absolute',
-    left: spacing.lg,
-    right: spacing.lg,
-    bottom: 0,
-    height: 1,
-    backgroundColor: colors.highlight,
+    fontWeight: fontWeight.bold,
   },
 });

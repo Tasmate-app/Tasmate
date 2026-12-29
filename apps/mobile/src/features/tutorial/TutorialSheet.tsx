@@ -40,8 +40,7 @@ export function TutorialSheet({ visible, onClose }: TutorialSheetProps) {
     <ModalSheet
       visible={visible}
       title={step.title}
-      subtitle={`STEP ${stepIndex + 1} / ${TUTORIAL_STEPS.length} · ${step.eyebrow}`}
-      eyebrow="TUTORIAL"
+      subtitle={`ステップ ${stepIndex + 1} / ${TUTORIAL_STEPS.length}`}
       onClose={() => onCloseRef.current()}
     >
       <View style={styles.hero}>

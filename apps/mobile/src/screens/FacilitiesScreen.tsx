@@ -51,11 +51,7 @@ export function FacilitiesScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader
-          eyebrow="FACILITIES / PRODUCTION"
-          title="施設"
-          subtitle="施設の生産状況を確認し、通貨で強化したり稼働を切り替えたりできます。"
-        />
+        <ScreenHeader title="施設" />
 
         <View style={styles.stats}>
           <StatTile label="稼働中" value={`${activeFacilities}`} glyph="⌂" tone={colors.secondary} />

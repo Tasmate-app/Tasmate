@@ -24,11 +24,7 @@ export function PlanScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          <ScreenHeader
-            eyebrow="PLAN / WEEKLY SCHEDULE"
-            title="計画"
-            subtitle="1週間の予定・継続状況・繰り返し予定をまとめて確認できます。"
-          />
+          <ScreenHeader title="計画" />
           <WeeklyPlannerSection
             onEditTask={(task) => setEditor({ task })}
             onCreateTask={(date) => setEditor({ date })}

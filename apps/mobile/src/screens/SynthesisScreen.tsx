@@ -130,22 +130,7 @@ export function SynthesisScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenHeader
-          eyebrow="SYNTHESIS / CRYSTALS"
-          title="合成"
-          subtitle="集めたかけらと硬貨から、上限解放に使う結晶を作れます。"
-          right={
-            <View style={styles.coinChip}>
-              <Text
-                style={styles.coinIcon}
-                maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
-              >
-                🪙
-              </Text>
-              <Text style={styles.coinValue}>{itemInventory['coin'] ?? 0}</Text>
-            </View>
-          }
-        />
+        <ScreenHeader title="合成" />
 
         <Panel title="かけら" eyebrow="MATERIALS" tone="primary">
           <View style={styles.materialRow}>
@@ -373,27 +358,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   content: screenContent,
-  coinChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.goldSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    ...shadows.soft,
-  },
-  coinIcon: {
-    fontSize: typography.caption.fontSize,
-  },
-  coinValue: {
-    color: colors.text,
-    fontSize: typography.bodySmall.fontSize,
-    fontWeight: '900',
-    fontVariant: ['tabular-nums'],
-  },
   materialRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
