@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Tabs } from 'expo-router/js-tabs';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GameBottomNav } from '../../src/components/GameBottomNav';
 import { GameHUD } from '../../src/components/GameHUD';
 import { GameSidebar } from '../../src/components/GameSidebar';
 import { StorageErrorBanner } from '../../src/components/StorageErrorBanner';
@@ -33,12 +34,9 @@ export default function TabsLayout() {
           },
         ]}
       >
-        <GameHUD
-          docked={docked}
-          onOpenNavigation={docked ? undefined : () => setSidebarOpen(true)}
-        />
+        <GameHUD docked={docked} />
         {storageError !== null && <StorageErrorBanner message={storageError} />}
-        <SafeAreaView edges={['bottom']} style={styles.tabs}>
+        <View style={styles.tabs}>
           <Tabs
             tabBar={() => null}
             screenOptions={{
@@ -56,7 +54,8 @@ export default function TabsLayout() {
             <Tabs.Screen name="shop" options={{ title: 'ショップ' }} />
             <Tabs.Screen name="synthesis" options={{ title: '合成' }} />
           </Tabs>
-        </SafeAreaView>
+        </View>
+        {!docked && <GameBottomNav onOpenMenu={() => setSidebarOpen(true)} />}
       </View>
       {!docked && (
         <GameSidebar
