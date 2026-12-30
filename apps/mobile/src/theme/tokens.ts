@@ -6,6 +6,7 @@ export {
   categoryPalette,
   colors,
   control,
+  easing,
   elevation,
   fontWeight,
   gradients,

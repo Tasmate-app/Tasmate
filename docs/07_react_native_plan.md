@@ -470,7 +470,8 @@ Web / Native とも次の9タブで統一する。
 - Nativeは`apps/mobile/src/hooks/useReducedMotion.ts`で`AccessibilityInfo`のReduce Motion設定を取得し、`reduceMotionChanged`を購読してアプリ起動中の変更にも反映する。
 - Reduce Motion有効時、`ModalSheet`はスライドせず即時表示し、`GameSidebar`のドロワーはduration 0で即時開閉する。
 - 押下フィードバックは`GameButton`・`GameSidebar`・`ChipGroup`・`CharacterScreen`・`BaseScreen`で拡縮を止め、opacityのみを残す。Reduce Motion無効時は既存のスライドと押下スケールを維持する。
-- Webは既存の`prefers-reduced-motion`対応（`src/styles/global.css`）を維持する。
+- Webは`prefers-reduced-motion`対応（`src/styles/global.css`）を維持し、ドロワーと背景、進捗バー、ショップ・休憩・トースト・カードの遷移とアニメーションを停止する。状態色・可視性は即時に切り替わり、意味のあるフィードバックは残る。
+- 到着のイージングは`@tasmate/design-tokens`の`easing.smooth` / `easing.pop`を正とする。`easing.pop`は`cubic-bezier(0.22, 1, 0.36, 1)`で、オーバーシュートするバウンド曲線は使わない。WebはCSS変数`--ease-smooth` / `--ease-pop`として適用する。
 
 ## 16. Android 予測戻るジェスチャー（2026-12-25）
 
@@ -500,3 +501,8 @@ Web / Native とも次の9タブで統一する。
 - `ScreenHeader` は英語の装飾アイブロウと ✦ バッジを廃止し、日本語の見出しと必要な補足だけを表示する。`ModalSheet` の既定アイブロウ `COMMAND` も削除した。
 - ホームのヒーローは装飾背景（空・太陽・球）と重複していた「今週の達成率」カードを削除し、「今日の作戦」・週範囲・既存の「今週の進捗」バー・2つの導線に圧縮した。主要 CTA の優先順位とパネル順序の見直しは `$impeccable layout` の範囲として残す。
 - 拠点画面のヘッダー右の「施設稼働」チップと 3D ルーム上の重複タイトル、合成画面のヘッダー硬貨チップを削除した。拠点の稼働施設数は既存のクイック統計、硬貨は HUD とレシピ内の所持表示で確認できる。
+
+## 20. Native 3D拠点のReduce Motion対応（2026-12-30）
+
+- `apps/mobile/src/game3d/RoomScene.tsx`は`useReducedMotion`を参照し、Reduce Motion有効時は`Desk`・`Shelf`の発光脈動、`LoadingCube`の回転と浮遊、`LunaCharacter`の揺れ・選択スケール補間・選択リングの点滅を停止する。選択状態と発光の基準値はそのまま維持する。
+- Reduce Motion無効時は従来の3D演出を維持する。実機AndroidのReduce Motion ON/OFFで、ドロワー・モーダルの即時切替、押下フィードバックのopacityのみ、3D拠点の静止を確認する。

@@ -4,6 +4,7 @@ import { useIsFocused } from 'expo-router';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import lunaAsset from '../../assets/luna.glb';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { TouchCameraControls } from './TouchCameraControls';
 
 if (typeof navigator !== 'undefined' && typeof navigator.userAgent !== 'string') {
@@ -71,6 +72,7 @@ export function RoomScene({
   onClearSelection,
 }: RoomSceneProps) {
   const isFocused = useIsFocused();
+  const reduceMotion = useReducedMotion();
   const hasLuna = characters.some((character) => character.definitionId === 'c-luna');
   const otherCharacters = characters.filter(
     (character) => character.definitionId !== 'c-luna',
@@ -96,10 +98,12 @@ export function RoomScene({
       <Bed />
       <Desk
         selected={selectedFacilityId === 'f-coin'}
+        reduceMotion={reduceMotion}
         onSelect={() => onSelectFacility('f-coin')}
       />
       <Shelf
         selected={selectedFacilityId === 'f-star'}
+        reduceMotion={reduceMotion}
         onSelect={() => onSelectFacility('f-star')}
       />
       <Plant />
@@ -125,9 +129,10 @@ export function RoomScene({
             />
           }
         >
-          <Suspense fallback={<LoadingCube />}>
+          <Suspense fallback={<LoadingCube reduceMotion={reduceMotion} />}>
             <LunaCharacter
               selected={selectedCharacterId === 'c-luna'}
+              reduceMotion={reduceMotion}
               onSelect={() => onSelectCharacter('c-luna')}
             />
           </Suspense>
@@ -204,14 +209,23 @@ function Bed() {
   );
 }
 
-function Desk({ selected, onSelect }: { selected: boolean; onSelect: () => void }) {
+function Desk({
+  selected,
+  reduceMotion,
+  onSelect,
+}: {
+  selected: boolean;
+  reduceMotion: boolean;
+  onSelect: () => void;
+}) {
   const glow = useRef<THREE.MeshStandardMaterial>(null);
 
   useFrame((state) => {
     if (glow.current === null) return;
     const target = selected ? 1.5 : 0.7;
-    glow.current.emissiveIntensity =
-      target + Math.sin(state.clock.elapsedTime * 3) * (selected ? 0.35 : 0.1);
+    glow.current.emissiveIntensity = reduceMotion
+      ? target
+      : target + Math.sin(state.clock.elapsedTime * 3) * (selected ? 0.35 : 0.1);
   });
 
   return (
@@ -244,14 +258,23 @@ function Desk({ selected, onSelect }: { selected: boolean; onSelect: () => void 
   );
 }
 
-function Shelf({ selected, onSelect }: { selected: boolean; onSelect: () => void }) {
+function Shelf({
+  selected,
+  reduceMotion,
+  onSelect,
+}: {
+  selected: boolean;
+  reduceMotion: boolean;
+  onSelect: () => void;
+}) {
   const glow = useRef<THREE.MeshStandardMaterial>(null);
 
   useFrame((state) => {
     if (glow.current === null) return;
     const target = selected ? 1.4 : 0.55;
-    glow.current.emissiveIntensity =
-      target + Math.sin(state.clock.elapsedTime * 2.6) * (selected ? 0.3 : 0.08);
+    glow.current.emissiveIntensity = reduceMotion
+      ? target
+      : target + Math.sin(state.clock.elapsedTime * 2.6) * (selected ? 0.3 : 0.08);
   });
 
   return (
@@ -303,11 +326,16 @@ function Plant() {
   );
 }
 
-function LoadingCube() {
+function LoadingCube({ reduceMotion }: { reduceMotion: boolean }) {
   const ref = useRef<THREE.Mesh>(null);
 
   useFrame((state, delta) => {
     if (ref.current === null) return;
+    if (reduceMotion) {
+      ref.current.rotation.set(0, 0, 0);
+      ref.current.position.y = 0.75;
+      return;
+    }
     ref.current.rotation.x += delta * 0.8;
     ref.current.rotation.y += delta * 1.1;
     ref.current.position.y = 0.75 + Math.sin(state.clock.elapsedTime * 2) * 0.07;
@@ -357,9 +385,11 @@ function PlaceholderCharacter({
 
 function LunaCharacter({
   selected,
+  reduceMotion,
   onSelect,
 }: {
   selected: boolean;
+  reduceMotion: boolean;
   onSelect: () => void;
 }) {
   const gltf = useLoader(GLTFLoader, lunaAsset as unknown as string);
@@ -369,16 +399,25 @@ function LunaCharacter({
 
   useFrame((state, delta) => {
     const time = state.clock.elapsedTime;
+    const targetScale = selected ? 1.06 : 1;
     if (modelRef.current !== null) {
-      modelRef.current.rotation.y = Math.sin(time * 0.4) * 0.22;
-      const target = selected ? 1.06 : 1;
-      const next = THREE.MathUtils.damp(modelRef.current.scale.x, target, 8, delta);
-      modelRef.current.scale.setScalar(next);
+      if (reduceMotion) {
+        modelRef.current.rotation.y = 0;
+        modelRef.current.scale.setScalar(targetScale);
+      } else {
+        modelRef.current.rotation.y = Math.sin(time * 0.4) * 0.22;
+        const next = THREE.MathUtils.damp(modelRef.current.scale.x, targetScale, 8, delta);
+        modelRef.current.scale.setScalar(next);
+      }
     }
     if (ringMaterialRef.current !== null) {
-      ringMaterialRef.current.opacity = selected
-        ? 0.7 + Math.sin(time * 3) * 0.2
-        : 0.32;
+      ringMaterialRef.current.opacity = reduceMotion
+        ? selected
+          ? 0.7
+          : 0.32
+        : selected
+          ? 0.7 + Math.sin(time * 3) * 0.2
+          : 0.32;
     }
   });
 
