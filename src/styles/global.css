@@ -4192,18 +4192,28 @@ h3 {
   .modal::backdrop,
   .result-banner,
   .progress__bar,
+  .progress-bar span,
   .pulse-dot,
   .rest-prompt,
+  .rest-preset,
   .support-toast,
   .undo-toast,
+  .shop-feedback,
+  .ctx-panel,
   .companion-status__level,
+  .tutorial-modal__dot,
+  .game-sidebar,
+  .game-sidebar__backdrop,
   .btn,
   .game-nav-btn,
   .companion-thumb,
   .party-slot,
   .party-card,
   .menu-card,
-  .unit-row {
+  .unit-row,
+  .inventory-card,
+  .week-task,
+  .synthesis-type {
     animation: none;
     transition: none;
   }
@@ -4213,8 +4223,12 @@ h3 {
   .companion-thumb:hover,
   .menu-card:hover,
   .unit-row:hover,
+  .inventory-card:hover,
+  .week-task:hover,
+  .synthesis-type:hover,
   .game-nav-btn:hover,
-  .btn:not(:disabled):hover {
+  .btn:not(:disabled):hover,
+  .btn:not(:disabled):active {
     transform: none;
   }
 }

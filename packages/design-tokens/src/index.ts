@@ -234,6 +234,12 @@ export const motion = {
   slow: 380,
 } as const;
 
+/** 到着は自然に減速させ、オーバーシュートするバウンド曲線は使わない。 */
+export const easing = {
+  smooth: 'ease-out',
+  pop: 'cubic-bezier(0.22, 1, 0.36, 1)',
+} as const;
+
 /**
  * 画面幅の基準。
  * Web は 768px 未満でドロワー、以上で常設サイドバーに切り替える。
@@ -397,6 +403,8 @@ export const cssVariables: Record<string, string> = {
   '--anim-fast': `${motion.fast}ms`,
   '--anim-base': `${motion.base}ms`,
   '--anim-slow': `${motion.slow}ms`,
+  '--ease-smooth': easing.smooth,
+  '--ease-pop': easing.pop,
   '--shadow-soft': shadows.soft.boxShadow,
   '--shadow-card': shadows.card.boxShadow,
   '--shadow-floating': shadows.floating.boxShadow,
