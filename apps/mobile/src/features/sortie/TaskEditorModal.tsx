@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import type { Task, TimerMode } from '@tasmate/types';
 import {
   activeCategories,
@@ -14,6 +14,7 @@ import {
   addDaysToKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useLargeText } from '../../hooks/useLargeText';
 import { FormField, GameButton, GameTextInput, ModalSheet, SegmentedControl } from '../../ui';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
@@ -30,6 +31,9 @@ interface TaskEditorModalProps {
   initialDate?: string;
   onClose: () => void;
 }
+
+type FieldKey = 'title' | 'estimatedMinutes' | 'scheduledDate' | 'startTime' | 'endTime';
+type FieldErrors = Partial<Record<FieldKey, string>>;
 
 export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditorModalProps) {
   const largeText = useLargeText();
@@ -50,33 +54,111 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const baselineRef = useRef<string | null>(null);
+  const titleRef = useRef<TextInputInstance>(null);
+  const estimatedMinutesRef = useRef<TextInputInstance>(null);
+  const scheduledDateRef = useRef<TextInputInstance>(null);
+  const startTimeRef = useRef<TextInputInstance>(null);
+  const endTimeRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
     const today = toDateKey(new Date());
     const categories = useMobileAppStore.getState().categories;
     const initialCategoryId =
       task === undefined
         ? activeCategories(categories)[0]?.id ?? ''
         : task.categoryId ?? findCategoryByName(categories, task.category)?.id ?? '';
-    setTitle(task?.title ?? '');
-    setDescription(task?.description ?? '');
-    setSelection({
-      categoryId: initialCategoryId,
-      subCategoryId: task?.subCategoryId ?? '',
-    });
+    const initialTitle = task?.title ?? '';
+    const initialDescription = task?.description ?? '';
+    const initialSubCategoryId = task?.subCategoryId ?? '';
     const editingStopwatch = task?.timerMode === 'stopwatch';
-    setEstimatedMinutes(editingStopwatch ? '25' : String(task?.estimatedMinutes ?? 25));
-    setTimerMode(editingStopwatch ? 'stopwatch' : 'estimate');
+    const initialEstimatedMinutes = editingStopwatch
+      ? '25'
+      : String(task?.estimatedMinutes ?? 25);
+    const initialTimerMode: TimerMode = editingStopwatch ? 'stopwatch' : 'estimate';
     const existingDate =
       task?.scheduledDate ?? (task !== undefined ? taskScheduledDateKey(task) : undefined);
-    setScheduledDate(
-      task === undefined ? (existingDate ?? initialDate ?? today) : (existingDate ?? ''),
-    );
-    setStartTime(task?.startTime ?? '');
-    setEndTime(task?.endTime ?? '');
+    const initialScheduledDate =
+      task === undefined ? (existingDate ?? initialDate ?? today) : (existingDate ?? '');
+    const initialStartTime = task?.startTime ?? '';
+    const initialEndTime = task?.endTime ?? '';
+    setTitle(initialTitle);
+    setDescription(initialDescription);
+    setSelection({
+      categoryId: initialCategoryId,
+      subCategoryId: initialSubCategoryId,
+    });
+    setEstimatedMinutes(initialEstimatedMinutes);
+    setTimerMode(initialTimerMode);
+    setScheduledDate(initialScheduledDate);
+    setStartTime(initialStartTime);
+    setEndTime(initialEndTime);
     setError(null);
+    setFieldErrors({});
+    baselineRef.current = JSON.stringify({
+      title: initialTitle,
+      description: initialDescription,
+      categoryId: initialCategoryId,
+      subCategoryId: initialSubCategoryId,
+      estimatedMinutes: initialEstimatedMinutes,
+      timerMode: initialTimerMode,
+      scheduledDate: initialScheduledDate,
+      startTime: initialStartTime,
+      endTime: initialEndTime,
+    });
   }, [open, task, initialDate]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !==
+      JSON.stringify({
+        title,
+        description,
+        categoryId: selection.categoryId,
+        subCategoryId: selection.subCategoryId,
+        estimatedMinutes,
+        timerMode,
+        scheduledDate,
+        startTime,
+        endTime,
+      });
+  const requestClose = useDiscardGuard(isDirty, onClose);
+
+  const clearFieldError = (key: FieldKey) => {
+    setFieldErrors((current) => {
+      if (current[key] === undefined) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const failValidation = (key: FieldKey, message: string) => {
+    setFieldErrors({ [key]: message });
+    setError(null);
+    switch (key) {
+      case 'title':
+        titleRef.current?.focus();
+        break;
+      case 'estimatedMinutes':
+        estimatedMinutesRef.current?.focus();
+        break;
+      case 'scheduledDate':
+        scheduledDateRef.current?.focus();
+        break;
+      case 'startTime':
+        startTimeRef.current?.focus();
+        break;
+      case 'endTime':
+        endTimeRef.current?.focus();
+        break;
+    }
+  };
 
   const stopwatch = timerMode === 'stopwatch';
 
@@ -88,13 +170,17 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
 
   const handleTimerModeChange = (mode: TimerMode) => {
     setTimerMode(mode);
-    if (mode === 'stopwatch') return;
+    if (mode === 'stopwatch') {
+      clearFieldError('estimatedMinutes');
+      return;
+    }
     const derived = deriveEndTime(startTime, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
   };
 
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
+    clearFieldError('startTime');
     if (stopwatch) return;
     const derived = deriveEndTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
@@ -102,6 +188,7 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
 
   const handleEstimatedMinutesChange = (next: string) => {
     setEstimatedMinutes(next);
+    clearFieldError('estimatedMinutes');
     if (stopwatch) return;
     const derived = deriveEndTime(startTime, next);
     if (derived !== undefined) setEndTime(derived);
@@ -110,7 +197,7 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
   const handleSave = () => {
     const trimmedTitle = title.trim();
     if (trimmedTitle === '') {
-      setError('クエスト名を入力してください。');
+      failValidation('title', 'クエスト名を入力してください。');
       return;
     }
 
@@ -119,30 +206,31 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
     if (!stopwatch) {
       minutes = Number(estimatedMinutes);
       if (!Number.isFinite(minutes) || minutes < 1 || minutes > 480) {
-        setError('予定時間は1〜480分の範囲で入力してください。');
+        failValidation('estimatedMinutes', '予定時間は1〜480分の範囲で入力してください。');
         return;
       }
     }
 
     const dateKey = scheduledDate.trim();
     if (dateKey !== '' && !isValidDateKey(dateKey)) {
-      setError('日付は YYYY-MM-DD 形式で入力してください。');
+      failValidation('scheduledDate', '日付は YYYY-MM-DD 形式で入力してください。');
       return;
     }
     const start = startTime.trim();
     let end = stopwatch ? '' : endTime.trim();
     if (start !== '' && !isValidTime(start)) {
-      setError('開始時刻は HH:mm 形式で入力してください。');
+      failValidation('startTime', '開始時刻は HH:mm 形式で入力してください。');
       return;
     }
     if (!stopwatch && end !== '' && !isValidTime(end)) {
-      setError('終了時刻は HH:mm 形式で入力してください。');
+      failValidation('endTime', '終了時刻は HH:mm 形式で入力してください。');
       return;
     }
     if (!stopwatch && start !== '' && end === '') {
       const derived = addMinutesToTime(start, minutes);
       if (derived === undefined) {
-        setError(
+        failValidation(
+          'estimatedMinutes',
           '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
         );
         return;
@@ -150,20 +238,25 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
       end = derived;
     }
     if (!stopwatch && (start === '') !== (end === '')) {
-      setError('開始時刻と終了時刻は両方入力してください。');
+      failValidation(
+        start === '' ? 'startTime' : 'endTime',
+        '開始時刻と終了時刻は両方入力してください。',
+      );
       return;
     }
     if (
       !stopwatch &&
       !isValidTimeRange(start === '' ? undefined : start, end === '' ? undefined : end)
     ) {
-      setError('終了時刻は開始時刻より後にしてください。');
+      failValidation('endTime', '終了時刻は開始時刻より後にしてください。');
       return;
     }
     if (start !== '' && dateKey === '') {
-      setError('時刻を設定する場合は日付も入力してください。');
+      failValidation('scheduledDate', '時刻を設定する場合は日付も入力してください。');
       return;
     }
+    setFieldErrors({});
+    setError(null);
     const schedule = {
       scheduledDate: dateKey === '' ? undefined : dateKey,
       startTime: start === '' ? undefined : start,
@@ -249,14 +342,20 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
       visible={open}
       title={task === undefined ? '新しいクエスト' : 'クエストを編集'}
       subtitle="現実で取り組む内容と計測方式を登録します"
-      onClose={onClose}
+      onClose={requestClose}
     >
-      <FormField label="クエスト名（必須）">
+      <FormField label="クエスト名（必須）" error={fieldErrors.title}>
         <GameTextInput
+          inputRef={titleRef}
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(value) => {
+            setTitle(value);
+            clearFieldError('title');
+          }}
           placeholder="例：数学の問題集 p.40-50"
           maxLength={100}
+          invalid={fieldErrors.title !== undefined}
+          accessibilityHint={fieldErrors.title}
         />
       </FormField>
 
@@ -285,23 +384,36 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
           予定時間なしで計測します。予定日・時刻は任意で設定できます。
         </Text>
       ) : (
-        <FormField label="予定時間（分）">
+        <FormField label="予定時間（分）" error={fieldErrors.estimatedMinutes}>
           <GameTextInput
+            inputRef={estimatedMinutesRef}
             value={estimatedMinutes}
             onChangeText={handleEstimatedMinutesChange}
             keyboardType="number-pad"
             placeholder="25"
             maxLength={3}
+            invalid={fieldErrors.estimatedMinutes !== undefined}
+            accessibilityHint={fieldErrors.estimatedMinutes}
           />
         </FormField>
       )}
 
-      <FormField label="予定日" hint="YYYY-MM-DD。未入力なら日付なしで登録します。">
+      <FormField
+        label="予定日"
+        hint="YYYY-MM-DD。未入力なら日付なしで登録します。"
+        error={fieldErrors.scheduledDate}
+      >
         <GameTextInput
+          inputRef={scheduledDateRef}
           value={scheduledDate}
-          onChangeText={setScheduledDate}
+          onChangeText={(value) => {
+            setScheduledDate(value);
+            clearFieldError('scheduledDate');
+          }}
           placeholder="2026-11-01"
           autoCapitalize="none"
+          invalid={fieldErrors.scheduledDate !== undefined}
+          accessibilityHint={fieldErrors.scheduledDate}
         />
         <View style={styles.dateButtons}>
           {dateChoices.map((choice) => (
@@ -310,7 +422,10 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
               label={choice.label}
               size="sm"
               variant={scheduledDate === choice.value ? 'primary' : 'ghost'}
-              onPress={() => setScheduledDate(choice.value)}
+              onPress={() => {
+                setScheduledDate(choice.value);
+                clearFieldError('scheduledDate');
+              }}
             />
           ))}
         </View>
@@ -318,25 +433,34 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
 
       <View style={[styles.timeRow, largeText ? styles.timeRowStacked : null]}>
         <View style={styles.timeField}>
-          <FormField label="開始時刻">
+          <FormField label="開始時刻" error={fieldErrors.startTime}>
             <GameTextInput
+              inputRef={startTimeRef}
               value={startTime}
               onChangeText={handleStartTimeChange}
               placeholder="19:00"
               keyboardType="numbers-and-punctuation"
               maxLength={5}
+              invalid={fieldErrors.startTime !== undefined}
+              accessibilityHint={fieldErrors.startTime}
             />
           </FormField>
         </View>
         {!stopwatch && (
           <View style={styles.timeField}>
-            <FormField label="終了時刻">
+            <FormField label="終了時刻" error={fieldErrors.endTime}>
               <GameTextInput
+                inputRef={endTimeRef}
                 value={endTime}
-                onChangeText={setEndTime}
+                onChangeText={(value) => {
+                  setEndTime(value);
+                  clearFieldError('endTime');
+                }}
                 placeholder="19:25"
                 keyboardType="numbers-and-punctuation"
                 maxLength={5}
+                invalid={fieldErrors.endTime !== undefined}
+                accessibilityHint={fieldErrors.endTime}
               />
             </FormField>
           </View>
@@ -354,7 +478,15 @@ export function TaskEditorModal({ open, task, initialDate, onClose }: TaskEditor
         </Text>
       )}
 
-      {error !== null && <Text style={styles.error}>{error}</Text>}
+      {error !== null && (
+        <Text
+          style={styles.error}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          {error}
+        </Text>
+      )}
 
       <GameButton
         label={task === undefined ? 'クエストを追加' : '変更を保存'}

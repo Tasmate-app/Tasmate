@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
 import {
   StyleSheet,
   Text,
   TextInput,
   View,
+  type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
 import { colors, typography, radius, spacing } from '../theme/tokens';
@@ -11,16 +12,27 @@ import { colors, typography, radius, spacing } from '../theme/tokens';
 export function FormField({
   label,
   hint,
+  error,
   children,
 }: {
   label: string;
   hint?: string;
+  error?: string;
   children: ReactNode;
 }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       {children}
+      {error !== undefined && (
+        <Text
+          style={styles.error}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          {error}
+        </Text>
+      )}
       {hint !== undefined && <Text style={styles.hint}>{hint}</Text>}
     </View>
   );
@@ -31,11 +43,17 @@ export function GameTextInput({
   onFocus,
   onBlur,
   multiline,
+  invalid = false,
+  inputRef,
   ...props
-}: TextInputProps) {
+}: TextInputProps & {
+  invalid?: boolean;
+  inputRef?: Ref<TextInputInstance>;
+}) {
   const [focused, setFocused] = useState(false);
   return (
     <TextInput
+      ref={inputRef}
       placeholderTextColor={colors.textSubtle}
       multiline={multiline}
       onFocus={(event) => {
@@ -50,6 +68,7 @@ export function GameTextInput({
         styles.input,
         multiline === true ? styles.inputMultiline : null,
         focused ? styles.inputFocused : null,
+        invalid ? styles.inputInvalid : null,
         style,
       ]}
       {...props}
@@ -72,6 +91,12 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     lineHeight: 17,
   },
+  error: {
+    color: colors.dangerInk,
+    fontSize: typography.caption.fontSize,
+    fontWeight: '700',
+    lineHeight: 17,
+  },
   input: {
     minHeight: 48,
     borderWidth: 1,
@@ -86,6 +111,9 @@ const styles = StyleSheet.create({
   inputFocused: {
     borderColor: colors.primary,
     backgroundColor: colors.surface,
+  },
+  inputInvalid: {
+    borderColor: colors.danger,
   },
   inputMultiline: {
     minHeight: 88,

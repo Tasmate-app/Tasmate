@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import type { TextInputInstance } from 'react-native';
 import type { Task } from '@tasmate/types';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { FormField, GameButton, GameTextInput, ModalSheet } from '../../ui';
 import { CategoryPicker, type CategorySelection } from '../taxonomy/CategoryPicker';
-import { colors, typography, spacing } from '../../theme/tokens';
 
 interface QuestDetailsModalProps {
   open: boolean;
@@ -24,10 +24,15 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     categoryId: '',
     subCategoryId: '',
   });
-  const [error, setError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
+  const baselineRef = useRef<string | null>(null);
+  const titleRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
-    if (!open || task === undefined) return;
+    if (!open || task === undefined) {
+      baselineRef.current = null;
+      return;
+    }
     const categoryId =
       task.categoryId ??
       categories.find((category) => category.name === task.category)?.id ??
@@ -42,16 +47,35 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     setTitle(task.title);
     setDescription(task.description);
     setSelection({ categoryId, subCategoryId });
-    setError(null);
+    setTitleError(null);
+    baselineRef.current = JSON.stringify({
+      title: task.title,
+      description: task.description,
+      categoryId,
+      subCategoryId,
+    });
   }, [open, task, categories, subCategories]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !==
+      JSON.stringify({
+        title,
+        description,
+        categoryId: selection.categoryId,
+        subCategoryId: selection.subCategoryId,
+      });
+  const requestClose = useDiscardGuard(isDirty, onClose);
 
   const handleSave = () => {
     if (task === undefined) return;
     const trimmedTitle = title.trim();
     if (trimmedTitle === '') {
-      setError('クエスト名を入力してください。');
+      setTitleError('クエスト名を入力してください。');
+      titleRef.current?.focus();
       return;
     }
+    setTitleError(null);
     const categoryId = selection.categoryId === '' ? undefined : selection.categoryId;
     updateTask(task.id, {
       title: trimmedTitle,
@@ -71,13 +95,22 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
       visible={open}
       title="クエスト情報を編集"
       subtitle="完了したクエストのタイトルと分類を修正できます。日付・時刻・計測方式は変更されません。"
-      onClose={onClose}
+      onClose={requestClose}
     >
-      <FormField label="クエスト名（必須）">
+      <FormField
+        label="クエスト名（必須）"
+        error={titleError ?? undefined}
+      >
         <GameTextInput
+          inputRef={titleRef}
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(value) => {
+            setTitle(value);
+            if (titleError !== null && value.trim() !== '') setTitleError(null);
+          }}
           maxLength={100}
+          invalid={titleError !== null}
+          accessibilityHint={titleError ?? undefined}
           autoFocus
         />
       </FormField>
@@ -93,19 +126,7 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
 
       <CategoryPicker value={selection} onChange={setSelection} />
 
-      {error !== null && <Text style={styles.error}>{error}</Text>}
-
       <GameButton label="保存" onPress={handleSave} size="lg" />
     </ModalSheet>
   );
 }
-
-const styles = StyleSheet.create({
-  error: {
-    color: colors.dangerInk,
-    fontSize: typography.caption.fontSize,
-    fontWeight: '700',
-    lineHeight: 20,
-    marginTop: spacing.xs,
-  },
-});

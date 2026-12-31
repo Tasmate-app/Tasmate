@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import type { RecurrenceRule, TimerMode } from '@tasmate/types';
 import {
   WEEKDAY_LABELS,
@@ -12,6 +12,7 @@ import {
   toDateKey,
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useLargeText } from '../../hooks/useLargeText';
 import {
   ChipGroup,
@@ -42,6 +43,16 @@ const TIMER_MODE_OPTIONS = [
   { value: 'stopwatch', label: 'ストップウォッチ' },
 ];
 
+type FieldKey =
+  | 'title'
+  | 'estimatedMinutes'
+  | 'days'
+  | 'effectiveFrom'
+  | 'effectiveUntil'
+  | 'startTime'
+  | 'endTime';
+type FieldErrors = Partial<Record<FieldKey, string>>;
+
 export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorModalProps) {
   const largeText = useLargeText();
   const createRecurrenceRule = useMobileAppStore((s) => s.createRecurrenceRule);
@@ -63,32 +74,122 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
   const [effectiveUntil, setEffectiveUntil] = useState('');
   const [isRoutine, setIsRoutine] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const baselineRef = useRef<string | null>(null);
+  const titleRef = useRef<TextInputInstance>(null);
+  const estimatedMinutesRef = useRef<TextInputInstance>(null);
+  const effectiveFromRef = useRef<TextInputInstance>(null);
+  const effectiveUntilRef = useRef<TextInputInstance>(null);
+  const startTimeRef = useRef<TextInputInstance>(null);
+  const endTimeRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
     const categories = useMobileAppStore.getState().categories;
     const initialCategoryId =
       rule === undefined
         ? activeCategories(categories)[0]?.id ?? ''
         : rule.categoryId ?? findCategoryByName(categories, rule.category)?.id ?? '';
-    setTitle(rule?.title ?? '');
-    setDescription(rule?.description ?? '');
+    const initialTitle = rule?.title ?? '';
+    const initialDescription = rule?.description ?? '';
+    const initialSubCategoryId = rule?.subCategoryId ?? '';
+    const initialEstimatedMinutes =
+      rule?.timerMode === 'stopwatch' ? '25' : String(rule?.estimatedMinutes ?? 25);
+    const initialTimerMode: TimerMode =
+      rule?.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate';
+    const initialDays = (rule?.daysOfWeek ?? [1]).map(String);
+    const initialStartTime = rule?.startTime ?? '';
+    const initialEndTime = rule?.endTime ?? '';
+    const initialEffectiveFrom = rule?.effectiveFrom ?? toDateKey(new Date());
+    const initialEffectiveUntil = rule?.effectiveUntil ?? '';
+    const initialIsRoutine = rule?.isRoutine === true;
+    setTitle(initialTitle);
+    setDescription(initialDescription);
     setSelection({
       categoryId: initialCategoryId,
-      subCategoryId: rule?.subCategoryId ?? '',
+      subCategoryId: initialSubCategoryId,
     });
-    setEstimatedMinutes(
-      rule?.timerMode === 'stopwatch' ? '25' : String(rule?.estimatedMinutes ?? 25),
-    );
-    setTimerMode(rule?.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
-    setDays((rule?.daysOfWeek ?? [1]).map(String));
-    setStartTime(rule?.startTime ?? '');
-    setEndTime(rule?.endTime ?? '');
-    setEffectiveFrom(rule?.effectiveFrom ?? toDateKey(new Date()));
-    setEffectiveUntil(rule?.effectiveUntil ?? '');
-    setIsRoutine(rule?.isRoutine === true);
+    setEstimatedMinutes(initialEstimatedMinutes);
+    setTimerMode(initialTimerMode);
+    setDays(initialDays);
+    setStartTime(initialStartTime);
+    setEndTime(initialEndTime);
+    setEffectiveFrom(initialEffectiveFrom);
+    setEffectiveUntil(initialEffectiveUntil);
+    setIsRoutine(initialIsRoutine);
     setError(null);
+    setFieldErrors({});
+    baselineRef.current = JSON.stringify({
+      title: initialTitle,
+      description: initialDescription,
+      categoryId: initialCategoryId,
+      subCategoryId: initialSubCategoryId,
+      estimatedMinutes: initialEstimatedMinutes,
+      timerMode: initialTimerMode,
+      days: initialDays,
+      startTime: initialStartTime,
+      endTime: initialEndTime,
+      effectiveFrom: initialEffectiveFrom,
+      effectiveUntil: initialEffectiveUntil,
+      isRoutine: initialIsRoutine,
+    });
   }, [open, rule]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !==
+      JSON.stringify({
+        title,
+        description,
+        categoryId: selection.categoryId,
+        subCategoryId: selection.subCategoryId,
+        estimatedMinutes,
+        timerMode,
+        days,
+        startTime,
+        endTime,
+        effectiveFrom,
+        effectiveUntil,
+        isRoutine,
+      });
+  const requestClose = useDiscardGuard(isDirty, onClose);
+
+  const clearFieldError = (key: FieldKey) => {
+    setFieldErrors((current) => {
+      if (current[key] === undefined) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const failValidation = (key: FieldKey, message: string) => {
+    setFieldErrors({ [key]: message });
+    setError(null);
+    switch (key) {
+      case 'title':
+        titleRef.current?.focus();
+        break;
+      case 'estimatedMinutes':
+        estimatedMinutesRef.current?.focus();
+        break;
+      case 'effectiveFrom':
+        effectiveFromRef.current?.focus();
+        break;
+      case 'effectiveUntil':
+        effectiveUntilRef.current?.focus();
+        break;
+      case 'startTime':
+        startTimeRef.current?.focus();
+        break;
+      case 'endTime':
+        endTimeRef.current?.focus();
+        break;
+    }
+  };
 
   const toggleDay = (value: string) => {
     setDays((current) =>
@@ -96,6 +197,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
         ? current.filter((day) => day !== value)
         : [...current, value].sort((a, b) => Number(a) - Number(b)),
     );
+    clearFieldError('days');
   };
 
   const allDaysSelected = days.length === ALL_DAY_VALUES.length;
@@ -104,6 +206,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
     setDays((current) =>
       current.length === ALL_DAY_VALUES.length ? [] : [...ALL_DAY_VALUES],
     );
+    clearFieldError('days');
   };
 
   const deriveEndTime = (start: string, minutesText: string): string | undefined => {
@@ -114,7 +217,10 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
   const handleTimerModeChange = (mode: TimerMode) => {
     setTimerMode(mode);
-    if (mode === 'stopwatch') return;
+    if (mode === 'stopwatch') {
+      clearFieldError('estimatedMinutes');
+      return;
+    }
     const minutes = estimatedMinutes.trim() === '' ? '25' : estimatedMinutes;
     setEstimatedMinutes(minutes);
     const derived = deriveEndTime(startTime, minutes);
@@ -123,6 +229,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
   const handleStartTimeChange = (next: string) => {
     setStartTime(next);
+    clearFieldError('startTime');
     if (timerMode === 'stopwatch') return;
     const derived = deriveEndTime(next, estimatedMinutes);
     if (derived !== undefined) setEndTime(derived);
@@ -130,6 +237,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
   const handleEstimatedMinutesChange = (next: string) => {
     setEstimatedMinutes(next);
+    clearFieldError('estimatedMinutes');
     if (timerMode === 'stopwatch') return;
     const derived = deriveEndTime(startTime, next);
     if (derived !== undefined) setEndTime(derived);
@@ -137,46 +245,47 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
   const handleSave = () => {
     if (title.trim() === '') {
-      setError('予定名を入力してください。');
+      failValidation('title', '予定名を入力してください。');
       return;
     }
     const stopwatch = timerMode === 'stopwatch';
     const minutes = Number(estimatedMinutes);
     if (!stopwatch && (!Number.isFinite(minutes) || minutes < 1 || minutes > 480)) {
-      setError('予定時間は1〜480分の範囲で入力してください。');
+      failValidation('estimatedMinutes', '予定時間は1〜480分の範囲で入力してください。');
       return;
     }
     if (days.length === 0) {
-      setError('繰り返す曜日を1つ以上選んでください。');
+      failValidation('days', '繰り返す曜日を1つ以上選んでください。');
       return;
     }
     if (!isValidDateKey(effectiveFrom)) {
-      setError('開始日は YYYY-MM-DD 形式で入力してください。');
+      failValidation('effectiveFrom', '開始日は YYYY-MM-DD 形式で入力してください。');
       return;
     }
     const until = effectiveUntil.trim();
     if (until !== '' && !isValidDateKey(until)) {
-      setError('終了日は YYYY-MM-DD 形式で入力してください。');
+      failValidation('effectiveUntil', '終了日は YYYY-MM-DD 形式で入力してください。');
       return;
     }
     if (until !== '' && until < effectiveFrom) {
-      setError('終了日は開始日以降にしてください。');
+      failValidation('effectiveUntil', '終了日は開始日以降にしてください。');
       return;
     }
     const start = startTime.trim();
     let end = stopwatch ? '' : endTime.trim();
     if (start !== '' && !isValidTime(start)) {
-      setError('開始時刻は HH:mm 形式で入力してください。');
+      failValidation('startTime', '開始時刻は HH:mm 形式で入力してください。');
       return;
     }
     if (!stopwatch && end !== '' && !isValidTime(end)) {
-      setError('終了時刻は HH:mm 形式で入力してください。');
+      failValidation('endTime', '終了時刻は HH:mm 形式で入力してください。');
       return;
     }
     if (!stopwatch && start !== '' && end === '') {
       const derived = addMinutesToTime(start, Math.floor(minutes));
       if (derived === undefined) {
-        setError(
+        failValidation(
+          'estimatedMinutes',
           '予定時間が長すぎて終了時刻が翌日になります。開始時刻か予定時間を調整してください。',
         );
         return;
@@ -184,16 +293,21 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       end = derived;
     }
     if (!stopwatch && (start === '') !== (end === '')) {
-      setError('開始時刻と終了時刻は両方入力してください。');
+      failValidation(
+        start === '' ? 'startTime' : 'endTime',
+        '開始時刻と終了時刻は両方入力してください。',
+      );
       return;
     }
     if (
       !stopwatch &&
       !isValidTimeRange(start === '' ? undefined : start, end === '' ? undefined : end)
     ) {
-      setError('終了時刻は開始時刻より後にしてください。');
+      failValidation('endTime', '終了時刻は開始時刻より後にしてください。');
       return;
     }
+    setFieldErrors({});
+    setError(null);
 
     const input = {
       title: title.trim(),
@@ -247,14 +361,20 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       visible={open}
       title={rule === undefined ? '繰り返し予定を追加' : '繰り返し予定を編集'}
       subtitle="毎週決まった曜日に自動で予定を作成します"
-      onClose={onClose}
+      onClose={requestClose}
     >
-      <FormField label="予定名（必須）">
+      <FormField label="予定名（必須）" error={fieldErrors.title}>
         <GameTextInput
+          inputRef={titleRef}
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(value) => {
+            setTitle(value);
+            clearFieldError('title');
+          }}
           placeholder="例：英単語の復習"
           maxLength={100}
+          invalid={fieldErrors.title !== undefined}
+          accessibilityHint={fieldErrors.title}
         />
       </FormField>
 
@@ -281,12 +401,15 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
       </FormField>
 
       {timerMode === 'estimate' ? (
-        <FormField label="予定時間（分）">
+        <FormField label="予定時間（分）" error={fieldErrors.estimatedMinutes}>
           <GameTextInput
+            inputRef={estimatedMinutesRef}
             value={estimatedMinutes}
             onChangeText={handleEstimatedMinutesChange}
             keyboardType="number-pad"
             maxLength={3}
+            invalid={fieldErrors.estimatedMinutes !== undefined}
+            accessibilityHint={fieldErrors.estimatedMinutes}
           />
         </FormField>
       ) : (
@@ -313,7 +436,7 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
         />
       </FormField>
 
-      <FormField label="繰り返す曜日">
+      <FormField label="繰り返す曜日" error={fieldErrors.days}>
         <View style={styles.dayPicker}>
           <Pressable
             accessibilityRole="button"
@@ -340,23 +463,32 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
       <View style={[styles.timeRow, largeText ? styles.timeRowStacked : null]}>
         <View style={styles.timeField}>
-          <FormField label="開始時刻">
+          <FormField label="開始時刻" error={fieldErrors.startTime}>
             <GameTextInput
+              inputRef={startTimeRef}
               value={startTime}
               onChangeText={handleStartTimeChange}
               placeholder="19:00"
               maxLength={5}
+              invalid={fieldErrors.startTime !== undefined}
+              accessibilityHint={fieldErrors.startTime}
             />
           </FormField>
         </View>
         {timerMode === 'estimate' && (
           <View style={styles.timeField}>
-            <FormField label="終了時刻">
+            <FormField label="終了時刻" error={fieldErrors.endTime}>
               <GameTextInput
+                inputRef={endTimeRef}
                 value={endTime}
-                onChangeText={setEndTime}
+                onChangeText={(value) => {
+                  setEndTime(value);
+                  clearFieldError('endTime');
+                }}
                 placeholder="19:25"
                 maxLength={5}
+                invalid={fieldErrors.endTime !== undefined}
+                accessibilityHint={fieldErrors.endTime}
               />
             </FormField>
           </View>
@@ -376,28 +508,48 @@ export function RecurrenceEditorModal({ open, rule, onClose }: RecurrenceEditorM
 
       <View style={[styles.timeRow, largeText ? styles.timeRowStacked : null]}>
         <View style={styles.timeField}>
-          <FormField label="開始日">
+          <FormField label="開始日" error={fieldErrors.effectiveFrom}>
             <GameTextInput
+              inputRef={effectiveFromRef}
               value={effectiveFrom}
-              onChangeText={setEffectiveFrom}
+              onChangeText={(value) => {
+                setEffectiveFrom(value);
+                clearFieldError('effectiveFrom');
+              }}
               placeholder="2026-11-01"
               autoCapitalize="none"
+              invalid={fieldErrors.effectiveFrom !== undefined}
+              accessibilityHint={fieldErrors.effectiveFrom}
             />
           </FormField>
         </View>
         <View style={styles.timeField}>
-          <FormField label="終了日（任意）">
+          <FormField label="終了日（任意）" error={fieldErrors.effectiveUntil}>
             <GameTextInput
+              inputRef={effectiveUntilRef}
               value={effectiveUntil}
-              onChangeText={setEffectiveUntil}
+              onChangeText={(value) => {
+                setEffectiveUntil(value);
+                clearFieldError('effectiveUntil');
+              }}
               placeholder="未設定"
               autoCapitalize="none"
+              invalid={fieldErrors.effectiveUntil !== undefined}
+              accessibilityHint={fieldErrors.effectiveUntil}
             />
           </FormField>
         </View>
       </View>
 
-      {error !== null && <Text style={styles.error}>{error}</Text>}
+      {error !== null && (
+        <Text
+          style={styles.error}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          {error}
+        </Text>
+      )}
 
       <GameButton
         label={rule === undefined ? '繰り返し予定を追加' : '変更を保存'}

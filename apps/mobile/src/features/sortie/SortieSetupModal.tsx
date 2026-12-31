@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Task } from '@tasmate/types';
 import { DESTINATIONS } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useLargeText } from '../../hooks/useLargeText';
 import { partyEfficiencyMap, partyTotalEfficiency } from '../../lib/party';
 import { GameButton, ModalSheet } from '../../ui';
@@ -22,12 +23,30 @@ export function SortieSetupModal({ open, task, onClose }: SortieSetupModalProps)
   const startSession = useMobileAppStore((s) => s.startSession);
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const baselineRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
-    setDestinationId(DESTINATIONS[0].id);
-    setSelectedIds(characters[0] !== undefined ? [characters[0].definitionId] : []);
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
+    const initialDestinationId = DESTINATIONS[0].id;
+    const initialSelectedIds =
+      characters[0] !== undefined ? [characters[0].definitionId] : [];
+    setDestinationId(initialDestinationId);
+    setSelectedIds(initialSelectedIds);
+    setError(null);
+    baselineRef.current = JSON.stringify({
+      destinationId: initialDestinationId,
+      selectedIds: initialSelectedIds,
+    });
   }, [open, task?.id, characters]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !== JSON.stringify({ destinationId, selectedIds });
+  const requestClose = useDiscardGuard(isDirty, onClose);
 
   const destination = DESTINATIONS.find((item) => item.id === destinationId) ?? DESTINATIONS[0];
   const efficiencyById = useMemo(
@@ -41,21 +60,24 @@ export function SortieSetupModal({ open, task, onClose }: SortieSetupModalProps)
   const stopwatch = task.timerMode === 'stopwatch';
 
   const toggleCharacter = (definitionId: string) => {
-    setSelectedIds((current) =>
-      current.includes(definitionId)
-        ? current.filter((id) => id !== definitionId)
-        : [...current, definitionId],
-    );
+    const next = selectedIds.includes(definitionId)
+      ? selectedIds.filter((id) => id !== definitionId)
+      : [...selectedIds, definitionId];
+    setSelectedIds(next);
+    if (next.length > 0) setError(null);
   };
 
   const handleStart = () => {
-    if (selectedIds.length === 0) return;
+    if (selectedIds.length === 0) {
+      setError('派遣する仲間を1人以上選んでください。');
+      return;
+    }
     startSession(task.id, destinationId, selectedIds);
     onClose();
   };
 
   return (
-    <ModalSheet visible={open} title="出撃準備" subtitle={task.title} onClose={onClose}>
+    <ModalSheet visible={open} title="出撃準備" subtitle={task.title} onClose={requestClose}>
       <View style={[styles.summary, largeText ? styles.summaryStacked : null]}>
         <View style={[styles.summaryItem, largeText ? styles.summaryItemStacked : null]}>
           <Text style={styles.summaryLabel}>計測方式</Text>
@@ -85,6 +107,16 @@ export function SortieSetupModal({ open, task, onClose }: SortieSetupModalProps)
         onToggle={toggleCharacter}
       />
 
+      {error !== null && (
+        <Text
+          style={styles.error}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          {error}
+        </Text>
+      )}
+
       <GameButton
         label={
           selectedIds.length === 0
@@ -94,7 +126,6 @@ export function SortieSetupModal({ open, task, onClose }: SortieSetupModalProps)
               : '出撃して作業開始'
         }
         onPress={handleStart}
-        disabled={selectedIds.length === 0}
         size="lg"
       />
     </ModalSheet>
@@ -137,5 +168,11 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: typography.caption.fontSize,
     lineHeight: 17,
+  },
+  error: {
+    color: colors.dangerInk,
+    fontSize: typography.caption.fontSize,
+    fontWeight: '700',
+    lineHeight: 20,
   },
 });
