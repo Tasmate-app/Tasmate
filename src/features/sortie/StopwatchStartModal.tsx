@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
+import { Field, SelectInput, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
@@ -43,7 +43,9 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
   const [characterIds, setCharacterIds] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const [titleError, setTitleError] = useState('');
   const baselineRef = useRef<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) {
@@ -59,6 +61,7 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
     setDestinationId(DESTINATIONS[0].id);
     setCharacterIds(initialCharacterIds);
     setError('');
+    setTitleError('');
     baselineRef.current = serializeSnapshot({
       title: '',
       description: '',
@@ -83,16 +86,23 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   if (!open) return null;
 
   const toggleCharacter = (id: string) => {
-    setCharacterIds((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
-    );
+    const next = characterIds.includes(id)
+      ? characterIds.filter((c) => c !== id)
+      : [...characterIds, id];
+    setCharacterIds(next);
+    if (next.length > 0) setError('');
   };
 
   const destination = DESTINATIONS.find((item) => item.id === destinationId) ?? DESTINATIONS[0];
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (title.trim() === '') return;
+    if (title.trim() === '') {
+      setTitleError('タスク名を入力してください。');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setTitleError('');
     if (characterIds.length === 0) {
       setError('派遣するキャラクターを1人以上選んでください。');
       return;
@@ -122,15 +132,28 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
         <p className="list-item__meta">
           予定時間を決めず、今から経過時間を計測します。終了時に報酬を確定します。
         </p>
-        <form onSubmit={onSubmit}>
-          <Field label="タスク名（必須）" htmlFor="stopwatch-title">
+        <form onSubmit={onSubmit} noValidate>
+          <Field
+            label="タスク名（必須）"
+            htmlFor="stopwatch-title"
+            error={titleError === '' ? undefined : titleError}
+          >
             <TextInput
+              ref={titleInputRef}
               id="stopwatch-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                const nextTitle = e.target.value;
+                setTitle(nextTitle);
+                if (titleError !== '' && nextTitle.trim() !== '') setTitleError('');
+              }}
               placeholder="例：数学の問題集 p.40-50"
               maxLength={100}
               required
+              aria-invalid={titleError === '' ? undefined : true}
+              aria-describedby={
+                titleError === '' ? undefined : fieldErrorId('stopwatch-title')
+              }
             />
           </Field>
           <Field label="内容・メモ" htmlFor="stopwatch-desc">
@@ -170,11 +193,13 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
           <p className="list-item__meta">
             <Badge>予定時間なし</Badge> 作業中は経過時間のみ表示されます。
           </p>
-          {error !== '' && <p className="form-error">{error}</p>}
+          {error !== '' && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="btn-row">
-            <Button type="submit" disabled={title.trim() === '' || characterIds.length === 0}>
-              ストップウォッチで開始
-            </Button>
+            <Button type="submit">ストップウォッチで開始</Button>
             <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               閉じる
             </Button>

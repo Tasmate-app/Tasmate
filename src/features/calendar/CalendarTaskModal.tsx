@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
@@ -73,6 +73,8 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
   const [isRoutine, setIsRoutine] = useState(false);
   const [daysOfWeek, setDaysOfWeek] = useState<number[]>([]);
   const [error, setError] = useState('');
+  const [titleError, setTitleError] = useState('');
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const isEdit = task !== undefined;
 
@@ -156,6 +158,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
       } satisfies CalendarFormSnapshot);
     }
     setError('');
+    setTitleError('');
   }, [open, task, initialDate, categories]);
 
   const snapshot: CalendarFormSnapshot = {
@@ -226,7 +229,12 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (title.trim() === '') return;
+    if (title.trim() === '') {
+      setTitleError('予定名を入力してください。');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setTitleError('');
     const stopwatch = timerMode === 'stopwatch';
     let resolvedEndTime = stopwatch ? undefined : endTime;
     if (hasTime) {
@@ -336,15 +344,28 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
             この予定は繰り返しルールから生成されています。ここでの変更は今回の予定だけに適用されます。
           </p>
         )}
-        <form onSubmit={onSubmit}>
-          <Field label="予定名（必須）" htmlFor="calendar-title">
+        <form onSubmit={onSubmit} noValidate>
+          <Field
+            label="予定名（必須）"
+            htmlFor="calendar-title"
+            error={titleError === '' ? undefined : titleError}
+          >
             <TextInput
+              ref={titleInputRef}
               id="calendar-title"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                const nextTitle = event.target.value;
+                setTitle(nextTitle);
+                if (titleError !== '' && nextTitle.trim() !== '') setTitleError('');
+              }}
               placeholder="例：英語の長文読解"
               maxLength={100}
               required
+              aria-invalid={titleError === '' ? undefined : true}
+              aria-describedby={
+                titleError === '' ? undefined : fieldErrorId('calendar-title')
+              }
             />
           </Field>
           <Field label="内容・メモ" htmlFor="calendar-desc">
@@ -512,9 +533,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
           {error !== '' && <p className="form-error">{error}</p>}
 
           <div className="btn-row">
-            <Button type="submit" disabled={title.trim() === ''}>
-              {isEdit ? '保存' : '予定を追加'}
-            </Button>
+            <Button type="submit">{isEdit ? '保存' : '予定を追加'}</Button>
             <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               キャンセル
             </Button>

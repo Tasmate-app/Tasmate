@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { toDateKey } from '../../domain/weekly';
@@ -56,7 +56,9 @@ export function QuestCreateModal({
   const [scheduledDate, setScheduledDate] = useState(
     () => initialDate ?? toDateKey(new Date()),
   );
+  const [titleError, setTitleError] = useState('');
   const baselineRef = useRef<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) {
@@ -71,6 +73,7 @@ export function QuestCreateModal({
     setEstimatedMinutes(25);
     setTimerMode('estimate');
     setScheduledDate(nextDate);
+    setTitleError('');
     baselineRef.current = serializeSnapshot({
       title: '',
       description: '',
@@ -98,7 +101,12 @@ export function QuestCreateModal({
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (title.trim() === '') return;
+    if (title.trim() === '') {
+      setTitleError('クエスト名を入力してください。');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setTitleError('');
     createTask({
       title,
       description,
@@ -123,15 +131,28 @@ export function QuestCreateModal({
       <Modal open onClose={requestClose} ariaLabel="新しいクエストを作成">
         <h2>新しいクエスト</h2>
         <p className="list-item__meta">現実で取り組む内容をクエストとして登録します。</p>
-        <form onSubmit={onSubmit}>
-          <Field label="クエスト名（必須）" htmlFor="quest-title">
+        <form onSubmit={onSubmit} noValidate>
+          <Field
+            label="クエスト名（必須）"
+            htmlFor="quest-title"
+            error={titleError === '' ? undefined : titleError}
+          >
             <TextInput
+              ref={titleInputRef}
               id="quest-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                const nextTitle = e.target.value;
+                setTitle(nextTitle);
+                if (titleError !== '' && nextTitle.trim() !== '') setTitleError('');
+              }}
               placeholder="例：数学の問題集 p.40-50"
               maxLength={100}
               required
+              aria-invalid={titleError === '' ? undefined : true}
+              aria-describedby={
+                titleError === '' ? undefined : fieldErrorId('quest-title')
+              }
             />
           </Field>
           <Field label="内容・メモ" htmlFor="quest-desc">
@@ -175,9 +196,7 @@ export function QuestCreateModal({
             </Field>
           )}
           <div className="btn-row">
-            <Button type="submit" disabled={title.trim() === ''}>
-              クエストを追加
-            </Button>
+            <Button type="submit">クエストを追加</Button>
             <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               閉じる
             </Button>

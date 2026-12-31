@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
 import { useAppStore } from '../../stores/appStore';
@@ -25,8 +25,9 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     categoryId: '',
     subCategoryId: '',
   });
-  const [error, setError] = useState('');
+  const [titleError, setTitleError] = useState('');
   const baselineRef = useRef<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open || task === undefined) {
@@ -47,7 +48,7 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     setTitle(task.title);
     setDescription(task.description);
     setSelection({ categoryId, subCategoryId });
-    setError('');
+    setTitleError('');
     baselineRef.current = JSON.stringify({
       title: task.title,
       description: task.description,
@@ -73,9 +74,11 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     event.preventDefault();
     const trimmedTitle = title.trim();
     if (trimmedTitle === '') {
-      setError('クエスト名を入力してください。');
+      setTitleError('クエスト名を入力してください。');
+      titleInputRef.current?.focus();
       return;
     }
+    setTitleError('');
     const categoryId = selection.categoryId === '' ? undefined : selection.categoryId;
     updateTask(task.id, {
       title: trimmedTitle,
@@ -97,14 +100,27 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
         <p className="list-item__meta">
           完了したクエストのタイトルと分類を修正できます。日付・時刻・計測方式は変更されません。
         </p>
-        <form onSubmit={onSubmit}>
-          <Field label="クエスト名（必須）" htmlFor="quest-details-title">
+        <form onSubmit={onSubmit} noValidate>
+          <Field
+            label="クエスト名（必須）"
+            htmlFor="quest-details-title"
+            error={titleError === '' ? undefined : titleError}
+          >
             <TextInput
+              ref={titleInputRef}
               id="quest-details-title"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                const nextTitle = event.target.value;
+                setTitle(nextTitle);
+                if (titleError !== '' && nextTitle.trim() !== '') setTitleError('');
+              }}
               maxLength={100}
               required
+              aria-invalid={titleError === '' ? undefined : true}
+              aria-describedby={
+                titleError === '' ? undefined : fieldErrorId('quest-details-title')
+              }
             />
           </Field>
           <Field label="内容・メモ" htmlFor="quest-details-description">
@@ -120,11 +136,8 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
             value={selection}
             onChange={setSelection}
           />
-          {error !== '' && <p className="form-error">{error}</p>}
           <div className="btn-row">
-            <Button type="submit" disabled={title.trim() === ''}>
-              保存
-            </Button>
+            <Button type="submit">保存</Button>
             <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               キャンセル
             </Button>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { addMinutesToTime, isValidTime, isValidTimeRange, WEEKDAY_LABELS } from '../../domain/weekly';
@@ -44,7 +44,9 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
   const [effectiveUntil, setEffectiveUntil] = useState('');
   const [isRoutine, setIsRoutine] = useState(false);
   const [error, setError] = useState('');
+  const [titleError, setTitleError] = useState('');
   const baselineRef = useRef<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (rule === undefined) {
@@ -83,6 +85,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
     setEffectiveUntil(initialEffectiveUntil);
     setIsRoutine(initialIsRoutine);
     setError('');
+    setTitleError('');
     baselineRef.current = JSON.stringify({
       title: rule.title,
       description: rule.description,
@@ -138,7 +141,12 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (title.trim() === '') return;
+    if (title.trim() === '') {
+      setTitleError('予定名を入力してください。');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setTitleError('');
     if (daysOfWeek.length === 0) {
       setError('繰り返す曜日を1つ以上選択してください。');
       return;
@@ -234,14 +242,25 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
         <p className="list-item__meta">
           変更は今後の予定に適用されます。過去の完了記録と確定済みの週次判定は変更しません。
         </p>
-        <form onSubmit={onSubmit}>
-          <Field label="予定名（必須）" htmlFor="rule-title">
+        <form onSubmit={onSubmit} noValidate>
+          <Field
+            label="予定名（必須）"
+            htmlFor="rule-title"
+            error={titleError === '' ? undefined : titleError}
+          >
             <TextInput
+              ref={titleInputRef}
               id="rule-title"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                const nextTitle = event.target.value;
+                setTitle(nextTitle);
+                if (titleError !== '' && nextTitle.trim() !== '') setTitleError('');
+              }}
               maxLength={100}
               required
+              aria-invalid={titleError === '' ? undefined : true}
+              aria-describedby={titleError === '' ? undefined : fieldErrorId('rule-title')}
             />
           </Field>
           <Field label="内容・メモ" htmlFor="rule-desc">
@@ -383,9 +402,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
           {error !== '' && <p className="form-error">{error}</p>}
 
           <div className="btn-row">
-            <Button type="submit" disabled={title.trim() === ''}>
-              保存
-            </Button>
+            <Button type="submit">保存</Button>
             <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               キャンセル
             </Button>

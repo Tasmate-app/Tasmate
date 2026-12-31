@@ -41,3 +41,38 @@ describe('QuestCreateModal の計測方式', () => {
     });
   });
 });
+
+describe('QuestCreateModal の入力検証', () => {
+  it('空白のみで送信するとインラインエラーを表示し、フィールドに関連付けてフォーカスする', () => {
+    render(<QuestCreateModal open onClose={() => undefined} />);
+
+    const titleInput = screen.getByLabelText('クエスト名（必須）') as HTMLInputElement;
+    fireEvent.change(titleInput, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'クエストを追加' }));
+
+    const error = screen.getByRole('alert');
+    expect(error.textContent).toBe('クエスト名を入力してください。');
+    expect(error.id).toBe('quest-title-error');
+    expect(titleInput.getAttribute('aria-invalid')).toBe('true');
+    expect(titleInput.getAttribute('aria-describedby')).toBe('quest-title-error');
+    expect(document.activeElement).toBe(titleInput);
+    expect(useAppStore.getState().tasks).toHaveLength(0);
+  });
+
+  it('入力を修正するとエラーが消えて送信できる', () => {
+    render(<QuestCreateModal open onClose={() => undefined} />);
+
+    const titleInput = screen.getByLabelText('クエスト名（必須）') as HTMLInputElement;
+    fireEvent.click(screen.getByRole('button', { name: 'クエストを追加' }));
+    expect(screen.getByRole('alert').textContent).toBe('クエスト名を入力してください。');
+
+    fireEvent.change(titleInput, { target: { value: '数学の問題集' } });
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(titleInput.getAttribute('aria-invalid')).toBeNull();
+    expect(titleInput.getAttribute('aria-describedby')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'クエストを追加' }));
+    expect(useAppStore.getState().tasks[0]?.title).toBe('数学の問題集');
+  });
+});
