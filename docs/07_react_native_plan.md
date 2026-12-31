@@ -472,6 +472,7 @@ Web / Native とも次の9タブで統一する。
 - 押下フィードバックは`GameButton`・`GameSidebar`・`ChipGroup`・`CharacterScreen`・`BaseScreen`で拡縮を止め、opacityのみを残す。Reduce Motion無効時は既存のスライドと押下スケールを維持する。
 - Webは`prefers-reduced-motion`対応（`src/styles/global.css`）を維持し、ドロワーと背景、進捗バー、ショップ・休憩・トースト・カードの遷移とアニメーションを停止する。状態色・可視性は即時に切り替わり、意味のあるフィードバックは残る。
 - 到着のイージングは`@tasmate/design-tokens`の`easing.smooth` / `easing.pop`を正とする。`easing.pop`は`cubic-bezier(0.22, 1, 0.36, 1)`で、オーバーシュートするバウンド曲線は使わない。WebはCSS変数`--ease-smooth` / `--ease-pop`として適用する。
+- Nativeは同じ制御点を`easingBezier.pop`として共有し、`apps/mobile/src/theme/motion.ts`で`Easing.bezier`に渡す。完了リザルトと応援トーストの短い到着アニメーションに使い、Reduce Motion有効時は即時表示する。
 
 ## 16. Android 予測戻るジェスチャー（2026-12-25）
 
@@ -506,3 +507,10 @@ Web / Native とも次の9タブで統一する。
 
 - `apps/mobile/src/game3d/RoomScene.tsx`は`useReducedMotion`を参照し、Reduce Motion有効時は`Desk`・`Shelf`の発光脈動、`LoadingCube`の回転と浮遊、`LunaCharacter`の揺れ・選択スケール補間・選択リングの点滅を停止する。選択状態と発光の基準値はそのまま維持する。
 - Reduce Motion無効時は従来の3D演出を維持する。実機AndroidのReduce Motion ON/OFFで、ドロワー・モーダルの即時切替、押下フィードバックのopacityのみ、3D拠点の静止を確認する。
+
+## 21. 完了リザルトと応援の演出（2026-12-31）
+
+- Web・Nativeとも、クエスト完了後は完了見出しと確定報酬を先に即時表示し、クエスト一覧へ戻る導線を休憩の提案より先に置く。休憩の提案は`surface-muted`の控えめな面にして、報酬や次の操作の主役を奪わない。
+- Webの`SortieResult`は報酬バナーを即時表示し、ドロップを最大180msの遅延で段階表示する（`--anim-base` / `--ease-pop`）。`prefers-reduced-motion: reduce`では既存方針どおりアニメーションを止め、状態と報酬は即時表示する。ドロップなしの表示は「結晶・素材なし」と中立に示す。
+- Nativeの`RewardResultPanel`はバナーと報酬チップを合計400ms以内で段階表示し、`SSR`・`UR`ドロップのチップだけ縁と淡い面で強調する。`SupportToast`は下から12pxの短いフェードインにし、閉じるボタンのタップ領域を44×44px以上（`control.minTouch`）に広げる。Reduce Motion有効時は即時表示する。
+- 演出は音を鳴らさず、完了表示や完了判定を遅らせない。実機AndroidでのReduce Motion ON/OFFを含む見た目確認は未実施の残課題とする。

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import {
   MATERIAL_NAMES,
   REST_PRESET_MINUTES,
@@ -10,13 +11,31 @@ import {
 } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
 import { useNow } from '../../hooks/useNow';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Badge, GameButton, Panel, ProgressBar } from '../../ui';
 import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../../theme/largeText';
-import { colors, typography, radius, shadows, spacing, withAlpha } from '../../theme/tokens';
+import { arrivalEasing } from '../../theme/motion';
+import {
+  colors,
+  motion,
+  typography,
+  radius,
+  shadows,
+  spacing,
+  withAlpha,
+} from '../../theme/tokens';
 
 interface RewardResultPanelProps {
   rewardId: string;
   onClose: () => void;
+}
+
+interface RewardChipModel {
+  id: string;
+  label: string;
+  value: string;
+  color: string;
+  emphasis?: boolean;
 }
 
 export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps) {
@@ -25,6 +44,26 @@ export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps)
   const sessionHistory = useMobileAppStore((s) => s.sessionHistory);
   const reward = rewards.find((item) => item.id === rewardId);
   const taskReward = taskRewards.find((item) => item.rewardRecordId === rewardId);
+  const hasReward = reward !== undefined;
+  const reduceMotion = useReducedMotion();
+  const bannerProgress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!hasReward) return;
+    if (reduceMotion) {
+      bannerProgress.setValue(1);
+      return;
+    }
+    bannerProgress.setValue(0);
+    const animation = Animated.timing(bannerProgress, {
+      toValue: 1,
+      duration: motion.base,
+      easing: arrivalEasing,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [bannerProgress, hasReward, reduceMotion, rewardId]);
 
   if (reward === undefined) return null;
 
@@ -36,6 +75,44 @@ export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps)
           return definition === undefined ? [] : [{ definition, quantity: stack.quantity }];
         });
 
+  const rewardChips: RewardChipModel[] = [
+    {
+      id: 'currency',
+      label: '通貨',
+      value: `+${reward.finalReward.currency}`,
+      color: colors.gold,
+    },
+    {
+      id: 'experience',
+      label: '経験値',
+      value: `+${reward.finalReward.experience}`,
+      color: colors.success,
+    },
+    ...Object.entries(reward.finalReward.materials).map(([id, amount]) => ({
+      id: `material-${id}`,
+      label: MATERIAL_NAMES[id] ?? id,
+      value: `+${amount ?? 0}`,
+      color: colors.primary,
+    })),
+    ...(taskReward !== undefined
+      ? [
+          {
+            id: 'stardust',
+            label: '星屑',
+            value: `+${taskReward.stardust}`,
+            color: colors.accent,
+          },
+        ]
+      : []),
+    ...droppedItems.map(({ definition, quantity }) => ({
+      id: `drop-${definition.id}`,
+      label: `${definition.icon} ${definition.name}`,
+      value: `+${quantity}`,
+      color: rarityColor(definition.rarity),
+      emphasis: definition.rarity === 'SSR' || definition.rarity === 'UR',
+    })),
+  ];
+
   const session = sessionHistory.find((item) => item.id === reward.workSessionId);
   const interrupted = session?.result === 'interrupted';
   const endedAtMs =
@@ -43,6 +120,19 @@ export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps)
   const workMinutes =
     session !== undefined ? sessionElapsedSeconds(session, endedAtMs) / 60 : 0;
   const recommendedMinutes = recommendedRestMinutes(workMinutes);
+  const bannerAnimatedStyle = reduceMotion
+    ? undefined
+    : {
+        opacity: bannerProgress,
+        transform: [
+          {
+            translateY: bannerProgress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [8, 0],
+            }),
+          },
+        ],
+      };
 
   return (
     <Panel
@@ -50,7 +140,9 @@ export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps)
       eyebrow={interrupted ? 'PAUSED QUEST' : 'QUEST RESULT'}
       tone={interrupted ? 'primary' : 'success'}
     >
-      <View style={[styles.banner, interrupted ? styles.bannerPaused : null]}>
+      <Animated.View
+        style={[styles.banner, interrupted ? styles.bannerPaused : null, bannerAnimatedStyle]}
+      >
         <View pointerEvents="none" style={styles.bannerDecor}>
           <View style={styles.bannerGlow} />
         </View>
@@ -73,63 +165,53 @@ export function RewardResultPanel({ rewardId, onClose }: RewardResultPanelProps)
           </View>
         </View>
         <View style={styles.rewardRow}>
-          <RewardChip label="通貨" value={`+${reward.finalReward.currency}`} color={colors.gold} />
-          <RewardChip
-            label="経験値"
-            value={`+${reward.finalReward.experience}`}
-            color={colors.success}
-          />
-          {Object.entries(reward.finalReward.materials).map(([id, amount]) => (
+          {rewardChips.map((chip, index) => (
             <RewardChip
-              key={id}
-              label={MATERIAL_NAMES[id] ?? id}
-              value={`+${amount ?? 0}`}
-              color={colors.primary}
-            />
-          ))}
-          {taskReward !== undefined && (
-            <RewardChip label="星屑" value={`+${taskReward.stardust}`} color={colors.accent} />
-          )}
-          {droppedItems.map(({ definition, quantity }) => (
-            <RewardChip
-              key={definition.id}
-              label={`${definition.icon} ${definition.name}`}
-              value={`+${quantity}`}
-              color={rarityColor(definition.rarity)}
+              key={`${rewardId}-${chip.id}`}
+              label={chip.label}
+              value={chip.value}
+              color={chip.color}
+              emphasis={chip.emphasis === true}
+              delay={Math.min(index, 4) * 50}
+              reduceMotion={reduceMotion}
             />
           ))}
         </View>
-        {taskReward !== undefined && (
-          <Text style={styles.meta}>
-            判定: キーワード判定 ・ 難易度 {taskReward.aiEvaluation.difficulty}
-            {droppedItems.length === 0 ? ' ・ 結晶・素材なし' : ''}
-          </Text>
-        )}
-        <Text style={styles.meta}>{reward.inputSummary}</Text>
-        {reward.rewardMultiplier !== undefined && reward.rewardMultiplier !== 1 && (
-          <Text style={styles.multiplier}>
-            週間継続倍率 ×{reward.rewardMultiplier.toFixed(2)} 適用
-          </Text>
-        )}
-      </View>
+        <View style={styles.metaBlock}>
+          {taskReward !== undefined && (
+            <Text style={styles.meta}>
+              判定: キーワード判定 ・ 難易度 {taskReward.aiEvaluation.difficulty}
+              {droppedItems.length === 0 ? ' ・ 結晶・素材なし' : ''}
+            </Text>
+          )}
+          <Text style={styles.meta}>{reward.inputSummary}</Text>
+          {reward.rewardMultiplier !== undefined && reward.rewardMultiplier !== 1 && (
+            <Text style={styles.multiplier}>
+              週間継続倍率 ×{reward.rewardMultiplier.toFixed(2)} 適用
+            </Text>
+          )}
+        </View>
+      </Animated.View>
 
       {interrupted ? (
         <Text style={styles.meta}>
           クエストは中断中として保持されています。いつでも再開できます。
         </Text>
-      ) : (
-        <RestSection
-          workMinutes={workMinutes}
-          recommendedMinutes={recommendedMinutes}
-          sourceSessionId={reward.workSessionId}
-        />
-      )}
+      ) : null}
 
       <GameButton
         label={interrupted ? '中断中のクエスト一覧へ' : 'クエスト一覧に戻る'}
         variant="secondary"
         onPress={onClose}
       />
+
+      {!interrupted && (
+        <RestSection
+          workMinutes={workMinutes}
+          recommendedMinutes={recommendedMinutes}
+          sourceSessionId={reward.workSessionId}
+        />
+      )}
     </Panel>
   );
 }
@@ -215,13 +297,67 @@ function rarityColor(rarity: 'N' | 'R' | 'SR' | 'SSR' | 'UR'): string {
   }
 }
 
-function RewardChip({ label, value, color }: { label: string; value: string; color: string }) {
+function RewardChip({
+  label,
+  value,
+  color,
+  emphasis,
+  delay,
+  reduceMotion,
+}: {
+  label: string;
+  value: string;
+  color: string;
+  emphasis: boolean;
+  delay: number;
+  reduceMotion: boolean;
+}) {
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      progress.setValue(1);
+      return;
+    }
+    progress.setValue(0);
+    const animation = Animated.timing(progress, {
+      toValue: 1,
+      duration: motion.fast,
+      delay,
+      easing: arrivalEasing,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [delay, progress, reduceMotion]);
+
+  const animatedStyle = reduceMotion
+    ? undefined
+    : {
+        opacity: progress,
+        transform: [
+          {
+            translateY: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [6, 0],
+            }),
+          },
+        ],
+      };
+  const emphasisStyle = emphasis
+    ? {
+        borderColor: color,
+        backgroundColor: withAlpha(color, 0.12),
+        ...shadows.soft,
+      }
+    : null;
+
   return (
-    <View style={styles.rewardChip}>
+    <Animated.View style={[styles.rewardChip, emphasisStyle, animatedStyle]}>
       <View style={[styles.rewardDot, { backgroundColor: color }]} />
       <Text style={styles.rewardLabel}>{label}</Text>
       <Text style={styles.rewardValue}>{value}</Text>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -325,6 +461,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: typography.caption.fontSize,
     fontWeight: '900',
+  },
+  metaBlock: {
+    gap: 2,
   },
   meta: {
     color: colors.textMuted,

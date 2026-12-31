@@ -1,9 +1,21 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CHARACTER_DEFINITIONS } from '@tasmate/core';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useMobileAppStore } from '../stores/appStore';
 import { DECORATIVE_GLYPH_MAX_FONT_SCALE } from '../theme/largeText';
-import { attributeColor, colors, typography, radius, shadows, spacing } from '../theme/tokens';
+import { arrivalEasing } from '../theme/motion';
+import {
+  attributeColor,
+  colors,
+  control,
+  motion,
+  typography,
+  radius,
+  shadows,
+  spacing,
+} from '../theme/tokens';
 
 const KIND_LABELS: Record<string, string> = {
   'consecutive-work': '連続作業のおうえん',
@@ -16,6 +28,26 @@ export function SupportToast() {
   const supportEvents = useMobileAppStore((s) => s.supportEvents);
   const acknowledgeSupportEvent = useMobileAppStore((s) => s.acknowledgeSupportEvent);
   const event = supportEvents.find((item) => !item.seen);
+  const reduceMotion = useReducedMotion();
+  const progress = useRef(new Animated.Value(0)).current;
+  const eventId = event?.id;
+
+  useEffect(() => {
+    if (eventId === undefined) return;
+    if (reduceMotion) {
+      progress.setValue(1);
+      return;
+    }
+    progress.setValue(0);
+    const animation = Animated.timing(progress, {
+      toValue: 1,
+      duration: motion.base,
+      easing: arrivalEasing,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [eventId, progress, reduceMotion]);
 
   if (event === undefined) return null;
 
@@ -23,10 +55,23 @@ export function SupportToast() {
     CHARACTER_DEFINITIONS.find((definition) => definition.id === event.characterId) ??
     CHARACTER_DEFINITIONS[0];
   const palette = attributeColor(character.attribute);
+  const animatedStyle = reduceMotion
+    ? undefined
+    : {
+        opacity: progress,
+        transform: [
+          {
+            translateY: progress.interpolate({
+              inputRange: [0, 1],
+              outputRange: [12, 0],
+            }),
+          },
+        ],
+      };
 
   return (
     <View pointerEvents="box-none" style={[styles.layer, { bottom: insets.bottom + 92 }]}>
-      <View style={styles.toast} accessibilityRole="alert">
+      <Animated.View style={[styles.toast, animatedStyle]} accessibilityRole="alert">
         <View style={[styles.avatar, { backgroundColor: `${palette}25`, borderColor: palette }]}>
           <Text
             style={[styles.avatarText, { color: palette }]}
@@ -45,16 +90,18 @@ export function SupportToast() {
           accessibilityRole="button"
           accessibilityLabel="応援メッセージを閉じる"
           onPress={() => acknowledgeSupportEvent(event.id)}
-          style={({ pressed }) => [styles.close, pressed ? styles.pressed : null]}
+          style={({ pressed }) => [styles.closeHit, pressed ? styles.pressed : null]}
         >
-          <Text
-            style={styles.closeText}
-            maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
-          >
-            ×
-          </Text>
+          <View style={styles.closeGlyph}>
+            <Text
+              style={styles.closeText}
+              maxFontSizeMultiplier={DECORATIVE_GLYPH_MAX_FONT_SCALE}
+            >
+              ×
+            </Text>
+          </View>
         </Pressable>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -105,10 +152,17 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     lineHeight: 19,
   },
-  close: {
+  closeHit: {
+    width: control.minTouch,
+    height: control.minTouch,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+  },
+  closeGlyph: {
     width: 28,
     height: 28,
-    flexShrink: 0,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',

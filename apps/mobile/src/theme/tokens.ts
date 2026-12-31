@@ -7,6 +7,7 @@ export {
   colors,
   control,
   easing,
+  easingBezier,
   elevation,
   fontWeight,
   gradients,
