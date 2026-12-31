@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { colors, cssVariables } from '@tasmate/design-tokens';
+import { colors, cssVariables, easing, easingBezier } from '@tasmate/design-tokens';
 
 function readRepoFile(relativePath: string): string {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
@@ -31,6 +31,20 @@ describe('design tokens の利用', () => {
       expect(cssVariables[cssVar], cssVar).toBe(colors[colorKey]);
       expect(declared.get(cssVar)?.toLowerCase(), cssVar).toBe(colors[colorKey].toLowerCase());
     }
+  });
+
+  it('到着イージングの CSS / Native 制御点 / tokens.css が同期している', () => {
+    const tokensCss = readRepoFile('src/styles/tokens.css');
+    const declared = new Map<string, string>();
+    for (const match of tokensCss.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
+      declared.set(match[1], match[2].trim());
+    }
+
+    expect(easing.pop).toBe(`cubic-bezier(${easingBezier.pop.join(', ')})`);
+    expect(cssVariables['--ease-pop']).toBe(easing.pop);
+    expect(cssVariables['--ease-smooth']).toBe(easing.smooth);
+    expect(declared.get('--ease-pop')).toBe(easing.pop);
+    expect(declared.get('--ease-smooth')).toBe(easing.smooth);
   });
 
   it('global.css の border 宣言に生の HEX 色を使わない', () => {

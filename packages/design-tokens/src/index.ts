@@ -234,10 +234,17 @@ export const motion = {
   slow: 380,
 } as const;
 
+const POP_EASING_BEZIER = [0.22, 1, 0.36, 1] as const;
+
 /** 到着は自然に減速させ、オーバーシュートするバウンド曲線は使わない。 */
 export const easing = {
   smooth: 'ease-out',
-  pop: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  pop: `cubic-bezier(${POP_EASING_BEZIER.join(', ')})`,
+} as const;
+
+/** React Native の Easing.bezier で Web と同じ到着カーブを使うための制御点。 */
+export const easingBezier = {
+  pop: POP_EASING_BEZIER,
 } as const;
 
 /**
