@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { DESTINATIONS, activeCategories } from '@tasmate/core';
 import { useMobileAppStore } from '../../stores/appStore';
+import { useDiscardGuard } from '../../hooks/useDiscardGuard';
 import { useLargeText } from '../../hooks/useLargeText';
 import { partyEfficiencyMap, partyTotalEfficiency } from '../../lib/party';
 import { FormField, GameButton, GameTextInput, ModalSheet } from '../../ui';
@@ -30,19 +31,53 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [titleError, setTitleError] = useState<string | null>(null);
+  const baselineRef = useRef<string | null>(null);
+  const titleRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
-    if (!open) return;
-    setTitle('');
-    setDescription('');
-    setSelection({
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
+    const initialTitle = '';
+    const initialDescription = '';
+    const initialSelection: CategorySelection = {
       categoryId: activeCategories(useMobileAppStore.getState().categories)[0]?.id ?? '',
       subCategoryId: '',
-    });
-    setDestinationId(DESTINATIONS[0].id);
-    setSelectedIds(characters[0] !== undefined ? [characters[0].definitionId] : []);
+    };
+    const initialDestinationId = DESTINATIONS[0].id;
+    const initialSelectedIds =
+      characters[0] !== undefined ? [characters[0].definitionId] : [];
+    setTitle(initialTitle);
+    setDescription(initialDescription);
+    setSelection(initialSelection);
+    setDestinationId(initialDestinationId);
+    setSelectedIds(initialSelectedIds);
     setError(null);
+    setTitleError(null);
+    baselineRef.current = JSON.stringify({
+      title: initialTitle,
+      description: initialDescription,
+      categoryId: initialSelection.categoryId,
+      subCategoryId: initialSelection.subCategoryId,
+      destinationId: initialDestinationId,
+      selectedIds: initialSelectedIds,
+    });
   }, [open, characters]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !==
+      JSON.stringify({
+        title,
+        description,
+        categoryId: selection.categoryId,
+        subCategoryId: selection.subCategoryId,
+        destinationId,
+        selectedIds,
+      });
+  const requestClose = useDiscardGuard(isDirty, onClose);
 
   const destination = DESTINATIONS.find((item) => item.id === destinationId) ?? DESTINATIONS[0];
   const efficiencyById = useMemo(
@@ -52,19 +87,21 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   const totalEfficiency = partyTotalEfficiency(efficiencyById, selectedIds);
 
   const toggleCharacter = (definitionId: string) => {
-    setSelectedIds((current) =>
-      current.includes(definitionId)
-        ? current.filter((id) => id !== definitionId)
-        : [...current, definitionId],
-    );
+    const next = selectedIds.includes(definitionId)
+      ? selectedIds.filter((id) => id !== definitionId)
+      : [...selectedIds, definitionId];
+    setSelectedIds(next);
+    if (next.length > 0) setError(null);
   };
 
   const handleStart = () => {
     const trimmedTitle = title.trim();
     if (trimmedTitle === '') {
-      setError('タスク名を入力してください。');
+      setTitleError('タスク名を入力してください。');
+      titleRef.current?.focus();
       return;
     }
+    setTitleError(null);
     if (selectedIds.length === 0) {
       setError('派遣する仲間を1人以上選んでください。');
       return;
@@ -92,14 +129,20 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
       visible={open}
       title="ストップウォッチで開始"
       subtitle="予定時間を決めず、今から経過時間を計測します"
-      onClose={onClose}
+      onClose={requestClose}
     >
-      <FormField label="タスク名（必須）">
+      <FormField label="タスク名（必須）" error={titleError ?? undefined}>
         <GameTextInput
+          inputRef={titleRef}
           value={title}
-          onChangeText={setTitle}
+          onChangeText={(value) => {
+            setTitle(value);
+            if (titleError !== null && value.trim() !== '') setTitleError(null);
+          }}
           placeholder="例：数学の問題集 p.40-50"
           maxLength={100}
+          invalid={titleError !== null}
+          accessibilityHint={titleError ?? undefined}
         />
       </FormField>
 
@@ -138,14 +181,21 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
         onToggle={toggleCharacter}
       />
 
-      {error !== null && <Text style={styles.error}>{error}</Text>}
+      {error !== null && (
+        <Text
+          style={styles.error}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          {error}
+        </Text>
+      )}
 
       <GameButton
         label={
           selectedIds.length === 0 ? '仲間を選んでください' : 'ストップウォッチで開始'
         }
         onPress={handleStart}
-        disabled={selectedIds.length === 0}
         size="lg"
       />
     </ModalSheet>

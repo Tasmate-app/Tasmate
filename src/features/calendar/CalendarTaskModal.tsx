@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { useConfirm } from '../../hooks/useConfirm';
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
 import {
   addMinutesToTime,
   isValidTime,
@@ -32,6 +33,22 @@ interface CalendarTaskModalProps {
   onClose: () => void;
 }
 
+interface CalendarFormSnapshot {
+  title: string;
+  description: string;
+  categoryId: string;
+  subCategoryId: string;
+  estimatedMinutes: number;
+  timerMode: TimerMode;
+  date: string;
+  hasTime: boolean;
+  startTime: string;
+  endTime: string;
+  isRoutine: boolean;
+  repeat?: boolean;
+  daysOfWeek?: number[];
+}
+
 /** 週間カレンダーの予定作成・編集モーダル */
 export function CalendarTaskModal({ open, initialDate, task, onClose }: CalendarTaskModalProps) {
   const createTask = useAppStore((s) => s.createTask);
@@ -40,7 +57,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
   const failQuest = useAppStore((s) => s.failQuest);
   const createRecurrenceRule = useAppStore((s) => s.createRecurrenceRule);
   const categories = useAppStore((s) => s.categories);
-  const { confirm, confirmDialog } = useConfirm();
+  const baselineRef = useRef<string | null>(null);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -57,47 +74,111 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
   const [isRoutine, setIsRoutine] = useState(false);
   const [daysOfWeek, setDaysOfWeek] = useState<number[]>([]);
   const [error, setError] = useState('');
+  const [titleError, setTitleError] = useState('');
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const isEdit = task !== undefined;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
     if (task !== undefined) {
-      setTitle(task.title);
-      setDescription(task.description);
-      setSelection({
+      const initialSelection = {
         categoryId:
           task.categoryId ?? findCategoryByName(categories, task.category)?.id ?? '',
         subCategoryId: task.subCategoryId ?? '',
-      });
-      setEstimatedMinutes(task.timerMode === 'stopwatch' ? 25 : task.estimatedMinutes);
-      setDate(task.scheduledDate ?? initialDate);
+      };
+      const initialEstimatedMinutes =
+        task.timerMode === 'stopwatch' ? 25 : task.estimatedMinutes;
+      const initialDateValue = task.scheduledDate ?? initialDate;
+      const initialStartTime = task.startTime ?? '18:00';
+      const initialEndTime = task.endTime ?? '19:00';
+      const initialTimerMode: TimerMode =
+        task.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate';
       const timed =
         task.timerMode === 'stopwatch'
           ? task.startTime !== undefined
           : task.startTime !== undefined && task.endTime !== undefined;
+      setTitle(task.title);
+      setDescription(task.description);
+      setSelection(initialSelection);
+      setEstimatedMinutes(initialEstimatedMinutes);
+      setDate(initialDateValue);
       setHasTime(timed);
-      setStartTime(task.startTime ?? '18:00');
-      setEndTime(task.endTime ?? '19:00');
-      setTimerMode(task.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
+      setStartTime(initialStartTime);
+      setEndTime(initialEndTime);
+      setTimerMode(initialTimerMode);
       setRepeat(false);
       setIsRoutine(false);
+      baselineRef.current = JSON.stringify({
+        title: task.title,
+        description: task.description,
+        categoryId: initialSelection.categoryId,
+        subCategoryId: initialSelection.subCategoryId,
+        estimatedMinutes: initialEstimatedMinutes,
+        timerMode: initialTimerMode,
+        date: initialDateValue,
+        hasTime: timed,
+        startTime: initialStartTime,
+        endTime: initialEndTime,
+        isRoutine: false,
+      } satisfies CalendarFormSnapshot);
     } else {
+      const defaultSelection = createDefaultCategorySelection(categories);
+      const initialStartTime = '18:00';
+      const initialEndTime = addMinutesToTime(initialStartTime, 25) ?? '18:25';
+      const initialDays = [weekdayNumber(parseDateKey(initialDate))];
       setTitle('');
       setDescription('');
-      setSelection(createDefaultCategorySelection(categories));
+      setSelection(defaultSelection);
       setEstimatedMinutes(25);
       setTimerMode('estimate');
       setDate(initialDate);
       setHasTime(false);
-      setStartTime('18:00');
-      setEndTime(addMinutesToTime('18:00', 25) ?? '18:25');
+      setStartTime(initialStartTime);
+      setEndTime(initialEndTime);
       setRepeat(false);
       setIsRoutine(false);
-      setDaysOfWeek([weekdayNumber(parseDateKey(initialDate))]);
+      setDaysOfWeek(initialDays);
+      baselineRef.current = JSON.stringify({
+        title: '',
+        description: '',
+        categoryId: defaultSelection.categoryId,
+        subCategoryId: defaultSelection.subCategoryId,
+        estimatedMinutes: 25,
+        timerMode: 'estimate',
+        date: initialDate,
+        hasTime: false,
+        startTime: initialStartTime,
+        endTime: initialEndTime,
+        isRoutine: false,
+        repeat: false,
+        daysOfWeek: initialDays,
+      } satisfies CalendarFormSnapshot);
     }
     setError('');
+    setTitleError('');
   }, [open, task, initialDate, categories]);
+
+  const snapshot: CalendarFormSnapshot = {
+    title,
+    description,
+    categoryId: selection.categoryId,
+    subCategoryId: selection.subCategoryId,
+    estimatedMinutes,
+    timerMode,
+    date,
+    hasTime,
+    startTime,
+    endTime,
+    isRoutine,
+    ...(isEdit ? {} : { repeat, daysOfWeek }),
+  };
+  const isDirty =
+    baselineRef.current !== null && baselineRef.current !== JSON.stringify(snapshot);
+  const { confirm, confirmDialog, requestClose } = useUnsavedChangesGuard(isDirty, onClose);
 
   if (!open) return null;
 
@@ -149,7 +230,12 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (title.trim() === '') return;
+    if (title.trim() === '') {
+      setTitleError('予定名を入力してください。');
+      titleInputRef.current?.focus();
+      return;
+    }
+    setTitleError('');
     const stopwatch = timerMode === 'stopwatch';
     let resolvedEndTime = stopwatch ? undefined : endTime;
     if (hasTime) {
@@ -249,7 +335,7 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
     <>
       <Modal
         open
-        onClose={onClose}
+        onClose={requestClose}
         className="calendar-modal"
         ariaLabel={isEdit ? '予定を編集' : '予定を追加'}
       >
@@ -259,15 +345,28 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
             この予定は繰り返しルールから生成されています。ここでの変更は今回の予定だけに適用されます。
           </p>
         )}
-        <form onSubmit={onSubmit}>
-          <Field label="予定名（必須）" htmlFor="calendar-title">
+        <form onSubmit={onSubmit} noValidate>
+          <Field
+            label="予定名（必須）"
+            htmlFor="calendar-title"
+            error={titleError === '' ? undefined : titleError}
+          >
             <TextInput
+              ref={titleInputRef}
               id="calendar-title"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                const nextTitle = event.target.value;
+                setTitle(nextTitle);
+                if (titleError !== '' && nextTitle.trim() !== '') setTitleError('');
+              }}
               placeholder="例：英語の長文読解"
               maxLength={100}
               required
+              aria-invalid={titleError === '' ? undefined : true}
+              aria-describedby={
+                titleError === '' ? undefined : fieldErrorId('calendar-title')
+              }
             />
           </Field>
           <Field label="内容・メモ" htmlFor="calendar-desc">
@@ -435,10 +534,8 @@ export function CalendarTaskModal({ open, initialDate, task, onClose }: Calendar
           {error !== '' && <p className="form-error">{error}</p>}
 
           <div className="btn-row">
-            <Button type="submit" disabled={title.trim() === ''}>
-              {isEdit ? '保存' : '予定を追加'}
-            </Button>
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button type="submit">{isEdit ? '保存' : '予定を追加'}</Button>
+            <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               キャンセル
             </Button>
             {(task?.status === 'planned' || task?.status === 'interrupted') && (

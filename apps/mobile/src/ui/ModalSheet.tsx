@@ -40,7 +40,7 @@ export function ModalSheet({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={[
           styles.overlay,
           { paddingLeft: insets.left, paddingRight: insets.right },
