@@ -10,6 +10,8 @@ interface SortieResultProps {
   onClose: () => void;
 }
 
+const MAX_DROP_STAGGER = 3;
+
 /** 完了リザルト（報酬確定の表示に専念し、次のクエスト選択へ誘導） */
 export function SortieResult({ rewardId, onClose }: SortieResultProps) {
   const rewards = useAppStore((s) => s.rewards);
@@ -32,9 +34,12 @@ export function SortieResult({ rewardId, onClose }: SortieResultProps) {
 
   return (
     <Card title={interrupted ? 'クエストを中断しました' : 'クエスト完了！'}>
-      <div className="result-banner" role="status">
+      <div
+        className={`result-banner${interrupted ? ' result-banner--paused' : ''}`}
+        role="status"
+      >
         {interrupted && (
-          <p className="list-item__meta">
+          <p className="result-banner__notice">
             ここまでの報酬を確定しました。クエストは中断中として保持され、いつでも再開できます。
           </p>
         )}
@@ -52,10 +57,13 @@ export function SortieResult({ rewardId, onClose }: SortieResultProps) {
             <p className="result-drops__stardust">
               <span aria-hidden="true">✨</span> 星屑 +{taskReward.stardust}
             </p>
-            {droppedItems.map(({ definition, quantity }) => (
+            {droppedItems.map(({ definition, quantity }, index) => (
               <span
                 key={definition.id}
                 className={`result-drop rarity-${definition.rarity.toLowerCase()}`}
+                style={{
+                  animationDelay: `${Math.min(index, MAX_DROP_STAGGER) * 60}ms`,
+                }}
               >
                 <span className="result-drop__icon" aria-hidden="true">
                   {definition.icon}
@@ -68,22 +76,26 @@ export function SortieResult({ rewardId, onClose }: SortieResultProps) {
               </span>
             ))}
             {droppedItems.length === 0 && (
-              <p className="list-item__meta">結晶・素材のドロップはありませんでした。</p>
+              <span className="list-item__meta">結晶・素材なし</span>
             )}
+          </div>
+        )}
+        <div className="result-banner__meta">
+          {taskReward !== undefined && (
             <p className="list-item__meta">
               判定: キーワード判定 ・ 難易度 {taskReward.aiEvaluation.difficulty}
             </p>
-          </div>
-        )}
-        <p className="list-item__meta">{reward.inputSummary}</p>
-        <p className="list-item__meta">{reward.reason}</p>
+          )}
+          <p className="list-item__meta">{reward.inputSummary}</p>
+          <p className="list-item__meta">{reward.reason}</p>
+        </div>
       </div>
-      {!interrupted && <RestPrompt rewardId={rewardId} />}
       <div className="btn-row">
         <Button variant="secondary" onClick={onClose}>
           {interrupted ? '中断中のクエスト一覧へ' : 'クエスト一覧に戻る'}
         </Button>
       </div>
+      {!interrupted && <RestPrompt rewardId={rewardId} />}
     </Card>
   );
 }

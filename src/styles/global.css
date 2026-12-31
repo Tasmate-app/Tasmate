@@ -1305,13 +1305,39 @@ h3 {
   background: var(--color-success-soft);
   padding: var(--space-md) var(--space-lg);
   margin-bottom: var(--space-md);
-  animation: modal-pop 200ms ease-out;
+  animation: modal-pop 200ms var(--ease-smooth);
+}
+
+.result-banner--paused {
+  border-color: var(--color-border-strong);
+  background: var(--color-primary-pale);
+}
+
+.result-banner__notice {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--font-body-small);
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 
 .result-banner__title {
   margin: 0 0 var(--space-sm);
   font-weight: 900;
   color: var(--color-success-ink);
+}
+
+.result-banner--paused .result-banner__title {
+  color: var(--color-primary-dark);
+}
+
+.result-banner__meta {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-sm);
+}
+
+.result-banner__meta .list-item__meta {
+  margin: 0;
 }
 
 .shop-feedback {
@@ -3504,11 +3530,10 @@ h3 {
 
 .rest-prompt {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: linear-gradient(145deg, var(--color-primary-pale), var(--color-surface));
-  padding: var(--space-lg);
-  margin-bottom: var(--space-md);
-  animation: modal-pop 200ms ease-out;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  padding: var(--space-md) var(--space-lg);
+  margin-top: var(--space-md);
 }
 
 .rest-prompt--active {
@@ -3623,13 +3648,18 @@ h3 {
 .support-toast__close {
   appearance: none;
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-min-touch);
+  min-height: var(--control-min-touch);
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-heading);
   line-height: 1;
-  padding: 2px 6px;
+  padding: 0;
   cursor: pointer;
 }
 
@@ -4474,7 +4504,11 @@ h3 {
 .result-drops__stardust {
   margin: 0;
   font-weight: 700;
-  color: #0369a1;
+  color: var(--color-primary-dark);
+}
+
+.result-drops .list-item__meta {
+  margin: 0;
 }
 
 .result-drop {
@@ -4485,7 +4519,12 @@ h3 {
   border-radius: 999px;
   background: var(--color-surface);
   padding: 4px 10px;
-  animation: drop-pop 360ms var(--ease-pop);
+  animation: drop-pop var(--anim-base) var(--ease-pop) both;
+}
+
+.result-drop.rarity-ssr,
+.result-drop.rarity-ur {
+  box-shadow: var(--shadow-soft);
 }
 
 .result-drop__icon {
