@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
 import { useAppStore } from '../../stores/appStore';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
 import { createDefaultCategorySelection } from '../taxonomy/categorySelection';
@@ -13,6 +14,19 @@ import { PartyFormation } from './PartyFormation';
 interface StopwatchStartModalProps {
   open: boolean;
   onClose: () => void;
+}
+
+interface StopwatchFormSnapshot {
+  title: string;
+  description: string;
+  categoryId: string;
+  subCategoryId: string;
+  destinationId: string;
+  characterIds: string[];
+}
+
+function serializeSnapshot(snapshot: StopwatchFormSnapshot): string {
+  return JSON.stringify(snapshot);
 }
 
 /** 内容を設定したストップウォッチタスクを、その場で開始するモーダル */
@@ -29,18 +43,42 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
   const [characterIds, setCharacterIds] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const baselineRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
+    const defaultSelection = createDefaultCategorySelection(categories);
+    const initialCharacterIds =
+      characters[0] !== undefined ? [characters[0].definitionId] : [];
     setTitle('');
     setDescription('');
-    setSelection(createDefaultCategorySelection(categories));
+    setSelection(defaultSelection);
     setDestinationId(DESTINATIONS[0].id);
-    setCharacterIds(
-      characters[0] !== undefined ? [characters[0].definitionId] : [],
-    );
+    setCharacterIds(initialCharacterIds);
     setError('');
+    baselineRef.current = serializeSnapshot({
+      title: '',
+      description: '',
+      categoryId: defaultSelection.categoryId,
+      subCategoryId: defaultSelection.subCategoryId,
+      destinationId: DESTINATIONS[0].id,
+      characterIds: initialCharacterIds,
+    });
   }, [open, characters, categories]);
+
+  const currentSnapshot = serializeSnapshot({
+    title,
+    description,
+    categoryId: selection.categoryId,
+    subCategoryId: selection.subCategoryId,
+    destinationId,
+    characterIds,
+  });
+  const isDirty = baselineRef.current !== null && baselineRef.current !== currentSnapshot;
+  const { requestClose, confirmDialog } = useUnsavedChangesGuard(isDirty, onClose);
 
   if (!open) return null;
 
@@ -78,8 +116,9 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   };
 
   return (
-    <Modal open onClose={onClose} ariaLabel="ストップウォッチで開始">
-      <h2>ストップウォッチで開始</h2>
+    <>
+      <Modal open onClose={requestClose} ariaLabel="ストップウォッチで開始">
+        <h2>ストップウォッチで開始</h2>
         <p className="list-item__meta">
           予定時間を決めず、今から経過時間を計測します。終了時に報酬を確定します。
         </p>
@@ -136,11 +175,13 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
             <Button type="submit" disabled={title.trim() === '' || characterIds.length === 0}>
               ストップウォッチで開始
             </Button>
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               閉じる
             </Button>
           </div>
         </form>
-    </Modal>
+      </Modal>
+      {confirmDialog}
+    </>
   );
 }

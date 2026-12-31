@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
 import { useAppStore } from '../../stores/appStore';
 import type { Task } from '../../types/index';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
@@ -25,9 +26,13 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     subCategoryId: '',
   });
   const [error, setError] = useState('');
+  const baselineRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!open || task === undefined) return;
+    if (!open || task === undefined) {
+      baselineRef.current = null;
+      return;
+    }
     const categoryId =
       task.categoryId ??
       categories.find((category) => category.name === task.category)?.id ??
@@ -43,7 +48,24 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
     setDescription(task.description);
     setSelection({ categoryId, subCategoryId });
     setError('');
+    baselineRef.current = JSON.stringify({
+      title: task.title,
+      description: task.description,
+      categoryId,
+      subCategoryId,
+    });
   }, [open, task, categories, subCategories]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !==
+      JSON.stringify({
+        title,
+        description,
+        categoryId: selection.categoryId,
+        subCategoryId: selection.subCategoryId,
+      });
+  const { requestClose, confirmDialog } = useUnsavedChangesGuard(isDirty, onClose);
 
   if (!open || task === undefined) return null;
 
@@ -69,8 +91,9 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
   };
 
   return (
-    <Modal open onClose={onClose} ariaLabel="クエスト情報を編集">
-      <h2>クエスト情報を編集</h2>
+    <>
+      <Modal open onClose={requestClose} ariaLabel="クエスト情報を編集">
+        <h2>クエスト情報を編集</h2>
         <p className="list-item__meta">
           完了したクエストのタイトルと分類を修正できます。日付・時刻・計測方式は変更されません。
         </p>
@@ -102,11 +125,13 @@ export function QuestDetailsModal({ open, task, onClose }: QuestDetailsModalProp
             <Button type="submit" disabled={title.trim() === ''}>
               保存
             </Button>
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               キャンセル
             </Button>
           </div>
         </form>
-    </Modal>
+      </Modal>
+      {confirmDialog}
+    </>
   );
 }

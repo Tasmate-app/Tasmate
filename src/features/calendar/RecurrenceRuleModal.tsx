@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { addMinutesToTime, isValidTime, isValidTimeRange, WEEKDAY_LABELS } from '../../domain/weekly';
+import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
 import { useAppStore } from '../../stores/appStore';
 import type { RecurrenceRule, TimerMode } from '../../types/index';
 import { CategorySelectFields, type CategorySelection } from '../taxonomy/CategorySelectFields';
@@ -43,31 +44,81 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
   const [effectiveUntil, setEffectiveUntil] = useState('');
   const [isRoutine, setIsRoutine] = useState(false);
   const [error, setError] = useState('');
+  const baselineRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (rule === undefined) return;
-    setTitle(rule.title);
-    setDescription(rule.description);
-    setSelection({
+    if (rule === undefined) {
+      baselineRef.current = null;
+      return;
+    }
+    const initialSelection = {
       categoryId:
         rule.categoryId ?? findCategoryByName(categories, rule.category)?.id ?? '',
       subCategoryId: rule.subCategoryId ?? '',
-    });
-    setEstimatedMinutes(rule.timerMode === 'stopwatch' ? 25 : rule.estimatedMinutes);
-    setTimerMode(rule.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate');
-    setDaysOfWeek([...rule.daysOfWeek]);
+    };
+    const initialEstimatedMinutes =
+      rule.timerMode === 'stopwatch' ? 25 : rule.estimatedMinutes;
+    const initialTimerMode: TimerMode =
+      rule.timerMode === 'stopwatch' ? 'stopwatch' : 'estimate';
+    const initialDays = [...rule.daysOfWeek];
     const timed =
       rule.timerMode === 'stopwatch'
         ? rule.startTime !== undefined
         : rule.startTime !== undefined && rule.endTime !== undefined;
+    const initialStartTime = rule.startTime ?? '18:00';
+    const initialEndTime = rule.endTime ?? '19:00';
+    const initialEffectiveFrom = rule.effectiveFrom;
+    const initialEffectiveUntil = rule.effectiveUntil ?? '';
+    const initialIsRoutine = rule.isRoutine === true;
+    setTitle(rule.title);
+    setDescription(rule.description);
+    setSelection(initialSelection);
+    setEstimatedMinutes(initialEstimatedMinutes);
+    setTimerMode(initialTimerMode);
+    setDaysOfWeek(initialDays);
     setHasTime(timed);
-    setStartTime(rule.startTime ?? '18:00');
-    setEndTime(rule.endTime ?? '19:00');
-    setEffectiveFrom(rule.effectiveFrom);
-    setEffectiveUntil(rule.effectiveUntil ?? '');
-    setIsRoutine(rule.isRoutine === true);
+    setStartTime(initialStartTime);
+    setEndTime(initialEndTime);
+    setEffectiveFrom(initialEffectiveFrom);
+    setEffectiveUntil(initialEffectiveUntil);
+    setIsRoutine(initialIsRoutine);
     setError('');
+    baselineRef.current = JSON.stringify({
+      title: rule.title,
+      description: rule.description,
+      categoryId: initialSelection.categoryId,
+      subCategoryId: initialSelection.subCategoryId,
+      estimatedMinutes: initialEstimatedMinutes,
+      timerMode: initialTimerMode,
+      daysOfWeek: initialDays,
+      hasTime: timed,
+      startTime: initialStartTime,
+      endTime: initialEndTime,
+      effectiveFrom: initialEffectiveFrom,
+      effectiveUntil: initialEffectiveUntil,
+      isRoutine: initialIsRoutine,
+    });
   }, [rule, categories]);
+
+  const isDirty =
+    baselineRef.current !== null &&
+    baselineRef.current !==
+      JSON.stringify({
+        title,
+        description,
+        categoryId: selection.categoryId,
+        subCategoryId: selection.subCategoryId,
+        estimatedMinutes,
+        timerMode,
+        daysOfWeek,
+        hasTime,
+        startTime,
+        endTime,
+        effectiveFrom,
+        effectiveUntil,
+        isRoutine,
+      });
+  const { requestClose, confirmDialog } = useUnsavedChangesGuard(isDirty, onClose);
 
   if (rule === undefined) return null;
 
@@ -177,8 +228,9 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
   };
 
   return (
-    <Modal open onClose={onClose} className="calendar-modal" ariaLabel="繰り返し設定を編集">
-      <h2>繰り返し設定</h2>
+    <>
+      <Modal open onClose={requestClose} className="calendar-modal" ariaLabel="繰り返し設定を編集">
+        <h2>繰り返し設定</h2>
         <p className="list-item__meta">
           変更は今後の予定に適用されます。過去の完了記録と確定済みの週次判定は変更しません。
         </p>
@@ -334,7 +386,7 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
             <Button type="submit" disabled={title.trim() === ''}>
               保存
             </Button>
-            <Button type="button" variant="secondary" onClick={onClose}>
+            <Button type="button" variant="secondary" onClick={() => void requestClose()}>
               キャンセル
             </Button>
             <Button type="button" variant="danger" onClick={onDelete}>
@@ -342,6 +394,8 @@ export function RecurrenceRuleModal({ rule, onClose }: RecurrenceRuleModalProps)
             </Button>
           </div>
         </form>
-    </Modal>
+      </Modal>
+      {confirmDialog}
+    </>
   );
 }
