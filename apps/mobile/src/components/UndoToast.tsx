@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PendingDeletion } from '@tasmate/core';
 import { useMobileAppStore } from '../stores/appStore';
@@ -27,16 +27,57 @@ export function UndoToast() {
   const hasSupportEvent = useMobileAppStore((s) =>
     s.supportEvents.some((event) => !event.seen),
   );
+  const [pressing, setPressing] = useState(false);
+  const [screenReader, setScreenReader] = useState<boolean | null>(null);
+  const remainingRef = useRef<number | null>(null);
+  const deletionKey =
+    lastDeletion === null
+      ? null
+      : `${lastDeletion.kind}:${lastDeletion.id}:${lastDeletion.deletedAt}`;
+  const remainingKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (lastDeletion === null) return;
-    const remaining = Math.max(
-      0,
-      Date.parse(lastDeletion.deletedAt) + UNDO_VISIBLE_MS - Date.now(),
+    let active = true;
+    AccessibilityInfo.isScreenReaderEnabled()
+      .then((enabled) => {
+        if (active) setScreenReader(enabled);
+      })
+      .catch(() => {
+        if (active) setScreenReader(false);
+      });
+    const subscription = AccessibilityInfo.addEventListener(
+      'screenReaderChanged',
+      (enabled) => setScreenReader(enabled),
     );
-    const timer = setTimeout(dismissLastDeletion, remaining);
-    return () => clearTimeout(timer);
-  }, [lastDeletion, dismissLastDeletion]);
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (remainingKeyRef.current !== deletionKey) {
+      remainingKeyRef.current = deletionKey;
+      remainingRef.current = null;
+    }
+    if (lastDeletion === null) return undefined;
+    if (remainingRef.current === null) {
+      remainingRef.current = Math.max(
+        0,
+        Date.parse(lastDeletion.deletedAt) + UNDO_VISIBLE_MS - Date.now(),
+      );
+    }
+    if (screenReader !== false || pressing) return undefined;
+    const startedAt = Date.now();
+    const timer = setTimeout(dismissLastDeletion, remainingRef.current ?? 0);
+    return () => {
+      clearTimeout(timer);
+      remainingRef.current = Math.max(
+        0,
+        (remainingRef.current ?? 0) - (Date.now() - startedAt),
+      );
+    };
+  }, [deletionKey, lastDeletion, dismissLastDeletion, screenReader, pressing]);
 
   if (lastDeletion === null) return null;
 
@@ -53,6 +94,9 @@ export function UndoToast() {
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
         accessibilityLabel="削除の取り消し"
+        onTouchStart={() => setPressing(true)}
+        onTouchEnd={() => setPressing(false)}
+        onTouchCancel={() => setPressing(false)}
       >
         <Text style={[styles.message, largeText ? styles.messageLarge : null]}>
           {KIND_LABELS[lastDeletion.kind]}「{lastDeletion.label}」を削除しました
