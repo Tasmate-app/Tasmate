@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
+import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
 import { useAppStore } from '../../stores/appStore';

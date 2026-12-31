@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
+import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { toDateKey } from '../../domain/weekly';
@@ -65,7 +66,7 @@ export function QuestCreateModal({
       baselineRef.current = null;
       return;
     }
-    const defaultSelection = createDefaultCategorySelection(categories);
+    const defaultSelection = createDefaultCategorySelection(useAppStore.getState().categories);
     const nextDate = initialDate ?? toDateKey(new Date());
     setTitle('');
     setDescription('');
@@ -83,7 +84,7 @@ export function QuestCreateModal({
       timerMode: 'estimate',
       scheduledDate: nextDate,
     });
-  }, [open, initialDate, categories]);
+  }, [open, initialDate]);
 
   const currentSnapshot = serializeSnapshot({
     title,

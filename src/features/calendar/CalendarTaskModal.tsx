@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { findCategoryByName } from '@tasmate/core';
 import { Button } from '../../components/ui/Button';
-import { Field, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
+import { Field, TextArea, TextInput } from '../../components/ui/Field';
+import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';

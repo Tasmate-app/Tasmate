@@ -4,16 +4,13 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react';
+import { fieldErrorId } from '../../lib/fieldErrorId';
 
 interface FieldProps {
   label: string;
   htmlFor: string;
   children: ReactNode;
   error?: string;
-}
-
-export function fieldErrorId(htmlFor: string): string {
-  return `${htmlFor}-error`;
 }
 
 /** ラベル付きフォーム項目のラッパー */

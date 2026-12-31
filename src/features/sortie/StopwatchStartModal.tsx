@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { Field, SelectInput, TextArea, TextInput, fieldErrorId } from '../../components/ui/Field';
+import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
+import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
 import { DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
