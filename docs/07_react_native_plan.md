@@ -514,3 +514,11 @@ Web / Native とも次の9タブで統一する。
 - Webの`SortieResult`は報酬バナーを即時表示し、ドロップを最大180msの遅延で段階表示する（`--anim-base` / `--ease-pop`）。`prefers-reduced-motion: reduce`では既存方針どおりアニメーションを止め、状態と報酬は即時表示する。ドロップなしの表示は「結晶・素材なし」と中立に示す。
 - Nativeの`RewardResultPanel`はバナーと報酬チップを合計400ms以内で段階表示し、`SSR`・`UR`ドロップのチップだけ縁と淡い面で強調する。`SupportToast`は下から12pxの短いフェードインにし、閉じるボタンのタップ領域を44×44px以上（`control.minTouch`）に広げる。Reduce Motion有効時は即時表示する。
 - 演出は音を鳴らさず、完了表示や完了判定を遅らせない。実機AndroidでのReduce Motion ON/OFFを含む見た目確認は未実施の残課題とする。
+
+## 22. フォームモーダルの破棄確認・入力検証・取り消しトースト（2026-12-31）
+
+- Web・Nativeのフォームモーダル（クエスト作成/編集、ストップウォッチ開始、予定・繰り返し編集、履歴のクエスト詳細編集、出撃準備）は、未保存の変更がある状態で背景クリック・Escape・閉じるボタン・Androidの戻る操作を受けると「入力内容を破棄しますか？」の確認を出す。キャンセル（編集を続ける）では入力を保持し、破棄すると閉じて次回開いたときに入力をリセットする。変更がない場合は確認せず閉じる。
+- Webは共通の `useUnsavedChangesGuard` と既存の `ConfirmDialog`、Nativeは `useDiscardGuard` と `Alert.alert` を使う。`ModalSheet` の `KeyboardAvoidingView` はiOSで `padding`、Androidで `height` を明示する。
+- 必須項目の検証は送信ボタンを無効化せず、フィールド直下にエラーを表示する。Webの `Field` は `role="alert"` のエラー要素を `aria-describedby` で入力欄へ関連付け、`aria-invalid` を立てる。Nativeの `FormField` / `GameTextInput` はライブリージョンのエラー表示と `invalid` 表示を持ち、最初のエラー入力欄へフォーカスする。修正すると該当フィールドのエラーを消す。
+- Webの `UndoToast` はホバー中またはフォーカス中、自動消滅タイマーを一時停止して残り時間から再開する。新しい削除が発生した場合は新しい通知の残り時間で計測する。Nativeの `UndoToast` はタッチ中に一時停止し、`AccessibilityInfo.isScreenReaderEnabled` と `screenReaderChanged` を購読して画面読み上げ使用中は自動消滅を無効にする。
+- WebはVitestとPlaywright E2Eで破棄確認・インライン検証・トーストの一時停止を検証する。Nativeは単体テスト環境がないため型チェック・Expo Doctorで確認し、実機でのAndroidキーボード表示時の保存ボタン到達性と画面読み上げの読み上げ順は未検証の残課題とする。
