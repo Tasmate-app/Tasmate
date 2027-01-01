@@ -314,14 +314,16 @@ h3 {
 
 .game-res__glyph {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-caption);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-black);
+  background: var(--res-soft, var(--color-surface-alt));
+  color: var(--res-color, var(--color-text));
 }
 
 .game-res strong {
@@ -336,11 +338,49 @@ h3 {
 
 .game-res--highlight {
   background: var(--color-gold-soft);
-  border-color: var(--color-gold);
+  border-color: var(--color-gold-border);
+  color: var(--color-gold-ink);
+}
+
+.game-res--highlight .game-res__glyph {
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
 }
 
 .game-res--highlight strong {
   color: var(--color-gold-ink);
+}
+
+.game-res--link {
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--anim-fast) var(--ease-smooth),
+    border-color var(--anim-fast) var(--ease-smooth);
+}
+
+.game-res--link:hover {
+  border-color: var(--color-gold-border-strong);
+}
+
+.game-res__chevron {
+  color: var(--color-gold-ink);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.game-hud__session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-res__task {
+  flex-shrink: 1;
+  color: var(--color-text-subtle);
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-bold);
 }
 
 .game-res__status {
@@ -352,34 +392,29 @@ h3 {
   box-shadow: 0 0 0 3px rgb(18 168 120 / 14%);
 }
 
-.game-res--session {
-  border-color: var(--color-success-border);
-  background: var(--color-success-soft);
-  color: var(--color-success-ink);
-}
-
-.game-res--session strong {
-  color: var(--color-success-ink);
-}
-
-.game-res--session.is-paused {
-  border-color: var(--color-warning-border);
-  background: var(--color-warning-soft);
-  color: var(--color-warning-ink);
-}
-
-.game-res--session.is-paused strong {
-  color: var(--color-warning-ink);
-}
-
+.game-res--session,
 .game-res--rest {
-  border-color: var(--color-border-strong);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-dark);
+  border-color: var(--color-border);
+  background: var(--color-primary-pale);
+  color: var(--color-text-muted);
 }
 
+.game-res--session strong,
 .game-res--rest strong {
-  color: var(--color-primary-dark);
+  color: var(--color-text);
+}
+
+.game-res__status {
+  background: var(--color-success);
+  box-shadow: none;
+}
+
+.game-res--session.is-paused .game-res__status {
+  background: var(--color-warning);
+}
+
+.game-res--rest .game-res__status {
+  background: var(--color-accent);
 }
 
 @media (max-width: 1023px) {
@@ -1784,49 +1819,50 @@ h3 {
   }
 }
 
-.home-overview {
+/* ホームのヒーロー（Native の「今日の作戦」カード相当） */
+.home-hero {
   display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
+  gap: var(--space-md);
+  padding: var(--space-lg);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-xxl);
+  background-color: var(--color-surface);
+  background-image: radial-gradient(
+    circle 85px at calc(100% + 7px) -15px,
+    var(--color-primary-pale) 0 99%,
+    transparent 100%
+  );
+  box-shadow: var(--shadow-card);
 }
 
-.home-overview__head {
+.home-hero__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-md);
+  gap: var(--space-xs) var(--space-md);
 }
 
-.home-overview__heading {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+.home-hero__heading {
+  display: grid;
+  gap: 1px;
 }
 
-.home-overview__head h2 {
+.home-hero__title {
   margin: 0;
+  color: var(--color-text);
   font-size: var(--font-heading);
+  font-weight: var(--font-weight-black);
 }
 
-.home-overview__range {
+.home-hero__range {
   margin: 0;
-  font-size: var(--font-body-small);
   color: var(--color-text-muted);
+  font-size: var(--font-caption);
+  font-weight: 700;
 }
 
-.home-overview__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.home-overview__link {
+.home-hero__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1836,38 +1872,88 @@ h3 {
   font-weight: 800;
 }
 
-.home-overview__progress {
+.home-hero__progress {
   display: grid;
   gap: var(--space-xs);
 }
 
-.home-overview__numbers {
+.home-hero__progress-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
-.home-overview__numbers p {
-  margin: 0;
-  font-size: var(--font-body-small);
-  color: var(--color-text-muted);
+.home-hero__progress-label {
+  color: var(--color-primary-dark);
+  font-size: var(--font-caption);
+  font-weight: 800;
 }
 
-.home-overview__numbers strong {
-  font-size: var(--font-heading);
+.home-hero__progress-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-sm);
   color: var(--color-text);
-}
-
-.home-overview__rate {
-  font-size: var(--font-title);
+  font-size: var(--font-caption);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.home-overview__note {
+.home-hero__progress-value strong {
+  font-size: var(--font-body);
+  font-weight: var(--font-weight-black);
+}
+
+.home-hero__note {
   margin: 0;
-  font-size: var(--font-body-small);
   color: var(--color-text-muted);
+  font-size: var(--font-body-small);
+}
+
+.home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.home-hero__actions .btn {
+  flex: 1 1 160px;
+}
+
+.home-streak {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px var(--space-sm);
+  border: 1px solid var(--color-gold-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-gold-soft);
+  box-shadow: var(--shadow-soft);
+}
+
+.home-streak__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+}
+
+.home-streak__value {
+  color: var(--color-gold-ink);
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-black);
+  font-variant-numeric: tabular-nums;
 }
 
 .quest-board__weeknav {
@@ -4347,11 +4433,6 @@ h3 {
     padding: var(--space-sm) var(--space-sm) 0;
   }
 
-  .home-overview {
-    padding: var(--space-md) var(--space-lg);
-    gap: var(--space-sm);
-  }
-
   .game-hud {
     gap: var(--space-sm);
     padding: 6px var(--space-md);
@@ -4363,10 +4444,18 @@ h3 {
   }
 
   .game-hud__resources {
-    margin-left: 0;
-    width: 100%;
-    flex-wrap: wrap;
+    margin-left: auto;
+    flex-wrap: nowrap;
     gap: 4px;
+  }
+
+  /* Native と同じく狭い画面では通貨チップだけを残し、他はかばんで確認する */
+  .game-hud__resources .game-res:not(.game-res--highlight) {
+    display: none;
+  }
+
+  .game-hud__session {
+    width: 100%;
   }
 
   .game-res {

@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button';
 import { Field, TextArea, TextInput } from '../../components/ui/Field';
 import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
+import { ModalHeader } from '../../components/ui/ModalHeader';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { toDateKey } from '../../domain/weekly';
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
@@ -130,8 +131,11 @@ export function QuestCreateModal({
   return (
     <>
       <Modal open onClose={requestClose} ariaLabel="新しいクエストを作成">
-        <h2>新しいクエスト</h2>
-        <p className="list-item__meta">現実で取り組む内容をクエストとして登録します。</p>
+        <ModalHeader
+          title="新しいクエスト"
+          subtitle="現実で取り組む内容をクエストとして登録します。"
+          onClose={() => void requestClose()}
+        />
         <form onSubmit={onSubmit} noValidate>
           <Field
             label="クエスト名（必須）"

@@ -20,17 +20,22 @@ import {
 import { isRecurringQuest, selectQuestBoardTasks } from '../../domain/questBoard';
 import { useAppStore } from '../../stores/appStore';
 import { PartyFormation } from './PartyFormation';
-import { QuestCreateModal } from './QuestCreateModal';
-import { StopwatchStartModal } from './StopwatchStartModal';
 import type { QuestBoardView } from './questBoardView';
 
 interface QuestBoardProps {
   view: QuestBoardView;
   onChangeView: (view: QuestBoardView) => void;
+  onCreateQuest: (initialDate?: string) => void;
+  onStartStopwatch: () => void;
 }
 
 /** クエスト選択＋出撃準備（タスクをクエストとして扱う） */
-export function QuestBoard({ view, onChangeView }: QuestBoardProps) {
+export function QuestBoard({
+  view,
+  onChangeView,
+  onCreateQuest,
+  onStartStopwatch,
+}: QuestBoardProps) {
   const tasks = useAppStore((s) => s.tasks);
   const characters = useAppStore((s) => s.characters);
   const activeSession = useAppStore((s) => s.activeSession);
@@ -40,8 +45,6 @@ export function QuestBoard({ view, onChangeView }: QuestBoardProps) {
   const [selectedTaskId, setSelectedTaskId] = useState('');
   const [destinationId, setDestinationId] = useState(DESTINATIONS[0].id);
   const [characterIds, setCharacterIds] = useState<string[]>(['c-hinata']);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [stopwatchOpen, setStopwatchOpen] = useState(false);
 
   const todayKey = toDateKey(new Date());
   const days = useMemo(() => getWeekDates(view.weekStart), [view.weekStart]);
@@ -107,10 +110,15 @@ export function QuestBoard({ view, onChangeView }: QuestBoardProps) {
       <div className="sortie-grid" id="quest-board">
         <Card title="クエスト選択">
           <div className="btn-row" style={{ marginTop: 0, marginBottom: 12 }}>
-            <Button variant="secondary" onClick={() => setModalOpen(true)}>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                onCreateQuest(view.filter.kind === 'day' ? view.filter.dateKey : undefined)
+              }
+            >
               新しいクエストを作成
             </Button>
-            <Button variant="secondary" onClick={() => setStopwatchOpen(true)}>
+            <Button variant="secondary" onClick={onStartStopwatch}>
               ストップウォッチで開始
             </Button>
           </div>
@@ -295,12 +303,6 @@ export function QuestBoard({ view, onChangeView }: QuestBoardProps) {
         </div>
       )}
 
-      <QuestCreateModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        initialDate={view.filter.kind === 'day' ? view.filter.dateKey : ''}
-      />
-      <StopwatchStartModal open={stopwatchOpen} onClose={() => setStopwatchOpen(false)} />
     </div>
   );
 }

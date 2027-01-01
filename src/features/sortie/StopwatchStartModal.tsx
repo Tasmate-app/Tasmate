@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
 import { fieldErrorId } from '../../lib/fieldErrorId';
 import { Modal } from '../../components/ui/Modal';
+import { ModalHeader } from '../../components/ui/ModalHeader';
 import { DESTINATIONS } from '../../data/seed';
 import { DestinationMaterialHint } from '../../components/game/DestinationMaterialHint';
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard';
@@ -129,10 +130,11 @@ export function StopwatchStartModal({ open, onClose }: StopwatchStartModalProps)
   return (
     <>
       <Modal open onClose={requestClose} ariaLabel="ストップウォッチで開始">
-        <h2>ストップウォッチで開始</h2>
-        <p className="list-item__meta">
-          予定時間を決めず、今から経過時間を計測します。終了時に報酬を確定します。
-        </p>
+        <ModalHeader
+          title="ストップウォッチで開始"
+          subtitle="予定時間を決めず、今から経過時間を計測します。終了時に報酬を確定します。"
+          onClose={() => void requestClose()}
+        />
         <form onSubmit={onSubmit} noValidate>
           <Field
             label="タスク名（必須）"
