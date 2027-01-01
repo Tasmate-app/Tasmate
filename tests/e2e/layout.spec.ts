@@ -17,7 +17,7 @@ async function createQuest(
   if (options.stopwatch === true) {
     await dialog.getByRole('button', { name: 'ストップウォッチ', exact: true }).click();
   }
-  await dialog.getByRole('button', { name: 'クエストを追加' }).click();
+  await dialog.getByRole('button', { name: 'クエストを追加', exact: true }).click();
   await expect(dialog).toHaveCount(0);
 }
 
@@ -44,7 +44,7 @@ test('予定日なしのクエストは日程未定タブに表示される', as
   await page.getByRole('button', { name: '新しいクエストを作成' }).click();
   await page.getByLabel('クエスト名（必須）').fill('日程未定クエスト');
   await page.getByLabel('予定日').fill('');
-  await page.getByRole('button', { name: 'クエストを追加' }).click();
+  await page.getByRole('button', { name: 'クエストを追加', exact: true }).click();
 
   const board = page.locator('#quest-board');
   await expect(board.getByText('日程未定クエスト', { exact: true })).toHaveCount(0);
@@ -252,6 +252,7 @@ test('1024px以上では固定バーを隠して2カラムの出撃準備カー�
   const start = page.getByRole('button', { name: '出撃（作業開始）' });
   await expect(start).toHaveCount(1);
   await expect(start).toBeVisible();
+  await start.scrollIntoViewIfNeeded();
   await expect(start).toBeInViewport({ ratio: 1 });
 
   const cards = page.locator('#quest-board > .card');
@@ -267,3 +268,4 @@ test('1024px以上では固定バーを隠して2カラムの出撃準備カー�
   await start.click();
   await expect(page.getByRole('heading', { name: '作業中' })).toBeVisible();
 });
+

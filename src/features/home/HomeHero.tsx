@@ -46,7 +46,7 @@ export function HomeHero({ onAddQuest, onStartStopwatch }: HomeHeroProps) {
         </Link>
       </div>
 
-      <div className="home-hero__progress">
+      <section className="home-hero__progress" aria-label="今週の進捗">
         <div className="home-hero__progress-head">
           <span className="home-hero__progress-label">今週の進捗</span>
           <span className="home-hero__progress-value">
@@ -58,7 +58,7 @@ export function HomeHero({ onAddQuest, onStartStopwatch }: HomeHeroProps) {
           <span style={{ width: `${rate}%` }} />
         </div>
         <p className="home-hero__note">{note}</p>
-      </div>
+      </section>
 
       <div className="home-hero__actions">
         <Button variant="secondary" onClick={onAddQuest}>

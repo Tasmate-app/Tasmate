@@ -89,7 +89,7 @@ test('クエストを作成できる', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '新しいクエストを作成' }).click();
   await page.getByLabel('クエスト名（必須）').fill('E2Eテストクエスト');
-  await page.getByRole('button', { name: 'クエストを追加' }).click();
+  await page.getByRole('button', { name: 'クエストを追加', exact: true }).click();
   await expect(page.getByText('E2Eテストクエスト', { exact: true }).first()).toBeVisible();
 });
 
@@ -99,7 +99,7 @@ test('ストップウォッチ形式のクエストを作成できる', async ({
   await page.getByLabel('クエスト名（必須）').fill('ストップウォッチ予定テスト');
   await page.getByRole('button', { name: 'ストップウォッチ', exact: true }).click();
   await expect(page.getByLabel('予定時間（分）')).toHaveCount(0);
-  await page.getByRole('button', { name: 'クエストを追加' }).click();
+  await page.getByRole('button', { name: 'クエストを追加', exact: true }).click();
   await expect(page.getByText('ストップウォッチ（予定時間なし）').first()).toBeVisible();
 });
 
@@ -107,7 +107,7 @@ test('作成したクエストが再読み込み後も復元される', async ({
   await page.goto('/');
   await page.getByRole('button', { name: '新しいクエストを作成' }).click();
   await page.getByLabel('クエスト名（必須）').fill('永続化テストクエスト');
-  await page.getByRole('button', { name: 'クエストを追加' }).click();
+  await page.getByRole('button', { name: 'クエストを追加', exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.localStorage.getItem('tasmate:state:v1')))
     .toContain('永続化テストクエスト');
@@ -120,7 +120,7 @@ test('作業完了後に休憩を提案し、設定した時間で休憩を開�
   await page.goto('/');
   await page.getByRole('button', { name: '新しいクエストを作成' }).click();
   await page.getByLabel('クエスト名（必須）').fill('休憩テストクエスト');
-  await page.getByRole('button', { name: 'クエストを追加' }).click();
+  await page.getByRole('button', { name: 'クエストを追加', exact: true }).click();
   await page.getByRole('button', { name: '出撃（作業開始）' }).click();
   await expect(page.getByRole('heading', { name: '作業中' })).toBeVisible();
   await page.getByRole('button', { name: '完了' }).click();
@@ -228,3 +228,4 @@ test('週間カレンダーは狭い画面で横スクロールしない', async
   );
   expect(noOverflow).toBe(true);
 });
+

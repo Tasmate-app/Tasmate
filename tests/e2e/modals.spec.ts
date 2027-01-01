@@ -48,7 +48,7 @@ test('出撃の取り消しは確認し、続ける・Escape では継続、取�
   await page.goto('/');
   await page.getByRole('button', { name: '新しいクエストを作成' }).click();
   await page.getByLabel('クエスト名（必須）').fill('取消確認E2E');
-  await page.getByRole('button', { name: 'クエストを追加' }).click();
+  await page.getByRole('button', { name: 'クエストを追加', exact: true }).click();
   await page.getByRole('button', { name: '出撃（作業開始）' }).click();
   await expect(page.getByRole('heading', { name: '作業中' })).toBeVisible();
 
@@ -93,3 +93,4 @@ test('出撃の取り消しは確認し、続ける・Escape では継続、取�
     )
     .toEqual({ activeSession: true, rewards: 0, sessionHistory: 0 });
 });
+
