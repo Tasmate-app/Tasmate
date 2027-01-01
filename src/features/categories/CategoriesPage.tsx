@@ -12,6 +12,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Field, SelectInput, TextArea, TextInput } from '../../components/ui/Field';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useAppStore } from '../../stores/appStore';
 
 interface CategoryMetadataFieldsProps {
@@ -461,10 +462,10 @@ export function CategoriesPage() {
   return (
     <div className="game-screen">
       <div className="game-container">
-        <h1 className="game-screen__title">カテゴリー管理</h1>
-        <p className="list-item__meta companion-lead">
-          作業の分類を整理できます。削除しても過去の履歴は残ります。
-        </p>
+        <ScreenHeader
+          title="カテゴリー管理"
+          subtitle="作業の分類を整理できます。削除しても過去の履歴は残ります。"
+        />
 
         <Card title="カテゴリーを追加">
           <form className="category-add-form" onSubmit={onAddCategory}>

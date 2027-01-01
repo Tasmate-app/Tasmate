@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../components/ui/Button';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import {
   formatPercent,
   formatWeekRange,
@@ -171,20 +172,18 @@ export function WeeklyCalendarPage() {
 
   return (
     <div className="game-container calendar-page">
-      <header className="calendar-page__hero">
-        <div>
-          <p className="eyebrow">WEEKLY PLANNER</p>
-          <h1 className="game-screen__title">週間カレンダー</h1>
-          <p className="calendar-page__lead">
-            予定を組み、80%達成で連続週数を伸ばそう。未達成でも1週ずつしか減りません。
-          </p>
-        </div>
-        <div className="calendar-page__hero-actions">
-          <Button type="button" onClick={() => openCreate(selectedDay)}>
-            予定を追加
-          </Button>
-        </div>
-      </header>
+      <ScreenHeader
+        title="週間カレンダー"
+        subtitle="予定を組み、80%達成で連続週数を伸ばそう。未達成でも1週ずつしか減りません。"
+        className="calendar-page__hero"
+        right={
+          <div className="calendar-page__hero-actions">
+            <Button type="button" onClick={() => openCreate(selectedDay)}>
+              予定を追加
+            </Button>
+          </div>
+        }
+      />
 
       <WeeklyProgressPanel />
 

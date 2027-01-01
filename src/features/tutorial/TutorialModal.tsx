@@ -38,9 +38,8 @@ export function TutorialModal({ open, onClose }: TutorialModalProps) {
     >
       <div className="tutorial-modal__head">
           <div>
-            <p className="eyebrow">TUTORIAL / {step.eyebrow}</p>
             <p className="tutorial-modal__count">
-              {stepIndex + 1} / {TUTORIAL_STEPS.length}
+              TUTORIAL / {step.eyebrow} ・ {stepIndex + 1} / {TUTORIAL_STEPS.length}
             </p>
           </div>
           <button

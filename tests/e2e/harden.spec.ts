@@ -66,14 +66,14 @@ test('未入力のモーダルは確認なしで閉じ、ストップウォッ�
   await page.getByRole('button', { name: 'ストップウォッチで開始' }).click();
   const taskInput = page.getByLabel('タスク名（必須）');
   await taskInput.fill('数学の問題集');
-  await page.getByRole('button', { name: '閉じる' }).click();
+  await page.getByRole('button', { name: '閉じる', exact: true }).click();
 
   const discardDialog = page.getByRole('dialog', { name: '入力内容を破棄しますか？' });
   await expect(discardDialog).toBeVisible();
   await discardDialog.getByRole('button', { name: '編集を続ける' }).click();
   await expect(taskInput).toHaveValue('数学の問題集');
 
-  await page.getByRole('button', { name: '閉じる' }).click();
+  await page.getByRole('button', { name: '閉じる', exact: true }).click();
   await discardDialog.getByRole('button', { name: '破棄する' }).click();
   await expect(
     page.getByRole('dialog', { name: 'ストップウォッチで開始' }),

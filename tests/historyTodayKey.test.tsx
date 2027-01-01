@@ -83,7 +83,7 @@ describe('HistoryPage の日跨ぎ', () => {
       </MemoryRouter>,
     );
 
-    expect(container.querySelector('.history-summary .stat-pill')?.textContent).toContain('10分');
+    expect(container.querySelector('.history-summary .stat-tile')?.textContent).toContain('10分');
     expect(container.querySelector('.history-day.is-today')?.textContent).toContain(
       `${formatShortDateLabel('2026-10-21')}今日`,
     );
@@ -92,7 +92,7 @@ describe('HistoryPage の日跨ぎ', () => {
       vi.advanceTimersByTime(60_000);
     });
 
-    expect(container.querySelector('.history-summary .stat-pill')?.textContent).not.toContain('10分');
+    expect(container.querySelector('.history-summary .stat-tile')?.textContent).not.toContain('10分');
     expect(container.querySelector('.history-day.is-today')?.textContent).toContain(
       `${formatShortDateLabel('2026-10-22')}今日`,
     );

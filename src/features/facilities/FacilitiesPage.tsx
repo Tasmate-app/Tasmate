@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { colors } from '@tasmate/design-tokens';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { StatTile } from '../../components/ui/StatTile';
 import {
   currencyCapForFacilities,
   facilityLevelFactor,
@@ -54,6 +57,7 @@ export function FacilitiesPage() {
   const ownedMaxProductionLevel =
     owned !== null ? normalizeMaxProductionLevel(owned.maxProductionLevel) : 1;
   const currencyCap = currencyCapForFacilities(facilities, FACILITY_DEFINITIONS);
+  const activeFacilities = facilities.filter((f) => f.enabled).length;
 
   const handleUpgrade = (definitionId: string) => {
     const ok = upgradeFacility(definitionId);
@@ -74,10 +78,15 @@ export function FacilitiesPage() {
       <div className="game-container">
         {owned === null || definition === null ? (
           <>
-            <h1 className="game-screen__title">施設</h1>
-            <p className="list-item__meta companion-lead">
-              施設を選ぶと詳細画面が開きます。施設は作業中に通貨や素材を生産します。
-            </p>
+            <ScreenHeader
+              title="施設"
+              subtitle="施設を選ぶと詳細画面が開きます。施設は作業中に通貨や素材を生産します。"
+            />
+            <div className="stat-row">
+              <StatTile label="稼働中" value={`${activeFacilities}`} glyph="⌂" tone={colors.secondary} />
+              <StatTile label="施設数" value={`${facilities.length}`} glyph="⬢" />
+              <StatTile label="所持通貨" value={`${inventory.currency}`} glyph="◈" tone={colors.primaryDark} />
+            </div>
             <ul className="list menu-list">
               {facilities.map((f) => {
                 const def = FACILITY_DEFINITIONS.find((d) => d.id === f.definitionId);

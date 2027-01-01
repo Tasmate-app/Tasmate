@@ -18,7 +18,7 @@ export function ModalHeader({ title, subtitle, onClose, titleId }: ModalHeaderPr
       <button
         type="button"
         className="modal__close"
-        aria-label="閉じる"
+        aria-label="モーダルを閉じる"
         onClick={onClose}
       >
         <span aria-hidden="true">×</span>

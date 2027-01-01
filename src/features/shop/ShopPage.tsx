@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { colors } from '@tasmate/design-tokens';
 import { Card } from '../../components/ui/Card';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { StatTile } from '../../components/ui/StatTile';
 import { facilityUpgradeCost, formatFacilityProduction } from '../../domain/facility';
 import { FACILITY_DEFINITIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
@@ -19,10 +22,14 @@ export function ShopPage() {
   return (
     <div className="game-screen">
       <div className="game-container">
-        <h1 className="game-screen__title">ショップ</h1>
-        <p className="list-item__meta companion-lead">
-          作業で集めた通貨で施設を強化できます。所持通貨：{inventory.currency}
-        </p>
+        <ScreenHeader
+          title="ショップ"
+          subtitle="作業で集めた通貨で施設を強化できます。"
+        />
+        <div className="stat-row">
+          <StatTile label="所持通貨" value={`${inventory.currency}`} glyph="◈" tone={colors.primaryDark} />
+          <StatTile label="施設数" value={`${facilities.length}`} glyph="⬢" tone={colors.secondary} />
+        </div>
         {feedback !== null && (
           <p className="shop-feedback" role="status">
             {feedback}

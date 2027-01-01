@@ -11,6 +11,7 @@ import {
   planStardustSynthesis,
 } from '@tasmate/core';
 import type { CrystalType, ItemRarity, MaterialId } from '@tasmate/types';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { useAppStore } from '../../stores/appStore';
 
 const SHARD_ITEM_IDS: readonly MaterialId[] = ['shard_sun', 'shard_moon', 'shard_star'];
@@ -80,36 +81,35 @@ export function SynthesisPage() {
   return (
     <div className="game-screen">
       <div className="game-container synthesis">
-        <header className="synthesis-head">
-          <div>
-            <h1 className="game-screen__title">合成</h1>
-            <p className="list-item__meta companion-lead">
-              集めたかけらと硬貨を合成して、キャラクターの上限解放に使う結晶を作れます。
-            </p>
-          </div>
-          <div className="synthesis-wallet" aria-label="所持素材">
-            <div className="synthesis-wallet__item">
-              <span aria-hidden="true">🪙</span>
-              <span>硬貨</span>
-              <strong>{itemInventory['coin'] ?? 0}</strong>
+        <ScreenHeader
+          title="合成"
+          subtitle="集めたかけらと硬貨を合成して、キャラクターの上限解放に使う結晶を作れます。"
+          className="synthesis-head"
+          right={
+            <div className="synthesis-wallet" aria-label="所持素材">
+              <div className="synthesis-wallet__item">
+                <span aria-hidden="true">🪙</span>
+                <span>硬貨</span>
+                <strong>{itemInventory['coin'] ?? 0}</strong>
+              </div>
+              {SHARD_ITEM_IDS.map((itemId) => {
+                const definition = getItemDefinition(itemId);
+                return (
+                  <div key={itemId} className="synthesis-wallet__item">
+                    <span aria-hidden="true">{definition?.icon}</span>
+                    <span>{definition?.name}</span>
+                    <strong>{itemInventory[itemId] ?? 0}</strong>
+                  </div>
+                );
+              })}
+              <div className="synthesis-wallet__item">
+                <span aria-hidden="true">{stardustItem?.icon}</span>
+                <span>{stardustItem?.name}</span>
+                <strong>{ownedStardust}</strong>
+              </div>
             </div>
-            {SHARD_ITEM_IDS.map((itemId) => {
-              const definition = getItemDefinition(itemId);
-              return (
-                <div key={itemId} className="synthesis-wallet__item">
-                  <span aria-hidden="true">{definition?.icon}</span>
-                  <span>{definition?.name}</span>
-                  <strong>{itemInventory[itemId] ?? 0}</strong>
-                </div>
-              );
-            })}
-            <div className="synthesis-wallet__item">
-              <span aria-hidden="true">{stardustItem?.icon}</span>
-              <span>{stardustItem?.name}</span>
-              <strong>{ownedStardust}</strong>
-            </div>
-          </div>
-        </header>
+          }
+        />
 
         {feedback !== null && (
           <p

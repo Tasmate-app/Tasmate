@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { colors } from '@tasmate/design-tokens';
 import { Button } from '../../components/ui/Button';
+import { StatTile } from '../../components/ui/StatTile';
 import {
   formatPercent,
   formatWeekRange,
@@ -73,18 +75,24 @@ export function WeeklyProgressPanel() {
           </div>
         </div>
         <div className="stat-row">
-          <div className="stat-pill">
-            <span>連続達成</span>
-            <strong>{progress.currentStreak}週</strong>
-          </div>
-          <div className="stat-pill">
-            <span>最高記録</span>
-            <strong>{progress.highestStreak}週</strong>
-          </div>
-          <div className="stat-pill">
-            <span>累計達成</span>
-            <strong>{progress.totalSuccessfulWeeks}週</strong>
-          </div>
+          <StatTile
+            label="連続達成"
+            value={`${progress.currentStreak}週`}
+            glyph="✦"
+            tone={colors.primaryDark}
+          />
+          <StatTile
+            label="最高記録"
+            value={`${progress.highestStreak}週`}
+            glyph="★"
+            tone={colors.gold}
+          />
+          <StatTile
+            label="累計達成"
+            value={`${progress.totalSuccessfulWeeks}週`}
+            glyph="◈"
+            tone={colors.secondary}
+          />
         </div>
         <div className="rank-progress">
           <div className="rank-progress__label">

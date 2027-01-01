@@ -5,6 +5,7 @@ import { ATTRIBUTE_NAMES } from '../../domain/constants';
 import { formatFacilityProduction } from '../../domain/facility';
 import { CHARACTER_DEFINITIONS, FACILITY_DEFINITIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { CharacterPanel } from '../house/CharacterPanel';
 import { FacilityPanel } from '../house/FacilityPanel';
 import { attributeGlyph } from '../companions/characterVisual';
@@ -52,10 +53,10 @@ export function BasePage() {
   return (
     <div className="game-screen">
       <div className="game-container">
-        <h1 className="game-screen__title">拠点</h1>
-        <p className="list-item__meta companion-lead">
-          3Dシェアハウスを眺め、住人と施設の状況を確認できます。施設の強化・稼働切替は施設タブで行います。
-        </p>
+        <ScreenHeader
+          title="拠点"
+          subtitle="3Dシェアハウスを眺め、住人と施設の状況を確認できます。施設の強化・稼働切替は施設タブで行います。"
+        />
 
         <section
           className="home-stage"
