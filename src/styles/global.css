@@ -88,6 +88,8 @@ h3 {
 }
 
 .game-main {
+  position: relative;
+  isolation: isolate;
   grid-area: main;
   flex: 1;
   min-height: 0;
@@ -98,6 +100,42 @@ h3 {
     radial-gradient(720px 420px at 100% -10%, var(--color-decoration-sky), transparent 68%),
     radial-gradient(620px 380px at -8% 22%, var(--color-decoration-mint), transparent 70%),
     var(--color-background);
+}
+
+/* Native の ScreenBackground と同じく、空の帯・色付きブロブ・白い粒を背景に重ねる */
+.game-main::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 260px;
+  border-radius: 0 0 120px 120px;
+  background: var(--color-decoration-sky);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.game-main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(130px 130px at calc(100% + 80px) -120px, var(--color-decoration-sky), transparent 70%),
+    radial-gradient(100px 100px at -80px 320px, var(--color-decoration-mint), transparent 70%),
+    radial-gradient(110px 110px at calc(100% + 90px) calc(100% - 60px), var(--color-decoration-lilac), transparent 70%),
+    radial-gradient(75px 75px at -50px calc(100% - 190px), var(--color-decoration-gold), transparent 70%),
+    radial-gradient(circle 3px at 12% 9%, var(--color-highlight) 99%, transparent 100%),
+    radial-gradient(circle 2px at 82% 16%, var(--color-highlight) 99%, transparent 100%),
+    radial-gradient(circle 3px at 9% 43%, var(--color-highlight) 99%, transparent 100%),
+    radial-gradient(circle 2px at 16% 72%, var(--color-highlight) 99%, transparent 100%),
+    radial-gradient(circle 2px at 84% 84%, var(--color-highlight) 99%, transparent 100%);
+}
+
+.game-main > * {
+  position: relative;
+  z-index: 1;
 }
 
 .game-main > .game-container {
@@ -707,15 +745,55 @@ h3 {
 .panel {
   position: relative;
   overflow: hidden;
-  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
   padding: var(--space-xl);
+  background-color: var(--color-surface);
+  /* Native Panel の右上シーン（primary-pale の円） */
+  background-image: radial-gradient(
+    circle 85px at calc(100% + 7px) -15px,
+    var(--color-primary-pale) 0 99%,
+    transparent 100%
+  );
 }
 
 .panel {
-  border-left: 3px solid var(--color-primary);
+  --panel-accent: var(--color-primary);
+}
+
+/* Native Panel の左アクセントレール。端まで伸びるボーダーではなくインセット表示 */
+.panel::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-lg);
+  bottom: var(--space-lg);
+  width: 4px;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: var(--panel-accent);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.panel--secondary {
+  --panel-accent: var(--color-secondary);
+}
+
+.panel--accent {
+  --panel-accent: var(--color-accent);
+}
+
+.panel--gold {
+  --panel-accent: var(--color-gold);
+}
+
+.panel--success {
+  --panel-accent: var(--color-success);
+}
+
+.panel--danger {
+  --panel-accent: var(--color-danger);
 }
 
 .card h2,
@@ -751,6 +829,7 @@ h3 {
 /* ------------------------------------------------------------------ */
 
 .btn {
+  position: relative;
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -758,6 +837,7 @@ h3 {
   gap: 6px;
   min-height: var(--control-min-touch);
   border: 1px solid var(--color-primary-deep);
+  border-bottom-width: 3px;
   border-radius: var(--radius-md);
   padding: 9px 18px;
   font-size: var(--font-label);
@@ -766,11 +846,24 @@ h3 {
   cursor: pointer;
   background: var(--color-primary-dark);
   color: var(--color-on-primary);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-glow);
   transition:
     transform var(--anim-fast) var(--ease-pop),
     box-shadow var(--anim-fast) var(--ease-smooth),
     background var(--anim-fast) var(--ease-smooth);
+}
+
+/* Native GameButton の上端 gloss ライン */
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 10px;
+  left: 10px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-highlight);
+  pointer-events: none;
 }
 
 .btn:not(:disabled):hover {
@@ -792,9 +885,14 @@ h3 {
 
 .btn--secondary {
   background: var(--color-surface);
-  color: var(--color-primary-dark);
+  color: var(--color-text);
   border-color: var(--color-border-strong);
+  border-bottom-width: 2px;
   box-shadow: var(--shadow-soft);
+}
+
+.btn--secondary::before {
+  display: none;
 }
 
 .btn--secondary:not(:disabled):hover {
@@ -807,7 +905,12 @@ h3 {
   background: var(--color-danger-soft);
   color: var(--color-danger-ink);
   border-color: var(--color-danger-border-strong);
+  border-bottom-width: 2px;
   box-shadow: none;
+}
+
+.btn--danger::before {
+  display: none;
 }
 
 .btn--danger:not(:disabled):hover {
@@ -1632,6 +1735,53 @@ h3 {
   max-width: 62ch;
   font-size: var(--font-body-small);
   color: var(--color-text-muted);
+}
+
+/* 画面ヘッダー（Native の ScreenHeader 相当） */
+.screen-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.screen-header__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.screen-header__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-title);
+  font-weight: var(--font-weight-black);
+  letter-spacing: 0.01em;
+  line-height: var(--line-height-title);
+}
+
+.screen-header__subtitle {
+  margin: 1px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-caption);
+  line-height: var(--line-height-caption);
+}
+
+.screen-header__right {
+  flex: none;
+}
+
+@media (max-width: 480px) {
+  .screen-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .screen-header__right {
+    align-self: flex-start;
+  }
 }
 
 .home-overview {
@@ -3099,6 +3249,70 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Native StatTile 相当。左のトーンマーク・グリフ・ラベル・数値で構成する */
+.stat-tile {
+  position: relative;
+  overflow: hidden;
+  flex: 1 1 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.stat-tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--stat-tone, var(--color-text));
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.stat-tile__label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-tile__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: calc(var(--radius-sm) / 2);
+  background: var(--stat-tone-soft, var(--color-surface-alt));
+  color: var(--stat-tone, var(--color-text));
+  font-size: var(--font-caption);
+  font-weight: var(--font-weight-black);
+  line-height: 1;
+}
+
+.stat-tile__label {
+  flex-shrink: 1;
+  color: var(--color-text-muted);
+  font-size: var(--font-caption);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.stat-tile__value {
+  color: var(--stat-tone, var(--color-text));
+  font-size: var(--font-heading);
+  font-weight: var(--font-weight-black);
+  line-height: var(--line-height-heading);
+  font-variant-numeric: tabular-nums;
+}
+
 .rank-progress {
   margin-top: var(--space-md);
 }
@@ -3322,6 +3536,56 @@ h3 {
 .modal h2 {
   margin: 0 0 var(--space-sm);
   font-weight: 900;
+}
+
+/* Native ModalSheet のタイトル・サブタイトル・閉じるボタンに相当する共通ヘッダー */
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.modal__head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.modal__head .modal__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-heading);
+  font-weight: var(--font-weight-black);
+  line-height: 1.3;
+}
+
+.modal__subtitle {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-caption);
+  line-height: var(--line-height-caption);
+}
+
+.modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-min-touch);
+  height: var(--control-min-touch);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-pale);
+  color: var(--color-text-muted);
+  font-size: var(--font-heading);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-primary-dark);
 }
 
 .calendar-modal {
@@ -4117,7 +4381,7 @@ h3 {
   .card,
   .panel {
     padding: var(--space-lg);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
   }
 
   .home {
