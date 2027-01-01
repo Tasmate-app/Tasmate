@@ -22,8 +22,11 @@ import {
   parseDateKey,
   toDateKey,
 } from '@tasmate/core';
+import { colors } from '@tasmate/design-tokens';
 import { Card } from '../../components/ui/Card';
 import { SelectInput } from '../../components/ui/Field';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
+import { StatTile } from '../../components/ui/StatTile';
 import { useConfirm } from '../../hooks/useConfirm';
 import { useTodayKey } from '../../hooks/useTodayKey';
 import { useAppStore } from '../../stores/appStore';
@@ -192,35 +195,26 @@ export function HistoryPage() {
   return (
     <div className="game-screen">
       <div className="game-container">
-        <div className="game-screen__head">
-          <div>
-            <h1 className="game-screen__title">履歴</h1>
-            <p className="list-item__meta companion-lead">
-              実際に作業した時間だけを集計します。一時停止中の時間は含みません。
-            </p>
-          </div>
-          <Link to="/categories" className="btn btn--secondary">
-            分類管理
-          </Link>
-        </div>
+        <ScreenHeader
+          title="履歴"
+          subtitle="実際に作業した時間だけを集計します。一時停止中の時間は含みません。"
+          right={
+            <Link to="/categories" className="btn btn--secondary">
+              分類管理
+            </Link>
+          }
+        />
 
         <div className="stat-row history-summary">
-          <div className="stat-pill">
-            <span>今日</span>
-            <strong>{formatWorkDuration(totals.today)}</strong>
-          </div>
-          <div className="stat-pill">
-            <span>今週（月曜始まり）</span>
-            <strong>{formatWorkDuration(totals.week)}</strong>
-          </div>
-          <div className="stat-pill">
-            <span>今月</span>
-            <strong>{formatWorkDuration(totals.month)}</strong>
-          </div>
-          <div className="stat-pill">
-            <span>累計</span>
-            <strong>{formatWorkDuration(totals.total)}</strong>
-          </div>
+          <StatTile label="今日" value={formatWorkDuration(totals.today)} glyph="◷" tone={colors.primaryDark} />
+          <StatTile
+            label="今週（月曜始まり）"
+            value={formatWorkDuration(totals.week)}
+            glyph="▦"
+            tone={colors.primary}
+          />
+          <StatTile label="今月" value={formatWorkDuration(totals.month)} glyph="◇" tone={colors.secondary} />
+          <StatTile label="累計" value={formatWorkDuration(totals.total)} glyph="✦" tone={colors.accent} />
         </div>
 
         <div className="page-grid page-grid--two">

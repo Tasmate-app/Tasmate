@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { MATERIAL_NAMES } from '../../domain/constants';
 import { remainingRestSeconds } from '../../domain/rest';
@@ -17,16 +18,17 @@ interface ResourceChipProps {
 }
 
 function ResourceChip({ glyph, label, value, color, soft, highlight = false }: ResourceChipProps) {
+  const style = {
+    '--res-color': color,
+    '--res-soft': soft,
+  } as CSSProperties;
   return (
     <span
       className={`game-res${highlight ? ' game-res--highlight' : ''}`}
       title={`${label} ${value}`}
+      style={style}
     >
-      <span
-        className="game-res__glyph"
-        style={{ background: soft, color }}
-        aria-hidden="true"
-      >
+      <span className="game-res__glyph" aria-hidden="true">
         {glyph}
       </span>
       <span className="game-res__label">{label}</span>
@@ -49,6 +51,11 @@ export function GameHUD({ onOpenMenu }: { onOpenMenu?: () => void }) {
   const elapsed = sessionTotalElapsedSeconds(activeSession, now);
   const restRemaining = restSession !== null ? remainingRestSeconds(restSession, now) : 0;
   const activeTaskTitle = tasks.find((t) => t.id === activeSession?.taskId)?.title;
+
+  const currencyStyle = {
+    '--res-color': resourcePalette.currency.color,
+    '--res-soft': resourcePalette.currency.soft,
+  } as CSSProperties;
 
   return (
     <div className="game-hud">
@@ -83,14 +90,22 @@ export function GameHUD({ onOpenMenu }: { onOpenMenu?: () => void }) {
       </div>
 
       <div className="game-hud__resources" role="group" aria-label="所持資源">
-        <ResourceChip
-          glyph={resourcePalette.currency.glyph}
-          label={resourcePalette.currency.label}
-          value={inventory.currency}
-          color={resourcePalette.currency.color}
-          soft={resourcePalette.currency.soft}
-          highlight
-        />
+        <Link
+          to="/inventory"
+          className="game-res game-res--highlight game-res--link"
+          title={`通貨 ${inventory.currency}`}
+          aria-label={`通貨 ${inventory.currency}。かばんを開く`}
+          style={currencyStyle}
+        >
+          <span className="game-res__glyph" aria-hidden="true">
+            {resourcePalette.currency.glyph}
+          </span>
+          <span className="game-res__label">{resourcePalette.currency.label}</span>
+          <strong>{inventory.currency}</strong>
+          <span className="game-res__chevron" aria-hidden="true">
+            ›
+          </span>
+        </Link>
         <ResourceChip
           glyph={resourcePalette.stardust.glyph}
           label={resourcePalette.stardust.label}
@@ -119,26 +134,34 @@ export function GameHUD({ onOpenMenu }: { onOpenMenu?: () => void }) {
           color={resourcePalette.shard_star.color}
           soft={resourcePalette.shard_star.soft}
         />
-        {isWorking && (
-          <span
-            className={`game-res game-res--session${activeSession.state === 'paused' ? ' is-paused' : ''}`}
-            title={activeTaskTitle ?? ''}
-          >
-            <span className="game-res__status" aria-hidden="true" />
-            <span className="game-res__label">
-              {activeSession.state === 'paused' ? '停止中' : '作業中'}
-            </span>
-            <strong>{formatElapsed(elapsed)}</strong>
-          </span>
-        )}
-        {isResting && (
-          <span className="game-res game-res--rest" title="休憩中">
-            <span className="game-res__status" aria-hidden="true" />
-            <span className="game-res__label">休憩中</span>
-            <strong>{formatElapsed(restRemaining)}</strong>
-          </span>
-        )}
       </div>
+
+      {(isWorking || isResting) && (
+        <div className="game-hud__session">
+          {isWorking && (
+            <span
+              className={`game-res game-res--session${activeSession.state === 'paused' ? ' is-paused' : ''}`}
+              title={activeTaskTitle ?? ''}
+            >
+              <span className="game-res__status" aria-hidden="true" />
+              <span className="game-res__label">
+                {activeSession.state === 'paused' ? '一時停止中' : '作業中'}
+              </span>
+              <strong>{formatElapsed(elapsed)}</strong>
+              {activeTaskTitle !== undefined && (
+                <span className="game-res__task">{activeTaskTitle}</span>
+              )}
+            </span>
+          )}
+          {isResting && (
+            <span className="game-res game-res--rest" title="休憩中">
+              <span className="game-res__status" aria-hidden="true" />
+              <span className="game-res__label">休憩中</span>
+              <strong>{formatElapsed(restRemaining)}</strong>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

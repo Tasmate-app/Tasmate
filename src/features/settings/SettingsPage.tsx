@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Field, TextInput } from '../../components/ui/Field';
 import { Modal } from '../../components/ui/Modal';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { downloadTextFile, readTextFile } from '../../services/backupFile';
 import { useAppStore } from '../../stores/appStore';
 import { TutorialModal } from '../tutorial/TutorialModal';
@@ -110,15 +111,10 @@ export function SettingsPage() {
 
   return (
     <div className="game-container settings-page">
-      <header className="game-screen__head">
-        <div>
-          <p className="eyebrow">SETTINGS</p>
-          <h1 className="game-screen__title">設定</h1>
-          <p className="settings-lead">
-            データのバックアップとアプリ情報を管理します。作業記録はこの端末内に保存されます。
-          </p>
-        </div>
-      </header>
+      <ScreenHeader
+        title="設定"
+        subtitle="データのバックアップとアプリ情報を管理します。作業記録はこの端末内に保存されます。"
+      />
 
       {!canPersist && (
         <div className="settings-warning" role="alert">

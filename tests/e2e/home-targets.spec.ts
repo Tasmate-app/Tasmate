@@ -56,7 +56,7 @@ test('ホームの操作要素は24px以上で、主要操作は44px以上ある
     const majorSelectors = [
       '.game-hud__settings',
       '.game-brand',
-      '.home-overview__link',
+      '.home-hero__link',
       '.quest-board__weeknav .btn',
       '.quest-board__day',
       '.quest-board__unscheduled',

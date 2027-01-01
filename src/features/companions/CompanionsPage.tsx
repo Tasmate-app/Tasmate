@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Card } from '../../components/ui/Card';
+import { ScreenHeader } from '../../components/ui/ScreenHeader';
 import { CHARACTER_DEFINITIONS } from '../../data/seed';
 import { useAppStore } from '../../stores/appStore';
 import { CharacterSelector } from './CharacterSelector';
@@ -48,7 +49,10 @@ export function CompanionsPage() {
       <div className="game-container companion">
         {owned === null ? (
           <>
-            <h1 className="companion-title">キャラクター</h1>
+            <ScreenHeader
+              title="キャラクター"
+              subtitle="キャラクターを選ぶとステータス画面が開きます。"
+            />
             {characters.length === 0 ? (
               <Card title="キャラクターがいません">
                 <p className="list-item__meta">
@@ -57,9 +61,6 @@ export function CompanionsPage() {
               </Card>
             ) : (
               <>
-                <p className="list-item__meta companion-lead">
-                  キャラクターを選ぶとステータス画面が開きます。
-                </p>
                 <div className="companion-layout companion-layout--list">
                   <CharacterSelector
                     characters={characters}
